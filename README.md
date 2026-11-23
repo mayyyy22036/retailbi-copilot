@@ -139,3 +139,9 @@ Les deux membres relisent mutuellement chaque *pull request*.
 - [Backlog MoSCoW](docs/matrice_moscow_backlog.md)
 - [Choix de la base vectorielle](docs/choix_base_vectorielle.md)
 - [Pitch du flash-audit](docs/pitch_flash_audit.md)
+
+
+
+
+
+
