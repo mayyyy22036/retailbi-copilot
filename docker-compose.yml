@@ -1,0 +1,60 @@
+# ==============================================================================
+# Docker Compose de développement — FashionBI-Copilot
+# Services : Qdrant (base vectorielle HNSW) et PostgreSQL 16 (entrepôt de ventes)
+# Dérivé du gabarit de la S2, avec deux durcissements :
+#   - aucun mot de passe par défaut : les variables du .env sont obligatoires ;
+#   - ports publiés sur 127.0.0.1 uniquement (rien d'exposé sur le réseau local).
+# Lancement : cp .env.example .env  (puis remplacer les CHANGE_ME)  &&  docker compose up -d
+# ==============================================================================
+
+name: fashionbi
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.9.0
+    container_name: fashionbi_qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QDRANT_REST_PORT:-6333}:6333"   # API REST et dashboard web
+      - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"   # API gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__ENABLE_STATIC_CONTENT=true
+    networks:
+      - backend-net
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && echo -e \"GET /healthz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && cat <&3 | grep -q \"200 OK\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db:
+    image: postgres:16-alpine
+    container_name: fashionbi_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Définir POSTGRES_USER dans le fichier .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans le fichier .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Définir POSTGRES_DB dans le fichier .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  qdrant_data:
+  postgres_data:
+
+networks:
+  backend-net:
+    driver: bridge

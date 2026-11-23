@@ -1,0 +1,62 @@
+# ==============================================================================
+# .gitignore étanche — FashionBI-Copilot
+# Règle d'or : aucun secret, aucune donnée volumineuse dans Git.
+# ==============================================================================
+
+# --- Secrets (JAMAIS commités) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials.json
+*.secret
+
+# --- Données : on commite seulement le README et l'échantillon ---
+data/raw/*
+!data/raw/README.md
+!data/raw/sample/
+!data/raw/corpus/
+data/processed/
+data/interim/
+*.parquet
+*.csv.gz
+*.zip
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- Frontend ---
+node_modules/
+.next/
+out/
+dist/
+
+# --- Modèles et caches ---
+.cache/
+models/
+*.safetensors
+*.bin
+*.gguf
+
+# --- Docker / bases locales ---
+qdrant_storage/
+postgres_data/
+
+# --- Éditeurs et système ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

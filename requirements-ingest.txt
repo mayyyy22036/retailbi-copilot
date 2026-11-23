@@ -1,0 +1,10 @@
+# Ingestion et recherche (séance 2)
+qdrant-client==1.9.2        # compatible avec le serveur qdrant/qdrant:v1.9.0 (API search)
+sentence-transformers>=2.7,<4
+numpy>=1.26
+pyyaml>=6.0
+python-dotenv>=1.0
+
+# Tests
+pytest>=8.0
+pytest-asyncio>=0.23

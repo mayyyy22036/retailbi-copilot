@@ -1,0 +1,5 @@
+# Préparation séance 3 (évaluation RAG, reranking) — à installer plus tard
+-r requirements-ingest.txt
+ragas>=0.1.9
+datasets>=2.19
+# Cross-encoder (bge-reranker-base) : fourni par sentence-transformers (CrossEncoder)
