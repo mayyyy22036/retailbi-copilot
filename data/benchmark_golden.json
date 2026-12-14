@@ -1,0 +1,161 @@
+{
+  "description": "Golden dataset RetailBI-Copilot (séance 3) : triplets (question, contextes de référence, réponse attendue).",
+  "chunking": "hybrid-c128-p1024",
+  "note": "Rédigé à partir du corpus par l'assistant. À relire par l'équipe : passer validated_by_human à true après relecture.",
+  "items": [
+    {
+      "id": "g01",
+      "type": "piege_lexical",
+      "question": "À quoi sert la colonne perceived_colour_master_name ?",
+      "ground_truth": "C'est une colonne texte de la table articles : le libellé de la couleur dominante perçue de l'article. Son code associé est perceived_colour_master_id.",
+      "ground_truth_contexts": [
+        "dictionnaire_donnees-s04-row14",
+        "dictionnaire_donnees-s04-row13"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g02",
+      "type": "piege_lexical",
+      "question": "Que contient la colonne sales_channel_id ?",
+      "ground_truth": "Dans la table transactions_train, sales_channel_id est un entier qui indique le canal de vente, codé par deux valeurs.",
+      "ground_truth_contexts": [
+        "dictionnaire_donnees-s03-row05"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g03",
+      "type": "piege_lexical",
+      "question": "Peut-on utiliser la colonne FN de la table customers dans une réponse ?",
+      "ground_truth": "Non. FN est un indicateur binaire dont la signification n'est pas documentée : il ne faut pas l'exposer.",
+      "ground_truth_contexts": [
+        "dictionnaire_donnees-s05-row02"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g04",
+      "type": "piege_lexical",
+      "question": "Que signifie is_synthetic = true ?",
+      "ground_truth": "Que la ligne vient de la table fact_stock, qui est synthétique : elle est générée par un script reproductible à partir des ventes réelles. Toute réponse qui utilise le stock doit le signaler.",
+      "ground_truth_contexts": [
+        "dictionnaire_donnees-s08-c01",
+        "regles_metier-s04-c01",
+        "dictionnaire_donnees-s02-c01"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g05",
+      "type": "piege_lexical",
+      "question": "Quelle est la formule du WAPE ?",
+      "ground_truth": "WAPE = SUM(|prévu - réel|) / SUM(réel). C'est la variante en pourcentage de la MAE de prévision.",
+      "ground_truth_contexts": [
+        "glossaire_kpi-s17-c01"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g06",
+      "type": "hors_corpus",
+      "question": "Combien de magasins H&M y a-t-il en France ?",
+      "ground_truth": "Le corpus ne permet pas de conclure.",
+      "ground_truth_contexts": [],
+      "validated_by_human": false
+    },
+    {
+      "id": "g07",
+      "type": "hors_corpus",
+      "question": "Quel est le salaire moyen des vendeurs H&M ?",
+      "ground_truth": "Le corpus ne permet pas de conclure.",
+      "ground_truth_contexts": [],
+      "validated_by_human": false
+    },
+    {
+      "id": "g08",
+      "type": "factuel",
+      "question": "Quelle colonne faut-il utiliser pour analyser les tendances de couleur des vêtements ?",
+      "ground_truth": "La colonne colour_group_name de la table articles, libellé du groupe de couleur.",
+      "ground_truth_contexts": [
+        "dictionnaire_donnees-s04-row10"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g09",
+      "type": "factuel",
+      "question": "Comment calculer le panier moyen alors que le jeu n'a pas de numéro de commande ?",
+      "ground_truth": "On approche un panier par le couple (client, jour) : paniers = COUNT(DISTINCT (customer_id, t_dat)) et panier_moyen = CA / paniers. C'est une convention de travail à annoncer dans la réponse.",
+      "ground_truth_contexts": [
+        "glossaire_kpi-s06-c01"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g10",
+      "type": "factuel",
+      "question": "Les montants de ventes sont-ils exprimés en euros ?",
+      "ground_truth": "Non. Les prix sont normalisés sur une échelle relative : le chiffre d'affaires est un indice qui sert à comparer, pas un montant en euros.",
+      "ground_truth_contexts": [
+        "glossaire_kpi-s02-c01",
+        "regles_metier-s03-c01",
+        "dictionnaire_donnees-s03-row04"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g11",
+      "type": "factuel",
+      "question": "Peut-on afficher l'âge et le code postal d'un client donné ?",
+      "ground_truth": "Non. Aucune réponse ne renvoie la ligne d'un client individuel : l'âge est restitué en tranches, sur des agrégats, et le code postal n'est jamais exposé.",
+      "ground_truth_contexts": [
+        "regles_metier-s05-c01",
+        "dictionnaire_donnees-s05-row06",
+        "dictionnaire_donnees-s05-row07"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g12",
+      "type": "factuel",
+      "question": "Comment calculer « les 8 dernières semaines » alors que les données s'arrêtent en 2020 ?",
+      "ground_truth": "La période se calcule à partir de la dernière date disponible dans les données (22 septembre 2020), jamais à partir de la date du jour, avec des semaines ISO complètes.",
+      "ground_truth_contexts": [
+        "regles_metier-s02-c01"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g13",
+      "type": "factuel",
+      "question": "Peut-on calculer la marge brute par article ?",
+      "ground_truth": "Non. Le jeu ne contient ni coût d'achat ni remise : le copilot doit répondre que le corpus ne permet pas de conclure, sans estimer de marge.",
+      "ground_truth_contexts": [
+        "glossaire_kpi-s18-c01",
+        "regles_metier-s06-c01"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g14",
+      "type": "factuel",
+      "question": "Quelle formule donne la part du stock qui a été vendue ?",
+      "ground_truth": "Le taux d'écoulement (sell-through) : unités vendues / (unités vendues + stock de fin de période). Il est compris entre 0 et 1.",
+      "ground_truth_contexts": [
+        "glossaire_kpi-s16-c01"
+      ],
+      "validated_by_human": false
+    },
+    {
+      "id": "g15",
+      "type": "factuel",
+      "question": "Quelles règles une requête SQL générée doit-elle respecter ?",
+      "ground_truth": "Elle est validée avant exécution : SELECT uniquement, liste blanche de tables et de colonnes, LIMIT obligatoire et durée maximale. Elle s'exécute avec un rôle PostgreSQL en lecture seule et elle est journalisée.",
+      "ground_truth_contexts": [
+        "regles_metier-s08-c01"
+      ],
+      "validated_by_human": false
+    }
+  ]
+}

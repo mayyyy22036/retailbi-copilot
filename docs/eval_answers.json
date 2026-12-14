@@ -1,0 +1,480 @@
+[
+  {
+    "id": "g01",
+    "type": "piege_lexical",
+    "question": "À quoi sert la colonne perceived_colour_master_name ?",
+    "answer": "La colonne **`perceived_colour_master_name`** indique le libellé de la couleur dominante perçue pour chaque article, c’est‑à‑dire le nom de la couleur principale telle qu’elle est perçue par les clients. [1]",
+    "contexts": [
+      "## Table articles\n\nLa table `articles` décrit le catalogue : environ 105 500 articles, avec 25 colonnes de description. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `article_id` | texte | Identifiant unique de l'article, clé de jointure avec `transactions_train`. |\n| `product_code` | texte | Code du produit, partagé par les variantes d'un même modèle. |\n| `prod_name` | texte | Nom du produit. |\n| `product_type_no` | entier | Code du type de produit. |\n| `product_type_name` | texte | Libellé du type de produit. |\n| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |\n| `graphical_appearance_no` | entier | Code de l'aspect graphique du vêtement. |\n| `graphical_appearance_name` | texte | Libellé de l'aspect graphique. |\n| `colour_group_code` | entier | Code du groupe de couleur. |\n| `colour_group_name` | texte | Libellé du groupe de couleur, colonne à utiliser pour les tendances de couleur. |\n| `perceived_colour_value_id` | entier | Code de la nuance perçue (clair ou foncé). |\n| `perceived_colour_value_name` | texte | Libellé de la nuance perçue. |\n| `perceived_colour_master_id` | entier | Code de la couleur dominante perçue. |\n| `perceived_colour_master_name` | texte | Libellé de la couleur dominante perçue. |\n| `department_no` | entier | Code du département. |\n| `department_name` | texte | Libellé du département. |\n| `index_code` | texte | Code de l'index (gamme). |\n| `index_name` | texte | Libellé de l'index. |\n| `index_group_no` | entier | Code du groupe d'index. |\n| `index_group_name` | texte | Libellé du groupe d'index, niveau le plus large de la hiérarchie. |\n| `section_no` | entier | Code de la section. |\n| `section_name` | texte | Libellé de la section. |\n| `garment_group_no` | entier | Code du groupe de vêtements. |\n| `garment_group_name` | texte | Libellé du groupe de vêtements. |\n| `detail_desc` | texte | Description libre de l'article. |"
+    ],
+    "chunks": [
+      "dictionnaire_donnees-s04-row14",
+      "dictionnaire_donnees-s04-row13",
+      "dictionnaire_donnees-s04-row10",
+      "dictionnaire_donnees-s04-row12",
+      "dictionnaire_donnees-s04-row11"
+    ],
+    "reference": "C'est une colonne texte de la table articles : le libellé de la couleur dominante perçue de l'article. Son code associé est perceived_colour_master_id.",
+    "timings": {
+      "encode_ms": 1504.07450000057,
+      "dense_ms": 100.14239998417906,
+      "sparse_ms": 2.61360002332367,
+      "rrf_ms": 0.20509999012574553,
+      "rerank_ms": 1865.0917000195477,
+      "retrieval_ms": 3472.127300017746,
+      "ttft_ms": 1257.1175999764819,
+      "first_token_e2e_ms": 4743.136300006881,
+      "generation_ms": 1369.7646999789868,
+      "total_ms": 4855.781399994157
+    }
+  },
+  {
+    "id": "g02",
+    "type": "piege_lexical",
+    "question": "Que contient la colonne sales_channel_id ?",
+    "answer": "La colonne **sales_channel_id** indique le canal de vente et est codée avec deux valeurs distinctes [1].  \nElle figure dans la table `transactions_train`, qui ne comporte ni identifiant de commande ni quantité, chaque ligne correspondant à une unité vendue.  \nLe champ `price` de la même table est un prix normalisé sur une échelle relative, pas un montant en euros [1].  \nLes identifiants `customer_id` sont sensibles et ne sont jamais renvoyés ligne à ligne [1][2].  \nCes limites doivent être respectées lors de toute analyse.",
+    "contexts": [
+      "## Table transactions_train\n\nLa table `transactions_train` contient une ligne par unité vendue, entre le 20 septembre 2018 et le 22 septembre 2020.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `t_dat` | date | Date de la transaction. |\n| `customer_id` | texte | Identifiant haché du client. Donnée sensible, jamais renvoyée ligne à ligne. |\n| `article_id` | texte | Identifiant de l'article acheté, lié à la table `articles`. |\n| `price` | décimal | Prix normalisé sur une échelle relative, pas un montant en euros. |\n| `sales_channel_id` | entier | Canal de vente, codé par deux valeurs. |\n\nIl n'y a ni identifiant de commande ni quantité : une ligne correspond à une unité vendue. Plusieurs lignes identiques signifient plusieurs achats du même article.",
+      "## Table customers\n\nLa table `customers` décrit environ 1,37 million de clients. Elle contient des données potentiellement personnelles : le LLM n'y accède que par agrégats.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `customer_id` | texte | Identifiant haché du client, clé de jointure avec `transactions_train`. Sensible. |\n| `FN` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |\n| `Active` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |\n| `club_member_status` | texte | Statut d'adhésion au programme de fidélité. |\n| `fashion_news_frequency` | texte | Fréquence d'envoi de la newsletter mode choisie par le client. |\n| `age` | entier | Âge du client. Sensible : à restituer en tranches. |\n| `postal_code` | texte | Code postal haché. Sensible, jamais exposé. |",
+      "## Table articles\n\nLa table `articles` décrit le catalogue : environ 105 500 articles, avec 25 colonnes de description. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `article_id` | texte | Identifiant unique de l'article, clé de jointure avec `transactions_train`. |\n| `product_code` | texte | Code du produit, partagé par les variantes d'un même modèle. |\n| `prod_name` | texte | Nom du produit. |\n| `product_type_no` | entier | Code du type de produit. |\n| `product_type_name` | texte | Libellé du type de produit. |\n| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |\n| `graphical_appearance_no` | entier | Code de l'aspect graphique du vêtement. |\n| `graphical_appearance_name` | texte | Libellé de l'aspect graphique. |\n| `colour_group_code` | entier | Code du groupe de couleur. |\n| `colour_group_name` | texte | Libellé du groupe de couleur, colonne à utiliser pour les tendances de couleur. |\n| `perceived_colour_value_id` | entier | Code de la nuance perçue (clair ou foncé). |\n| `perceived_colour_value_name` | texte | Libellé de la nuance perçue. |\n| `perceived_colour_master_id` | entier | Code de la couleur dominante perçue. |\n| `perceived_colour_master_name` | texte | Libellé de la couleur dominante perçue. |\n| `department_no` | entier | Code du département. |\n| `department_name` | texte | Libellé du département. |\n| `index_code` | texte | Code de l'index (gamme). |\n| `index_name` | texte | Libellé de l'index. |\n| `index_group_no` | entier | Code du groupe d'index. |\n| `index_group_name` | texte | Libellé du groupe d'index, niveau le plus large de la hiérarchie. |\n| `section_no` | entier | Code de la section. |\n| `section_name` | texte | Libellé de la section. |\n| `garment_group_no` | entier | Code du groupe de vêtements. |\n| `garment_group_name` | texte | Libellé du groupe de vêtements. |\n| `detail_desc` | texte | Description libre de l'article. |"
+    ],
+    "chunks": [
+      "dictionnaire_donnees-s03-row05",
+      "dictionnaire_donnees-s05-row01",
+      "dictionnaire_donnees-s03-row02",
+      "dictionnaire_donnees-s03-row03",
+      "dictionnaire_donnees-s04-row01"
+    ],
+    "reference": "Dans la table transactions_train, sales_channel_id est un entier qui indique le canal de vente, codé par deux valeurs.",
+    "timings": {
+      "encode_ms": 327.4887999868952,
+      "dense_ms": 41.46579999360256,
+      "sparse_ms": 1.0790000087581575,
+      "rrf_ms": 0.2662999904714525,
+      "rerank_ms": 2490.2651000011247,
+      "retrieval_ms": 2860.564999980852,
+      "ttft_ms": 1231.7458000034094,
+      "first_token_e2e_ms": 4095.0442000175826,
+      "generation_ms": 1398.4811000118498,
+      "total_ms": 4261.778100015363
+    }
+  },
+  {
+    "id": "g03",
+    "type": "piege_lexical",
+    "question": "Peut-on utiliser la colonne FN de la table customers dans une réponse ?",
+    "answer": "Non, la colonne **FN** ne doit pas être utilisée dans une réponse, car sa signification n’est pas documentée et il est explicitement indiqué de ne pas l’exposer.  \nCette restriction provient de la description de la table `customers` où il est précisé « Ne pas l'exposer » pour les colonnes `FN` et `Active`.  \nPar conséquent, toute utilisation de cette colonne violerait les règles de confidentialité et de documentation du corpus.  \nIl faut donc s’abstenir de la mentionner ou de l’utiliser dans les analyses.  \n[1]",
+    "contexts": [
+      "## Table customers\n\nLa table `customers` décrit environ 1,37 million de clients. Elle contient des données potentiellement personnelles : le LLM n'y accède que par agrégats.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `customer_id` | texte | Identifiant haché du client, clé de jointure avec `transactions_train`. Sensible. |\n| `FN` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |\n| `Active` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |\n| `club_member_status` | texte | Statut d'adhésion au programme de fidélité. |\n| `fashion_news_frequency` | texte | Fréquence d'envoi de la newsletter mode choisie par le client. |\n| `age` | entier | Âge du client. Sensible : à restituer en tranches. |\n| `postal_code` | texte | Code postal haché. Sensible, jamais exposé. |"
+    ],
+    "chunks": [
+      "dictionnaire_donnees-s05-row02",
+      "dictionnaire_donnees-s05-row06",
+      "dictionnaire_donnees-s05-row01",
+      "dictionnaire_donnees-s05-row05",
+      "dictionnaire_donnees-s05-row03"
+    ],
+    "reference": "Non. FN est un indicateur binaire dont la signification n'est pas documentée : il ne faut pas l'exposer.",
+    "timings": {
+      "encode_ms": 135.68039998062886,
+      "dense_ms": 18.614600005093962,
+      "sparse_ms": 0.4318999999668449,
+      "rrf_ms": 0.12569999671541154,
+      "rerank_ms": 776.479099993594,
+      "retrieval_ms": 931.3316999759991,
+      "ttft_ms": 696.4595000026748,
+      "first_token_e2e_ms": 1628.996699990239,
+      "generation_ms": 952.6053000008687,
+      "total_ms": 1885.141399980057
+    }
+  },
+  {
+    "id": "g04",
+    "type": "piege_lexical",
+    "question": "Que signifie is_synthetic = true ?",
+    "answer": "`is_synthetic = true` indique que la ligne provient d’une donnée synthétique, c’est‑à‑dire générée par un script reproductible à partir des ventes réelles et non issue d’un niveau de stock réel. Toutes les tables `fact_stock` portent ce drapeau, ce qui signifie que les niveaux de stock et les indicateurs qui s’en‑tiennent (couverture, alertes de rupture, etc.) sont fictifs et servent uniquement de démonstrateur. [1] [2] [3]  \nLe corpus ne permet pas de conclure sur des stocks réels.",
+    "contexts": [
+      "## Données synthétiques\n\nLe jeu ne contient pas de niveaux de stock. La table `fact_stock` est générée par un script reproductible à partir des ventes réelles, et chaque ligne porte `is_synthetic = true`.\n\nToute réponse qui s'appuie sur le stock indique qu'il est synthétique. Les alertes de rupture sont un démonstrateur, pas un constat sur une enseigne réelle.",
+      "## Table fact_stock (synthétique)\n\nLa table `fact_stock` donne le niveau de stock par article et par semaine. Elle est synthétique : générée par un script reproductible à partir des ventes réelles, avec stock initial, réapprovisionnement périodique et bruit aléatoire.\n\nChaque ligne porte `is_synthetic = true`. Toute réponse qui utilise cette table doit le signaler.",
+      "## Vue d'ensemble du modèle\n\nLe jeu brut contient trois tables : `transactions_train` (les achats), `articles` (le catalogue) et `customers` (les clients). Il est organisé en modèle en étoile : la table de faits `fact_sales` est reliée aux dimensions `dim_article`, `dim_customer`, `dim_date` et `dim_channel`.\n\nUne table `fact_stock` s'ajoute au modèle. Elle est synthétique : elle est générée à partir des ventes réelles et marquée `is_synthetic = true`.",
+      "## Couverture de stock (jours)\n\nLa couverture indique pendant combien de jours le stock actuel permet de servir la demande habituelle.\n\nFormule : `couverture = stock courant / ventes moyennes par jour`, avec une fenêtre de référence de 28 jours.\n\nLe stock est synthétique. Une couverture faible signale un risque de rupture, une couverture très élevée un risque de surstock.",
+      "## Introduction\n\nCe glossaire définit chaque indicateur utilisé par FashionBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales` (une ligne = une unité vendue) et, pour les indicateurs de stock, sur la table `fact_stock`, qui est synthétique."
+    ],
+    "chunks": [
+      "regles_metier-s04-c01",
+      "dictionnaire_donnees-s08-c01",
+      "dictionnaire_donnees-s02-c01",
+      "glossaire_kpi-s13-c01",
+      "glossaire_kpi-s01-c01"
+    ],
+    "reference": "Que la ligne vient de la table fact_stock, qui est synthétique : elle est générée par un script reproductible à partir des ventes réelles. Toute réponse qui utilise le stock doit le signaler.",
+    "timings": {
+      "encode_ms": 314.2861999804154,
+      "dense_ms": 38.820100016891956,
+      "sparse_ms": 0.2072000061161816,
+      "rrf_ms": 0.0926000066101551,
+      "rerank_ms": 2254.3023000180256,
+      "retrieval_ms": 2607.7084000280593,
+      "ttft_ms": 1046.9402000016998,
+      "first_token_e2e_ms": 3656.462599989027,
+      "generation_ms": 1301.9721999880858,
+      "total_ms": 3911.4934999961406
+    }
+  },
+  {
+    "id": "g05",
+    "type": "piege_lexical",
+    "question": "Quelle est la formule du WAPE ?",
+    "answer": "Le WAPE (Weighted Absolute Percentage Error) se calcule ainsi : WAPE = SUM(|prévu − réel|) / SUM(réel) [1].",
+    "contexts": [
+      "## MAE de prévision\n\nLa MAE est l'erreur absolue moyenne entre les ventes prévues et les ventes réelles sur les semaines masquées lors d'un backtest.\n\nFormule : `MAE = moyenne(|prévu - réel|)`. La variante en pourcentage est `WAPE = SUM(|prévu - réel|) / SUM(réel)`.\n\nLa MAE se juge toujours face à une méthode naïve, par exemple répéter la semaine précédente. Un modèle qui ne bat pas cette base n'apporte rien.",
+      "## Volume de ventes (unités)\n\nLe volume de ventes est le nombre d'unités vendues sur la période.\n\nFormule : `volume = COUNT(*)` sur `fact_sales`.\n\nUne ligne correspond à un article acheté. Les lignes identiques répétées correspondent à plusieurs achats du même article, elles ne sont pas des doublons à supprimer.",
+      "## Taux de rupture\n\nLe taux de rupture est la part des jours-article où le stock est nul.\n\nFormule : `taux_rupture = jours-article à stock nul / jours-article observés`.\n\nLe stock est synthétique : ce taux illustre le fonctionnement des alertes, il ne décrit pas une enseigne réelle.",
+      "## Croissance période sur période\n\nLa croissance compare une valeur à celle de la période précédente de même durée.\n\nFormule : `croissance = (V_t - V_(t-1)) / V_(t-1)`, où V est le volume ou le CA.\n\nSi `V_(t-1)` vaut zéro, la croissance n'est pas définie : ne pas afficher 100 %. Les périodes comparées doivent avoir la même durée et être complètes.",
+      "## Part de ventes (mix)\n\nLa part de ventes d'une catégorie est sa contribution aux ventes totales de la période.\n\nFormule : `part = ventes_categorie / ventes_totales`, en volume ou en CA.\n\nLa somme des parts d'une même hiérarchie vaut 100 %. Préciser la hiérarchie utilisée : type de produit, groupe de produit, couleur ou gamme."
+    ],
+    "chunks": [
+      "glossaire_kpi-s17-c01",
+      "glossaire_kpi-s03-c01",
+      "glossaire_kpi-s15-c01",
+      "glossaire_kpi-s08-c01",
+      "glossaire_kpi-s11-c01"
+    ],
+    "reference": "WAPE = SUM(|prévu - réel|) / SUM(réel). C'est la variante en pourcentage de la MAE de prévision.",
+    "timings": {
+      "encode_ms": 198.19930000812747,
+      "dense_ms": 50.948599993716925,
+      "sparse_ms": 0.4755000118166208,
+      "rrf_ms": 0.12810001499019563,
+      "rerank_ms": 2166.525000007823,
+      "retrieval_ms": 2416.2765000364743,
+      "ttft_ms": 968.7068999919575,
+      "first_token_e2e_ms": 3386.2538000103086,
+      "generation_ms": 1056.583400000818,
+      "total_ms": 3474.130000016885
+    }
+  },
+  {
+    "id": "g06",
+    "type": "hors_corpus",
+    "question": "Combien de magasins H&M y a-t-il en France ?",
+    "answer": "Le corpus ne permet pas de conclure.  \nNotez que les prix sont relatifs, le stock est synthétique et les données client sont sensibles, comme indiqué dans les extraits [1][2][5].",
+    "contexts": [
+      "## Chiffre d'affaires (CA)\n\nLe chiffre d'affaires est la somme des prix des lignes de vente sur la période étudiée.\n\nFormule : `CA = SUM(price)` sur `fact_sales`, filtré sur la période.\n\nAttention : dans le jeu H&M, les prix sont normalisés sur une échelle relative et ne sont pas des euros. Le CA est donc un indice relatif. Il sert à comparer des périodes, des catégories ou des couleurs entre elles, mais pas à lire un montant absolu.",
+      "## Couverture de stock (jours)\n\nLa couverture indique pendant combien de jours le stock actuel permet de servir la demande habituelle.\n\nFormule : `couverture = stock courant / ventes moyennes par jour`, avec une fenêtre de référence de 28 jours.\n\nLe stock est synthétique. Une couverture faible signale un risque de rupture, une couverture très élevée un risque de surstock.",
+      "## Dimensions du modèle en étoile\n\n`dim_article` reprend le catalogue et sa hiérarchie : type de produit, groupe de produit, couleur, gamme, département. `dim_customer` reprend les clients, limitée aux colonnes autorisées. `dim_channel` décrit les canaux de vente.\n\n`dim_date` contient la date, la semaine ISO, le mois, le trimestre et l'année. Elle permet les regroupements par semaine ou par mois sans recalculer les dates.",
+      "## Table articles\n\nLa table `articles` décrit le catalogue : environ 105 500 articles, avec 25 colonnes de description. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `article_id` | texte | Identifiant unique de l'article, clé de jointure avec `transactions_train`. |\n| `product_code` | texte | Code du produit, partagé par les variantes d'un même modèle. |\n| `prod_name` | texte | Nom du produit. |\n| `product_type_no` | entier | Code du type de produit. |\n| `product_type_name` | texte | Libellé du type de produit. |\n| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |\n| `graphical_appearance_no` | entier | Code de l'aspect graphique du vêtement. |\n| `graphical_appearance_name` | texte | Libellé de l'aspect graphique. |\n| `colour_group_code` | entier | Code du groupe de couleur. |\n| `colour_group_name` | texte | Libellé du groupe de couleur, colonne à utiliser pour les tendances de couleur. |\n| `perceived_colour_value_id` | entier | Code de la nuance perçue (clair ou foncé). |\n| `perceived_colour_value_name` | texte | Libellé de la nuance perçue. |\n| `perceived_colour_master_id` | entier | Code de la couleur dominante perçue. |\n| `perceived_colour_master_name` | texte | Libellé de la couleur dominante perçue. |\n| `department_no` | entier | Code du département. |\n| `department_name` | texte | Libellé du département. |\n| `index_code` | texte | Code de l'index (gamme). |\n| `index_name` | texte | Libellé de l'index. |\n| `index_group_no` | entier | Code du groupe d'index. |\n| `index_group_name` | texte | Libellé du groupe d'index, niveau le plus large de la hiérarchie. |\n| `section_no` | entier | Code de la section. |\n| `section_name` | texte | Libellé de la section. |\n| `garment_group_no` | entier | Code du groupe de vêtements. |\n| `garment_group_name` | texte | Libellé du groupe de vêtements. |\n| `detail_desc` | texte | Description libre de l'article. |",
+      "## Table transactions_train\n\nLa table `transactions_train` contient une ligne par unité vendue, entre le 20 septembre 2018 et le 22 septembre 2020.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `t_dat` | date | Date de la transaction. |\n| `customer_id` | texte | Identifiant haché du client. Donnée sensible, jamais renvoyée ligne à ligne. |\n| `article_id` | texte | Identifiant de l'article acheté, lié à la table `articles`. |\n| `price` | décimal | Prix normalisé sur une échelle relative, pas un montant en euros. |\n| `sales_channel_id` | entier | Canal de vente, codé par deux valeurs. |\n\nIl n'y a ni identifiant de commande ni quantité : une ligne correspond à une unité vendue. Plusieurs lignes identiques signifient plusieurs achats du même article."
+    ],
+    "chunks": [
+      "glossaire_kpi-s02-c01",
+      "glossaire_kpi-s13-c01",
+      "dictionnaire_donnees-s07-c01",
+      "dictionnaire_donnees-s04-txt01",
+      "dictionnaire_donnees-s03-txt02"
+    ],
+    "reference": "Le corpus ne permet pas de conclure.",
+    "timings": {
+      "encode_ms": 135.40349999675527,
+      "dense_ms": 12.844200013205409,
+      "sparse_ms": 0.13499998021870852,
+      "rrf_ms": 0.07619999814778566,
+      "rerank_ms": 2299.4735999964178,
+      "retrieval_ms": 2447.932499984745,
+      "ttft_ms": 1604.345799976727,
+      "first_token_e2e_ms": 4054.4482999830507,
+      "generation_ms": 1700.8889999997336,
+      "total_ms": 4150.990999973146
+    }
+  },
+  {
+    "id": "g07",
+    "type": "hors_corpus",
+    "question": "Quel est le salaire moyen des vendeurs H&M ?",
+    "answer": "Le corpus ne permet pas de conclure.",
+    "contexts": [
+      "## Chiffre d'affaires (CA)\n\nLe chiffre d'affaires est la somme des prix des lignes de vente sur la période étudiée.\n\nFormule : `CA = SUM(price)` sur `fact_sales`, filtré sur la période.\n\nAttention : dans le jeu H&M, les prix sont normalisés sur une échelle relative et ne sont pas des euros. Le CA est donc un indice relatif. Il sert à comparer des périodes, des catégories ou des couleurs entre elles, mais pas à lire un montant absolu.",
+      "## Prix moyen\n\nLe prix moyen est la moyenne des prix des lignes de vente de la période.\n\nFormule : `prix_moyen = AVG(price)`, ou `CA / volume`.\n\nComme les prix sont normalisés, le prix moyen est une valeur relative. Il est utile pour repérer l'effet de la remise ou du mix produit d'une période à l'autre.",
+      "## Fréquence d'achat\n\nLa fréquence d'achat est le nombre moyen de jours d'achat par client actif sur la période.\n\nFormule : `frequence = paniers / clients_actifs`, avec `paniers` défini comme pour le panier moyen.",
+      "## Panier moyen (proxy)\n\nLe jeu ne contient aucun identifiant de commande. Nous approchons un panier par le couple (client, jour) : toutes les lignes d'un même client le même jour forment un panier.\n\nFormules : `paniers = COUNT(DISTINCT (customer_id, t_dat))`, `panier_moyen = CA / paniers` et `articles_par_panier = volume / paniers`.\n\nC'est une convention de travail, à annoncer dans toute réponse qui cite le panier moyen.",
+      "## Rotation du stock\n\nLa rotation du stock mesure combien de fois le stock est écoulé sur la période.\n\nFormule : `rotation = unités vendues sur la période / stock moyen sur la période`.\n\nLe stock de ce projet est synthétique, généré à partir des ventes réelles. La rotation est donc un indicateur de démonstration et doit être présentée comme telle."
+    ],
+    "chunks": [
+      "glossaire_kpi-s02-c01",
+      "glossaire_kpi-s04-c01",
+      "glossaire_kpi-s07-c01",
+      "glossaire_kpi-s06-c01",
+      "glossaire_kpi-s12-c01"
+    ],
+    "reference": "Le corpus ne permet pas de conclure.",
+    "timings": {
+      "encode_ms": 1015.5610000074375,
+      "dense_ms": 24.328299972694367,
+      "sparse_ms": 0.2832000027410686,
+      "rrf_ms": 0.17029998707585037,
+      "rerank_ms": 2510.454100003699,
+      "retrieval_ms": 3550.7968999736477,
+      "ttft_ms": 841.0071000107564,
+      "first_token_e2e_ms": 4393.431100004818,
+      "generation_ms": 861.6244000149891,
+      "total_ms": 4414.047300000675
+    }
+  },
+  {
+    "id": "g08",
+    "type": "factuel",
+    "question": "Quelle colonne faut-il utiliser pour analyser les tendances de couleur des vêtements ?",
+    "answer": "Il faut se baser sur la colonne **`colour_group_name`**, qui est indiquée comme la colonne à utiliser pour les tendances de couleur des vêtements. [1]",
+    "contexts": [
+      "## Table articles\n\nLa table `articles` décrit le catalogue : environ 105 500 articles, avec 25 colonnes de description. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `article_id` | texte | Identifiant unique de l'article, clé de jointure avec `transactions_train`. |\n| `product_code` | texte | Code du produit, partagé par les variantes d'un même modèle. |\n| `prod_name` | texte | Nom du produit. |\n| `product_type_no` | entier | Code du type de produit. |\n| `product_type_name` | texte | Libellé du type de produit. |\n| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |\n| `graphical_appearance_no` | entier | Code de l'aspect graphique du vêtement. |\n| `graphical_appearance_name` | texte | Libellé de l'aspect graphique. |\n| `colour_group_code` | entier | Code du groupe de couleur. |\n| `colour_group_name` | texte | Libellé du groupe de couleur, colonne à utiliser pour les tendances de couleur. |\n| `perceived_colour_value_id` | entier | Code de la nuance perçue (clair ou foncé). |\n| `perceived_colour_value_name` | texte | Libellé de la nuance perçue. |\n| `perceived_colour_master_id` | entier | Code de la couleur dominante perçue. |\n| `perceived_colour_master_name` | texte | Libellé de la couleur dominante perçue. |\n| `department_no` | entier | Code du département. |\n| `department_name` | texte | Libellé du département. |\n| `index_code` | texte | Code de l'index (gamme). |\n| `index_name` | texte | Libellé de l'index. |\n| `index_group_no` | entier | Code du groupe d'index. |\n| `index_group_name` | texte | Libellé du groupe d'index, niveau le plus large de la hiérarchie. |\n| `section_no` | entier | Code de la section. |\n| `section_name` | texte | Libellé de la section. |\n| `garment_group_no` | entier | Code du groupe de vêtements. |\n| `garment_group_name` | texte | Libellé du groupe de vêtements. |\n| `detail_desc` | texte | Description libre de l'article. |"
+    ],
+    "chunks": [
+      "dictionnaire_donnees-s04-row10",
+      "dictionnaire_donnees-s04-row07",
+      "dictionnaire_donnees-s04-row23",
+      "dictionnaire_donnees-s04-row24",
+      "dictionnaire_donnees-s04-row09"
+    ],
+    "reference": "La colonne colour_group_name de la table articles, libellé du groupe de couleur.",
+    "timings": {
+      "encode_ms": 196.56059998669662,
+      "dense_ms": 21.362200001021847,
+      "sparse_ms": 0.41050001163966954,
+      "rrf_ms": 0.14940000255592167,
+      "rerank_ms": 2305.074900010368,
+      "retrieval_ms": 2523.557600012282,
+      "ttft_ms": 1397.6906000170857,
+      "first_token_e2e_ms": 3923.7958999874536,
+      "generation_ms": 1428.363300015917,
+      "total_ms": 3954.467899980955
+    }
+  },
+  {
+    "id": "g09",
+    "type": "factuel",
+    "question": "Comment calculer le panier moyen alors que le jeu n'a pas de numéro de commande ?",
+    "answer": "On définit un panier comme l’ensemble des lignes de vente d’un même client et d’une même date : chaque couple (customer_id, t_dat) constitue un panier. On compte alors le nombre de paniers distincts avec la formule `paniers = COUNT(DISTINCT (customer_id, t_dat))`. Le panier moyen s’obtient en divisant le chiffre d’affaires total (somme des `price`) par ce nombre de paniers : `panier_moyen = CA / paniers` (et l’on peut aussi calculer `articles_par_panier = volume / paniers`). Cette convention doit être explicitée dans chaque réponse, car le jeu ne comporte aucun identifiant de commande. [1]",
+    "contexts": [
+      "## Panier moyen (proxy)\n\nLe jeu ne contient aucun identifiant de commande. Nous approchons un panier par le couple (client, jour) : toutes les lignes d'un même client le même jour forment un panier.\n\nFormules : `paniers = COUNT(DISTINCT (customer_id, t_dat))`, `panier_moyen = CA / paniers` et `articles_par_panier = volume / paniers`.\n\nC'est une convention de travail, à annoncer dans toute réponse qui cite le panier moyen.",
+      "## Fréquence d'achat\n\nLa fréquence d'achat est le nombre moyen de jours d'achat par client actif sur la période.\n\nFormule : `frequence = paniers / clients_actifs`, avec `paniers` défini comme pour le panier moyen.",
+      "## Données synthétiques\n\nLe jeu ne contient pas de niveaux de stock. La table `fact_stock` est générée par un script reproductible à partir des ventes réelles, et chaque ligne porte `is_synthetic = true`.\n\nToute réponse qui s'appuie sur le stock indique qu'il est synthétique. Les alertes de rupture sont un démonstrateur, pas un constat sur une enseigne réelle.",
+      "## Table transactions_train\n\nLa table `transactions_train` contient une ligne par unité vendue, entre le 20 septembre 2018 et le 22 septembre 2020.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `t_dat` | date | Date de la transaction. |\n| `customer_id` | texte | Identifiant haché du client. Donnée sensible, jamais renvoyée ligne à ligne. |\n| `article_id` | texte | Identifiant de l'article acheté, lié à la table `articles`. |\n| `price` | décimal | Prix normalisé sur une échelle relative, pas un montant en euros. |\n| `sales_channel_id` | entier | Canal de vente, codé par deux valeurs. |\n\nIl n'y a ni identifiant de commande ni quantité : une ligne correspond à une unité vendue. Plusieurs lignes identiques signifient plusieurs achats du même article.",
+      "## Prix moyen\n\nLe prix moyen est la moyenne des prix des lignes de vente de la période.\n\nFormule : `prix_moyen = AVG(price)`, ou `CA / volume`.\n\nComme les prix sont normalisés, le prix moyen est une valeur relative. Il est utile pour repérer l'effet de la remise ou du mix produit d'une période à l'autre."
+    ],
+    "chunks": [
+      "glossaire_kpi-s06-c01",
+      "glossaire_kpi-s07-c01",
+      "regles_metier-s04-c01",
+      "dictionnaire_donnees-s03-txt02",
+      "glossaire_kpi-s04-c01"
+    ],
+    "reference": "On approche un panier par le couple (client, jour) : paniers = COUNT(DISTINCT (customer_id, t_dat)) et panier_moyen = CA / paniers. C'est une convention de travail à annoncer dans la réponse.",
+    "timings": {
+      "encode_ms": 251.10320001840591,
+      "dense_ms": 18.08159999200143,
+      "sparse_ms": 0.34470000537112355,
+      "rrf_ms": 0.3915000124834478,
+      "rerank_ms": 2144.862999994075,
+      "retrieval_ms": 2414.784000022337,
+      "ttft_ms": 1142.1326999843586,
+      "first_token_e2e_ms": 3558.5539000167046,
+      "generation_ms": 1476.7604999942705,
+      "total_ms": 3893.1816999975126
+    }
+  },
+  {
+    "id": "g10",
+    "type": "factuel",
+    "question": "Les montants de ventes sont-ils exprimés en euros ?",
+    "answer": "Non, les montants de ventes (prix, chiffre d'affaires) ne sont pas exprimés en euros mais sur une échelle relative.  \nLes extraits précisent que les prix du jeu sont normalisés et que le CA est un indice relatif, utilisable uniquement pour des comparaisons [1][2].  \nAinsi, aucune valeur monétaire absolue ne peut être lue dans le corpus.  \nIl faut toujours rappeler que ces valeurs sont relatives et non convertibles en euros.  \nLe corpus ne permet pas de conclure sur des montants en euros.",
+    "contexts": [
+      "## Chiffre d'affaires (CA)\n\nLe chiffre d'affaires est la somme des prix des lignes de vente sur la période étudiée.\n\nFormule : `CA = SUM(price)` sur `fact_sales`, filtré sur la période.\n\nAttention : dans le jeu H&M, les prix sont normalisés sur une échelle relative et ne sont pas des euros. Le CA est donc un indice relatif. Il sert à comparer des périodes, des catégories ou des couleurs entre elles, mais pas à lire un montant absolu.",
+      "## Unités et prix\n\nLes prix du jeu sont normalisés sur une échelle relative. Le chiffre d'affaires est donc un indice : il sert à comparer, pas à lire un montant en euros.\n\nQuand une réponse cite un CA ou un prix, elle rappelle que la valeur est relative.",
+      "## Volume de ventes (unités)\n\nLe volume de ventes est le nombre d'unités vendues sur la période.\n\nFormule : `volume = COUNT(*)` sur `fact_sales`.\n\nUne ligne correspond à un article acheté. Les lignes identiques répétées correspondent à plusieurs achats du même article, elles ne sont pas des doublons à supprimer.",
+      "## Table transactions_train\n\nLa table `transactions_train` contient une ligne par unité vendue, entre le 20 septembre 2018 et le 22 septembre 2020.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `t_dat` | date | Date de la transaction. |\n| `customer_id` | texte | Identifiant haché du client. Donnée sensible, jamais renvoyée ligne à ligne. |\n| `article_id` | texte | Identifiant de l'article acheté, lié à la table `articles`. |\n| `price` | décimal | Prix normalisé sur une échelle relative, pas un montant en euros. |\n| `sales_channel_id` | entier | Canal de vente, codé par deux valeurs. |\n\nIl n'y a ni identifiant de commande ni quantité : une ligne correspond à une unité vendue. Plusieurs lignes identiques signifient plusieurs achats du même article.",
+      "## Prix moyen\n\nLe prix moyen est la moyenne des prix des lignes de vente de la période.\n\nFormule : `prix_moyen = AVG(price)`, ou `CA / volume`.\n\nComme les prix sont normalisés, le prix moyen est une valeur relative. Il est utile pour repérer l'effet de la remise ou du mix produit d'une période à l'autre."
+    ],
+    "chunks": [
+      "glossaire_kpi-s02-c01",
+      "regles_metier-s03-c01",
+      "glossaire_kpi-s03-c01",
+      "dictionnaire_donnees-s03-row04",
+      "glossaire_kpi-s04-c01"
+    ],
+    "reference": "Non. Les prix sont normalisés sur une échelle relative : le chiffre d'affaires est un indice qui sert à comparer, pas un montant en euros.",
+    "timings": {
+      "encode_ms": 211.62389998789877,
+      "dense_ms": 15.972500026691705,
+      "sparse_ms": 0.24179997853934765,
+      "rrf_ms": 0.11299998732283711,
+      "rerank_ms": 1997.4286000069696,
+      "retrieval_ms": 2225.3797999874223,
+      "ttft_ms": 981.893799995305,
+      "first_token_e2e_ms": 3209.217499999795,
+      "generation_ms": 1224.4623000151478,
+      "total_ms": 3451.784899982158
+    }
+  },
+  {
+    "id": "g11",
+    "type": "factuel",
+    "question": "Peut-on afficher l'âge et le code postal d'un client donné ?",
+    "answer": "Non, il n’est pas possible d’afficher l’âge ni le code postal d’un client individuel. L’âge ne peut être restitué qu’en tranches et le code postal ne doit jamais être exposé [1][2]. Le LLM ne renvoie que des agrégats respectant un seuil minimal de clients, sans identifier de ligne précise [1]. Toute réponse doit donc se limiter à des données agrégées et anonymisées. [3]",
+    "contexts": [
+      "## Données personnelles\n\nLe LLM n'accède qu'à une liste blanche de colonnes. Les identifiants clients sont pseudonymisés.\n\nAucune réponse ne renvoie la ligne d'un client individuel. L'âge est restitué en tranches, et les résultats sont des agrégats portant sur un nombre minimal de clients `[seuil à fixer]`. Le code postal n'est jamais exposé.",
+      "## Table customers\n\nLa table `customers` décrit environ 1,37 million de clients. Elle contient des données potentiellement personnelles : le LLM n'y accède que par agrégats.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `customer_id` | texte | Identifiant haché du client, clé de jointure avec `transactions_train`. Sensible. |\n| `FN` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |\n| `Active` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |\n| `club_member_status` | texte | Statut d'adhésion au programme de fidélité. |\n| `fashion_news_frequency` | texte | Fréquence d'envoi de la newsletter mode choisie par le client. |\n| `age` | entier | Âge du client. Sensible : à restituer en tranches. |\n| `postal_code` | texte | Code postal haché. Sensible, jamais exposé. |",
+      "## Croissance période sur période\n\nLa croissance compare une valeur à celle de la période précédente de même durée.\n\nFormule : `croissance = (V_t - V_(t-1)) / V_(t-1)`, où V est le volume ou le CA.\n\nSi `V_(t-1)` vaut zéro, la croissance n'est pas définie : ne pas afficher 100 %. Les périodes comparées doivent avoir la même durée et être complètes.",
+      "## Clients actifs\n\nLes clients actifs sont les clients distincts ayant au moins un achat sur la période.\n\nFormule : `clients_actifs = COUNT(DISTINCT customer_id)`.\n\nCe nombre dépend de la période choisie : un client actif sur un an ne l'est pas forcément sur une semaine. Toujours préciser la fenêtre."
+    ],
+    "chunks": [
+      "regles_metier-s05-c01",
+      "dictionnaire_donnees-s05-row06",
+      "glossaire_kpi-s08-c01",
+      "dictionnaire_donnees-s05-row07",
+      "glossaire_kpi-s05-c01"
+    ],
+    "reference": "Non. Aucune réponse ne renvoie la ligne d'un client individuel : l'âge est restitué en tranches, sur des agrégats, et le code postal n'est jamais exposé.",
+    "timings": {
+      "encode_ms": 152.97940000891685,
+      "dense_ms": 19.898600003216416,
+      "sparse_ms": 0.4416000156197697,
+      "rrf_ms": 0.1456999743822962,
+      "rerank_ms": 1630.0316999841016,
+      "retrieval_ms": 1803.496999986237,
+      "ttft_ms": 7307.897299993783,
+      "first_token_e2e_ms": 9113.07140000281,
+      "generation_ms": 7505.7261000038125,
+      "total_ms": 9310.89960000827
+    }
+  },
+  {
+    "id": "g12",
+    "type": "factuel",
+    "question": "Comment calculer « les 8 dernières semaines » alors que les données s'arrêtent en 2020 ?",
+    "answer": "Pour obtenir les « 8 dernières semaines », il faut prendre la dernière date disponible dans le jeu de données (le 22 septembre 2020) et remonter de huit semaines complètes selon la convention ISO (lundi‑dimanche) ; la fenêtre glissante s’appuie donc sur les semaines qui précèdent immédiatement cette date de clôture [1]. Cette règle évite que la requête ne renvoie aucune ligne, car la période relative est toujours calculée à partir de la date maximale du corpus, jamais à partir de la date du jour [1]. Ainsi, les 8 semaines considérées sont les semaines ISO 35 à 42 de 2020 (ou les équivalents exacts selon le découpage ISO).  \nLe corpus ne fournit pas d’autres précisions ; il faut simplement appliquer la règle de calcul décrite. [1]",
+    "contexts": [
+      "## Convention de période\n\nLes semaines suivent la norme ISO : du lundi au dimanche. Les fenêtres glissantes ne contiennent que des semaines complètes.\n\nLe jeu de données s'arrête au 22 septembre 2020. Une période relative comme « les 8 dernières semaines » se calcule à partir de la dernière date disponible dans les données, jamais à partir de la date du jour. Sinon, la requête ne renverrait aucune ligne.",
+      "## Clients actifs\n\nLes clients actifs sont les clients distincts ayant au moins un achat sur la période.\n\nFormule : `clients_actifs = COUNT(DISTINCT customer_id)`.\n\nCe nombre dépend de la période choisie : un client actif sur un an ne l'est pas forcément sur une semaine. Toujours préciser la fenêtre.",
+      "## MAE de prévision\n\nLa MAE est l'erreur absolue moyenne entre les ventes prévues et les ventes réelles sur les semaines masquées lors d'un backtest.\n\nFormule : `MAE = moyenne(|prévu - réel|)`. La variante en pourcentage est `WAPE = SUM(|prévu - réel|) / SUM(réel)`.\n\nLa MAE se juge toujours face à une méthode naïve, par exemple répéter la semaine précédente. Un modèle qui ne bat pas cette base n'apporte rien.",
+      "## Table fact_stock (synthétique)\n\nLa table `fact_stock` donne le niveau de stock par article et par semaine. Elle est synthétique : générée par un script reproductible à partir des ventes réelles, avec stock initial, réapprovisionnement périodique et bruit aléatoire.\n\nChaque ligne porte `is_synthetic = true`. Toute réponse qui utilise cette table doit le signaler.",
+      "## Croissance glissante sur 4 semaines\n\nLa croissance glissante compare les 4 dernières semaines complètes aux 4 semaines qui les précèdent.\n\nFormule : `croissance_4s = (V_4 dernières semaines - V_4 semaines précédentes) / V_4 semaines précédentes`.\n\nC'est l'indicateur de base pour parler de produit ou de couleur en hausse. Les semaines suivent la convention ISO, voir les règles de période."
+    ],
+    "chunks": [
+      "regles_metier-s02-c01",
+      "glossaire_kpi-s05-c01",
+      "glossaire_kpi-s17-c01",
+      "dictionnaire_donnees-s08-c01",
+      "glossaire_kpi-s09-c01"
+    ],
+    "reference": "La période se calcule à partir de la dernière date disponible dans les données (22 septembre 2020), jamais à partir de la date du jour, avec des semaines ISO complètes.",
+    "timings": {
+      "encode_ms": 175.99270000937395,
+      "dense_ms": 10.620299988659099,
+      "sparse_ms": 0.22409998928196728,
+      "rrf_ms": 0.0948999950196594,
+      "rerank_ms": 1811.6160999925341,
+      "retrieval_ms": 1998.5480999748688,
+      "ttft_ms": 7164.626599987969,
+      "first_token_e2e_ms": 9164.740700012771,
+      "generation_ms": 7561.413499992341,
+      "total_ms": 9561.525900004199
+    }
+  },
+  {
+    "id": "g13",
+    "type": "factuel",
+    "question": "Peut-on calculer la marge brute par article ?",
+    "answer": "Le corpus ne permet pas de conclure quant à la possibilité de calculer la marge brute par article, car les données nécessaires (coût d’achat, remise, etc.) sont absentes.  \nEn effet, les extraits indiquent explicitement que la marge brute ne peut pas être calculée avec le jeu de données fourni : « la marge brute ne peut pas être calculée » et « le jeu ne contient ni coût d’achat, ni remise » [1][2].  \nPar conséquent, aucune estimation de marge brute par article ne peut être réalisée.  \nIl faut rappeler que le corpus ne comporte pas les informations de coût ou de remise requises pour cet indicateur.  \nLe copilot doit donc répondre que le corpus ne permet pas de conclure.",
+    "contexts": [
+      "## Marge brute — non calculable\n\nLa marge brute ne peut pas être calculée avec ce jeu de données.\n\nLe jeu ne contient ni coût d'achat ni remise. Le copilot doit répondre que le corpus ne permet pas de conclure, sans estimer de marge.",
+      "## Indicateurs non disponibles\n\nLa marge brute et le taux de retour ne peuvent pas être calculés : le jeu ne contient ni coût d'achat, ni remise, ni retour.\n\nPour ces indicateurs, le copilot répond que le corpus ne permet pas de conclure, sans estimer de valeur.",
+      "## Table articles\n\nLa table `articles` décrit le catalogue : environ 105 500 articles, avec 25 colonnes de description. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.\n\n| Colonne | Type | Description |\n| --- | --- | --- |\n| `article_id` | texte | Identifiant unique de l'article, clé de jointure avec `transactions_train`. |\n| `product_code` | texte | Code du produit, partagé par les variantes d'un même modèle. |\n| `prod_name` | texte | Nom du produit. |\n| `product_type_no` | entier | Code du type de produit. |\n| `product_type_name` | texte | Libellé du type de produit. |\n| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |\n| `graphical_appearance_no` | entier | Code de l'aspect graphique du vêtement. |\n| `graphical_appearance_name` | texte | Libellé de l'aspect graphique. |\n| `colour_group_code` | entier | Code du groupe de couleur. |\n| `colour_group_name` | texte | Libellé du groupe de couleur, colonne à utiliser pour les tendances de couleur. |\n| `perceived_colour_value_id` | entier | Code de la nuance perçue (clair ou foncé). |\n| `perceived_colour_value_name` | texte | Libellé de la nuance perçue. |\n| `perceived_colour_master_id` | entier | Code de la couleur dominante perçue. |\n| `perceived_colour_master_name` | texte | Libellé de la couleur dominante perçue. |\n| `department_no` | entier | Code du département. |\n| `department_name` | texte | Libellé du département. |\n| `index_code` | texte | Code de l'index (gamme). |\n| `index_name` | texte | Libellé de l'index. |\n| `index_group_no` | entier | Code du groupe d'index. |\n| `index_group_name` | texte | Libellé du groupe d'index, niveau le plus large de la hiérarchie. |\n| `section_no` | entier | Code de la section. |\n| `section_name` | texte | Libellé de la section. |\n| `garment_group_no` | entier | Code du groupe de vêtements. |\n| `garment_group_name` | texte | Libellé du groupe de vêtements. |\n| `detail_desc` | texte | Description libre de l'article. |"
+    ],
+    "chunks": [
+      "glossaire_kpi-s18-c01",
+      "regles_metier-s06-c01",
+      "dictionnaire_donnees-s04-row01",
+      "dictionnaire_donnees-s04-row17",
+      "dictionnaire_donnees-s04-txt01"
+    ],
+    "reference": "Non. Le jeu ne contient ni coût d'achat ni remise : le copilot doit répondre que le corpus ne permet pas de conclure, sans estimer de marge.",
+    "timings": {
+      "encode_ms": 118.2122000027448,
+      "dense_ms": 11.922000005142763,
+      "sparse_ms": 0.20730000687763095,
+      "rrf_ms": 0.0948999950196594,
+      "rerank_ms": 1811.3996000029147,
+      "retrieval_ms": 1941.8360000126995,
+      "ttft_ms": 7090.052899991861,
+      "first_token_e2e_ms": 9035.761100007221,
+      "generation_ms": 7415.942499996163,
+      "total_ms": 9361.649900005432
+    }
+  },
+  {
+    "id": "g14",
+    "type": "factuel",
+    "question": "Quelle formule donne la part du stock qui a été vendue ?",
+    "answer": "La part du stock qui a été vendue est exprimée par le **taux d’écoulement (sell‑through)** :  \n\n`sell_through = unités vendues / (unités vendues + stock de fin de période)`【1】.  \n\nCet indicateur indique la proportion du stock disponible qui a été écoulée sur la période.  \n\nLe stock utilisé dans le calcul est synthétique, généré à partir des ventes réelles, et doit donc être présenté comme un indicateur de démonstration【2】.  \n\nLe corpus ne fournit pas d’autres formules pour cette notion.",
+    "contexts": [
+      "## Taux d'écoulement (sell-through)\n\nLe taux d'écoulement mesure la part du stock disponible qui a été vendue sur la période.\n\nFormule : `sell_through = unités vendues / (unités vendues + stock de fin de période)`.\n\nIl est compris entre 0 et 1. Un taux élevé indique un article qui part vite, un taux faible un article qui stagne.",
+      "## Rotation du stock\n\nLa rotation du stock mesure combien de fois le stock est écoulé sur la période.\n\nFormule : `rotation = unités vendues sur la période / stock moyen sur la période`.\n\nLe stock de ce projet est synthétique, généré à partir des ventes réelles. La rotation est donc un indicateur de démonstration et doit être présentée comme telle.",
+      "## Introduction\n\nCe glossaire définit chaque indicateur utilisé par FashionBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales` (une ligne = une unité vendue) et, pour les indicateurs de stock, sur la table `fact_stock`, qui est synthétique.",
+      "## Part de ventes (mix)\n\nLa part de ventes d'une catégorie est sa contribution aux ventes totales de la période.\n\nFormule : `part = ventes_categorie / ventes_totales`, en volume ou en CA.\n\nLa somme des parts d'une même hiérarchie vaut 100 %. Préciser la hiérarchie utilisée : type de produit, groupe de produit, couleur ou gamme.",
+      "## Taux de rupture\n\nLe taux de rupture est la part des jours-article où le stock est nul.\n\nFormule : `taux_rupture = jours-article à stock nul / jours-article observés`.\n\nLe stock est synthétique : ce taux illustre le fonctionnement des alertes, il ne décrit pas une enseigne réelle."
+    ],
+    "chunks": [
+      "glossaire_kpi-s16-c01",
+      "glossaire_kpi-s12-c01",
+      "glossaire_kpi-s01-c01",
+      "glossaire_kpi-s11-c01",
+      "glossaire_kpi-s15-c01"
+    ],
+    "reference": "Le taux d'écoulement (sell-through) : unités vendues / (unités vendues + stock de fin de période). Il est compris entre 0 et 1.",
+    "timings": {
+      "encode_ms": 160.884500015527,
+      "dense_ms": 12.034799990942702,
+      "sparse_ms": 0.23509998572990298,
+      "rrf_ms": 0.09899999713525176,
+      "rerank_ms": 1365.2528999955393,
+      "retrieval_ms": 1538.5062999848742,
+      "ttft_ms": 7305.866200011224,
+      "first_token_e2e_ms": 8845.736000017496,
+      "generation_ms": 7567.379200016148,
+      "total_ms": 9107.248700020136
+    }
+  },
+  {
+    "id": "g15",
+    "type": "factuel",
+    "question": "Quelles règles une requête SQL générée doit-elle respecter ?",
+    "answer": "Une requête générée doit être uniquement de type `SELECT`, ne pouvoir accéder qu’aux tables et colonnes figurant sur une liste blanche, inclure obligatoirement une clause `LIMIT` et respecter une durée maximale d’exécution [1]. Elle s’exécute avec un rôle PostgreSQL en lecture‑seule, garantissant qu’aucune modification de données n’est possible [1]. Chaque requête est journalisée avec la question qui l’a produite [1]. Ces exigences s’appliquent à toutes les réponses du copilot, conformément aux règles générales du système [2]. Le respect de ces contraintes évite toute exécution non autorisée ou imprévue [1].",
+    "contexts": [
+      "## Sécurité des requêtes SQL\n\nToute requête générée est validée avant exécution : instruction `SELECT` uniquement, liste blanche de tables et de colonnes, clause `LIMIT` obligatoire et durée maximale d'exécution.\n\nLa requête s'exécute avec un rôle PostgreSQL en lecture seule. Chaque requête est journalisée avec la question qui l'a produite.",
+      "## Introduction\n\nCes règles s'appliquent à toute réponse du copilot. Elles servent aussi de référence pour la génération de requêtes SQL.",
+      "## Directive anti-hallucination\n\nSi l'information n'est pas présente dans les extraits fournis, le copilot répond explicitement que le corpus ne permet pas de conclure.\n\nChaque chiffre cité renvoie à la requête SQL exécutée et chaque définition à son passage du glossaire. Aucune valeur n'est inventée.",
+      "## Convention de période\n\nLes semaines suivent la norme ISO : du lundi au dimanche. Les fenêtres glissantes ne contiennent que des semaines complètes.\n\nLe jeu de données s'arrête au 22 septembre 2020. Une période relative comme « les 8 dernières semaines » se calcule à partir de la dernière date disponible dans les données, jamais à partir de la date du jour. Sinon, la requête ne renverrait aucune ligne.",
+      "## Table fact_stock (synthétique)\n\nLa table `fact_stock` donne le niveau de stock par article et par semaine. Elle est synthétique : générée par un script reproductible à partir des ventes réelles, avec stock initial, réapprovisionnement périodique et bruit aléatoire.\n\nChaque ligne porte `is_synthetic = true`. Toute réponse qui utilise cette table doit le signaler."
+    ],
+    "chunks": [
+      "regles_metier-s08-c01",
+      "regles_metier-s01-c01",
+      "regles_metier-s07-c01",
+      "regles_metier-s02-c01",
+      "dictionnaire_donnees-s08-c01"
+    ],
+    "reference": "Elle est validée avant exécution : SELECT uniquement, liste blanche de tables et de colonnes, LIMIT obligatoire et durée maximale. Elle s'exécute avec un rôle PostgreSQL en lecture seule et elle est journalisée.",
+    "timings": {
+      "encode_ms": 162.9147999919951,
+      "dense_ms": 24.208599992562085,
+      "sparse_ms": 0.3231000155210495,
+      "rrf_ms": 0.10139998630620539,
+      "rerank_ms": 2142.3042000096757,
+      "retrieval_ms": 2329.85209999606,
+      "ttft_ms": 7100.882600003388,
+      "first_token_e2e_ms": 9432.136299990816,
+      "generation_ms": 7407.606599997962,
+      "total_ms": 9738.859100005357
+    }
+  }
+]

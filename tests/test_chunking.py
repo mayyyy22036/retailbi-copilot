@@ -14,6 +14,8 @@ from rag_core.chunking import (
     split_blocks,
     split_sections,
     split_table,
+    table_name_for,
+    table_rows,
 )
 from rag_core.text import count_tokens, normalize_text
 
@@ -168,3 +170,87 @@ def test_load_document_reads_front_matter(tmp_path):
     path.write_text("---\ndoc_id: abc\ncategory: test\ndate: 2026-11-21\ntable: null\n---\n\n# Mon titre\n\n## A\n\nx\n", encoding="utf-8")
     doc = load_document(path)
     assert (doc.doc_id, doc.category, doc.date, doc.table, doc.title) == ("abc", "test", "2026-11-21", "", "Mon titre")
+
+
+# --------------------------------------------------------------------------- #
+# Stratégies « une ligne = un chunk » (row) et hybride (lignes de tableau + prose)
+# --------------------------------------------------------------------------- #
+def test_table_row_becomes_self_contained_sentence():
+    table = Block(
+        "| Colonne | Type | Description |\n| --- | --- | --- |\n"
+        "| `colour_group_name` | texte | Libellé du groupe de couleur. |",
+        "table",
+    )
+    assert table_rows(table, "Table articles") == [
+        "Table articles, colonne colour_group_name (texte) : Libellé du groupe de couleur."
+    ]
+
+
+def test_table_row_with_other_headers_keeps_every_cell():
+    table = Block("| KPI | Formule |\n| --- | --- |\n| Panier moyen | CA / commandes |", "table")
+    assert table_rows(table, "Glossaire > KPI") == ["Glossaire > KPI, kpi Panier moyen : formule : CA / commandes"]
+
+
+def test_table_name_is_read_from_section_title():
+    assert table_name_for("Table articles") == "articles"
+    assert table_name_for("Table fact_stock (synthétique)") == "fact_stock"
+    assert table_name_for("Vue d'ensemble du modèle") == ""
+
+
+@pytest.mark.parametrize("strategy", ["row", "hybrid"])
+def test_every_dictionary_column_is_its_own_chunk(corpus, strategy):
+    doc = next(d for d in corpus if d.doc_id == "dictionnaire_donnees")
+    chunks = chunk_document(doc, strategy)
+    rows = [c for c in chunks if "-row" in c.chunk_id or c.content.startswith("Table ")]
+    data_lines = [ln for ln in doc.body.split("\n")
+                  if ln.startswith("| `")]                         # une ligne de données = une colonne
+    assert len(rows) == len(data_lines) == 37
+    colour = next(c for c in rows if "colour_group_name" in c.content)
+    assert colour.content.startswith("Table articles, colonne colour_group_name (texte) : ")
+    assert colour.table == "articles"                              # filtre de payload sur la vraie table
+    assert "| colour_group_name" not in colour.content and "`" not in colour.content
+    assert colour.parent_content.startswith("## Table articles")   # le LLM reçoit la section entière
+
+
+@pytest.mark.parametrize("strategy", ["row", "hybrid"])
+def test_line_strategies_keep_payload_and_parents_of_parent_document(corpus, strategy):
+    for doc in corpus:
+        reference = {c.parent_id: c.parent_content for c in chunk_document(doc, "parent_document")}
+        chunks = chunk_document(doc, strategy)
+        assert chunks
+        assert {c.parent_id: c.parent_content for c in chunks} == reference   # mêmes parents
+        for chunk in chunks:
+            values = {"doc_id": chunk.doc_id, "source": chunk.source, "page": chunk.page,
+                      "category": chunk.category, "content": chunk.content}
+            assert all(v not in ("", None) for v in values.values())
+            assert not chunk.content.startswith("|"), f"ligne de tableau brute dans {chunk.chunk_id}"
+            assert not chunk.content.startswith("#"), f"titre seul dans {chunk.chunk_id}"
+
+
+@pytest.mark.parametrize("strategy", ["row", "hybrid"])
+def test_line_strategies_ids_are_unique_and_deterministic(corpus, strategy):
+    first = [c.chunk_id for d in corpus for c in chunk_document(d, strategy)]
+    assert first == [c.chunk_id for d in corpus for c in chunk_document(d, strategy)]
+    assert len(first) == len(set(first))
+
+
+def test_row_strategy_is_one_line_per_chunk(corpus):
+    for doc in corpus:
+        for chunk in chunk_document(doc, "row"):
+            if not chunk.content.startswith("```"):
+                assert "\n" not in chunk.content, f"{chunk.chunk_id} contient plusieurs lignes"
+
+
+def test_hybrid_keeps_parent_document_chunks_for_sections_without_table(corpus):
+    """Sans tableau, l'hybride est identique à parent_document (mêmes chunk_id, même texte)."""
+    for doc in corpus:
+        reference = {c.chunk_id: c.content for c in chunk_document(doc, "parent_document")}
+        for chunk in chunk_document(doc, "hybrid"):
+            if "-row" not in chunk.chunk_id and "-txt" not in chunk.chunk_id:
+                assert reference[chunk.chunk_id] == chunk.content
+            assert chunk.tokens <= 128
+
+
+def test_existing_strategies_are_unchanged_by_the_new_ones(corpus):
+    """Garde-fou : parent_document 128/1024 donne toujours 43 chunks sur ce corpus."""
+    assert len([c for d in corpus for c in chunk_document(d, "parent_document")]) == 43
