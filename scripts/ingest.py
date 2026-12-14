@@ -8,6 +8,10 @@ Exemples :
     python scripts/ingest.py                           # ingestion complète (bge-m3 + Qdrant local)
     python scripts/ingest.py --recreate                # repart d'une collection vide
     python scripts/ingest.py --embedder hash --url :memory:   # test sans modèle ni serveur
+    python scripts/ingest.py --strategy hybrid --dry-run      # tableaux ligne par ligne + prose 128/1024
+    python scripts/ingest.py --strategy row --dry-run         # une ligne = un chunk, partout
+
+Changer de stratégie change les chunk_id : ingérer avec --recreate, puis réaligner le golden.
 """
 
 from __future__ import annotations
@@ -53,7 +57,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--collection", default=os.getenv("QDRANT_COLLECTION_NAME", "fashionbi_docs"))
     parser.add_argument("--url", default=None, help="URL Qdrant, ou ':memory:' (défaut : hôte/port du .env)")
     parser.add_argument("--embedder", default=None, help="modèle sentence-transformers ou 'hash' (défaut : .env, sinon BAAI/bge-m3)")
-    parser.add_argument("--strategy", choices=STRATEGIES, default="parent_document")
+    parser.add_argument(
+        "--strategy", choices=STRATEGIES, default="parent_document",
+        help="parent_document (défaut), recursive, row (une ligne = un chunk) ou hybrid (lignes de tableau + prose parent_document)",
+    )
     parser.add_argument("--child-size", type=int, default=int(os.getenv("CHUNK_CHILD_SIZE", 128)), help="taille d'un chunk, en tokens")
     parser.add_argument("--parent-size", type=int, default=int(os.getenv("CHUNK_PARENT_SIZE", 1024)), help="taille d'un parent, en tokens")
     parser.add_argument("--overlap", type=int, default=int(os.getenv("CHUNK_OVERLAP", 16)), help="chevauchement, en tokens")

@@ -7,6 +7,7 @@ et vérifie si une section de référence apparaît dans le Top-5.
 Exemples :
     python scripts/benchmark_chunking.py --embedder BAAI/bge-m3 --out docs/benchmark_chunking.md
     python scripts/benchmark_chunking.py --embedder hash --configs recursive:256 recursive:512
+    python scripts/benchmark_chunking.py --embedder BAAI/bge-m3 --configs parent:128:1024 row hybrid:128:1024
 
 IMPORTANT : l'embedder ``hash`` ne sert qu'à tester le script. Seuls les résultats obtenus avec
 un vrai modèle (bge-m3) peuvent figurer dans le rapport.
@@ -51,11 +52,15 @@ class Config:
     def label(self) -> str:
         if self.strategy == "parent_document":
             return f"Parent-Document {self.child_size}/{self.parent_size}"
+        if self.strategy == "row":
+            return "Ligne = chunk"
+        if self.strategy == "hybrid":
+            return f"Hybride lignes + {self.child_size}/{self.parent_size}"
         return f"Récursif {self.child_size}"
 
 
 def parse_config(spec: str) -> Config:
-    """``parent:128:1024[:overlap]`` ou ``recursive:256[:overlap]``."""
+    """``parent:128:1024[:overlap]``, ``recursive:256[:overlap]``, ``row[:parent]`` ou ``hybrid:128:1024[:overlap]``."""
     parts = spec.split(":")
     kind = parts[0].lower()
     try:
@@ -63,13 +68,21 @@ def parse_config(spec: str) -> Config:
             child, parent = int(parts[1]), int(parts[2])
             overlap = int(parts[3]) if len(parts) > 3 else 16
             return Config("parent_document", child, parent, overlap)
+        if kind == "row":
+            parent = int(parts[1]) if len(parts) > 1 else 1024
+            return Config("row", 128, parent, 0)
+        if kind == "hybrid":
+            child = int(parts[1]) if len(parts) > 1 else 128
+            parent = int(parts[2]) if len(parts) > 2 else 1024
+            overlap = int(parts[3]) if len(parts) > 3 else 16
+            return Config("hybrid", child, parent, overlap)
         if kind == "recursive":
             size = int(parts[1])
             overlap = int(parts[2]) if len(parts) > 2 else 32
             return Config("recursive", size, size, overlap)
     except (IndexError, ValueError):
         pass
-    raise argparse.ArgumentTypeError(f"configuration invalide : '{spec}' (ex. parent:128:1024 ou recursive:256)")
+    raise argparse.ArgumentTypeError(f"configuration invalide : '{spec}' (ex. parent:128:1024, recursive:256, row ou hybrid:128:1024)")
 
 
 def load_questions(path: Path) -> list[dict]:
@@ -168,6 +181,7 @@ def render_markdown(results: list[dict], questions: list[dict], embedder_name: s
         "- Les tailles sont des approximations (un token par mot ou signe de ponctuation), plus basses que celles du tokenizer du modèle.",
         "- Avec un chevauchement, un chunk récursif peut contenir la fin d'une section et le début de la suivante : il compte alors pour les deux.",
         "- Le corpus est petit (quelques dizaines de sections) : refaire la mesure quand le corpus grossit.",
+        "- **Ligne = chunk / Hybride** : un chunk par ligne de tableau (une colonne du dictionnaire), préfixé de sa table. Beaucoup de petits chunks : Hasard@5 baisse, et le Top-5 renvoie peu de tokens. Le LLM reçoit quand même la section complète (parent).",
         "",
         "## Reproduire",
         "",

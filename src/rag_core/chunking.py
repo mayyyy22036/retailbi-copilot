@@ -1,10 +1,19 @@
 """Chargement du corpus et découpage en chunks.
 
-Deux stratégies :
+Quatre stratégies :
 - ``parent_document`` : petits chunks (enfants) pour la recherche, section complète (parent)
   renvoyée au LLM. Les tableaux ne sont jamais coupés au milieu d'une ligne, et leur en-tête
   est répété quand un grand tableau est réparti sur plusieurs chunks.
 - ``recursive`` : chunks de taille fixe parcourant tout le document, avec chevauchement.
+- ``row`` : « une ligne = un chunk », au sens littéral. Chaque ligne non vide du texte devient
+  un chunk (en markdown, un paragraphe tient sur une ligne). Une ligne de tableau est préfixée
+  de son contexte (« Table articles, colonne colour_group_name (texte) : ... »), car seule elle
+  perd le nom de sa table et de ses colonnes. Les blocs de code restent entiers.
+- ``hybrid`` : les lignes de tableau comme dans ``row`` (un chunk par colonne du dictionnaire),
+  la prose comme dans ``parent_document`` (enfants de child_size tokens).
+
+Pour ``row`` et ``hybrid``, le parent (section complète renvoyée au LLM) est exactement celui
+de ``parent_document`` : seuls les enfants, qui servent à la recherche, changent.
 
 Les blocs de code et les tableaux sont atomiques tant qu'ils tiennent dans la taille visée.
 """
@@ -23,13 +32,14 @@ from .text import count_tokens, normalize_text
 logger = logging.getLogger("rag_core.chunking")
 
 SUPPORTED_EXTENSIONS = {".md", ".txt"}
-STRATEGIES = ("parent_document", "recursive")
+STRATEGIES = ("parent_document", "recursive", "row", "hybrid")
 
 _FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 _H1_RE = re.compile(r"^#\s+(.+?)\s*$")
 _H2_RE = re.compile(r"^##\s+(.+?)\s*$")
 _TABLE_SEPARATOR_RE = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+_TABLE_SECTION_RE = re.compile(r"^Table\s+`?([A-Za-z_][\w]*)`?")
 
 
 # --------------------------------------------------------------------------- #
@@ -442,6 +452,140 @@ def _recursive_chunks(doc: Document, sections: list[Section], size: int, overlap
     return chunks
 
 
+# --------------------------------------------------------------------------- #
+# « Une ligne = un chunk » (stratégies row et hybrid)
+# --------------------------------------------------------------------------- #
+def _cells(line: str) -> list[str]:
+    """Cellules d'une ligne de tableau markdown, sans les backticks."""
+    inner = line.strip().strip("|")
+    return [cell.strip().replace("`", "") for cell in inner.split("|")]
+
+
+def table_name_for(section_title: str) -> str:
+    """Nom de table déduit du titre de section (« Table articles » -> « articles »), sinon ''."""
+    match = _TABLE_SECTION_RE.match(section_title)
+    return match.group(1) if match else ""
+
+
+def table_rows(block: Block, context: str) -> list[str]:
+    """Transforme chaque ligne de données d'un tableau en une phrase autonome.
+
+    ``| `colour_group_name` | texte | Libellé... |`` sous l'en-tête ``Colonne | Type | Description``
+    devient « Table articles, colonne colour_group_name (texte) : Libellé... ».
+    L'en-tête et la ligne de séparation ne produisent pas de chunk.
+    """
+    lines = [ln for ln in block.text.split("\n") if ln.strip()]
+    if len(lines) >= 2 and _TABLE_SEPARATOR_RE.match(lines[1].strip()):
+        header, rows = _cells(lines[0]), lines[2:]
+    else:
+        header, rows = [], lines
+
+    sentences: list[str] = []
+    for row in rows:
+        values = _cells(row)
+        if not header or len(values) != len(header):
+            sentences.append(f"{context} : {' | '.join(values)}")
+            continue
+        keys = [h.lower() for h in header]
+        rest = list(zip(keys[1:], values[1:]))
+        if [k for k, _ in rest] == ["type", "description"]:
+            detail = f"({values[1]}) : {values[2]}"
+        else:
+            detail = ": " + " ; ".join(f"{k} : {v}" for k, v in rest)
+        sentences.append(f"{context}, {keys[0]} {values[0]} {detail}".rstrip())
+    return sentences
+
+
+def _line_chunks(
+    doc: Document, sections: list[Section], child_size: int, parent_size: int, overlap: int, mode: str
+) -> list[Chunk]:
+    """Stratégies ``row`` (tout ligne par ligne) et ``hybrid`` (tableaux ligne par ligne, prose en enfants)."""
+    label = "row" if mode == "row" else f"hybrid-c{child_size}-p{parent_size}"
+    chunks: list[Chunk] = []
+
+    for section in sections:
+        table = table_name_for(section.title)
+        context = f"Table {table}" if table else f"{doc.title} > {section.title}"
+        blocks = _expand(split_blocks(section.text), parent_size)
+        parents = _pack([_Item(b, section.title, section.index) for b in blocks], parent_size, 0)
+
+        for parent_no, parent_group in enumerate(parents, start=1):
+            parent_id = f"{doc.doc_id}-s{section.index:02d}"
+            if len(parents) > 1:
+                parent_id += f"p{parent_no}"
+            parent_text = f"## {section.title}\n\n{_join(parent_group)}"
+            has_table = any(i.block.kind == "table" for i in parent_group)
+
+            # (identifiant, texte, table du payload)
+            pieces: list[tuple[str, str, str]] = []
+            if mode == "hybrid" and not has_table:
+                # Section sans tableau : mêmes enfants (et mêmes chunk_id) que parent_document.
+                child_blocks = _expand([i.block for i in parent_group], child_size)
+                child_items = [_Item(b, section.title, section.index) for b in child_blocks]
+                for no, group in enumerate(_pack(child_items, child_size, overlap), start=1):
+                    pieces.append((f"{parent_id}-c{no:02d}", _join(group), doc.table))
+            elif mode == "hybrid":
+                prose: list[_Item] = []
+                row_no = txt_no = 0
+
+                def flush_prose() -> None:
+                    nonlocal prose, txt_no
+                    if not prose:
+                        return
+                    expanded = _expand([i.block for i in prose], child_size)
+                    items = [_Item(b, section.title, section.index) for b in expanded]
+                    for group in _pack(items, child_size, overlap):
+                        txt_no += 1
+                        pieces.append((f"{parent_id}-txt{txt_no:02d}", _join(group), doc.table))
+                    prose = []
+
+                for item in parent_group:
+                    if item.block.kind == "table":
+                        flush_prose()
+                        for sentence in table_rows(item.block, context):
+                            row_no += 1
+                            pieces.append((f"{parent_id}-row{row_no:02d}", sentence, table or doc.table))
+                    else:
+                        prose.append(item)
+                flush_prose()
+            else:  # row : chaque ligne non vide est un chunk
+                line_no = 0
+                for item in parent_group:
+                    block = item.block
+                    if block.kind == "table":
+                        texts = [(t, table or doc.table) for t in table_rows(block, context)]
+                    elif block.kind == "code":
+                        texts = [(block.text, doc.table)]
+                    else:
+                        texts = [(ln.strip(), doc.table) for ln in block.text.split("\n") if ln.strip()]
+                    for text, tbl in texts:
+                        line_no += 1
+                        pieces.append((f"{parent_id}-l{line_no:03d}", text, tbl))
+
+            for chunk_id, text, tbl in pieces:
+                chunks.append(
+                    Chunk(
+                        chunk_id=chunk_id,
+                        parent_id=parent_id,
+                        doc_id=doc.doc_id,
+                        title=doc.title,
+                        source=doc.source,
+                        category=doc.category,
+                        type_objet=doc.type_objet,
+                        table=tbl,
+                        date=doc.date,
+                        section=section.title,
+                        sections=(section.title,),
+                        page=section.index,
+                        content=text,
+                        parent_content=parent_text,
+                        tokens=count_tokens(text),
+                        strategy=label,
+                    )
+                )
+    return chunks
+
+
 def chunk_document(
     doc: Document,
     strategy: str = "parent_document",
@@ -449,16 +593,22 @@ def chunk_document(
     parent_size: int = 1024,
     overlap: int = 16,
 ) -> list[Chunk]:
-    """Découpe un document selon la stratégie demandée."""
+    """Découpe un document selon la stratégie demandée.
+
+    ``row`` ignore child_size et overlap (une ligne = un chunk, quelle que soit sa longueur) ;
+    parent_size sert, comme pour les autres, à construire le parent renvoyé au LLM.
+    """
     if strategy not in STRATEGIES:
         raise ValueError(f"Stratégie inconnue '{strategy}'. Choix : {', '.join(STRATEGIES)}")
     if child_size < 16:
         raise ValueError("child_size doit valoir au moins 16 tokens")
-    if strategy == "parent_document" and parent_size < child_size:
+    if strategy in ("parent_document", "hybrid") and parent_size < child_size:
         raise ValueError("parent_size doit être supérieur ou égal à child_size")
     sections = split_sections(doc.body)
     if strategy == "parent_document":
         return _parent_document_chunks(doc, sections, child_size, parent_size, overlap)
+    if strategy in ("row", "hybrid"):
+        return _line_chunks(doc, sections, child_size, parent_size, overlap, strategy)
     return _recursive_chunks(doc, sections, child_size, overlap)
 
 

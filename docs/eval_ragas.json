@@ -1,0 +1,152 @@
+{
+  "judge": "groq/openai/gpt-oss-120b",
+  "n_ragas": 13,
+  "rows": [
+    {
+      "id": "g01",
+      "question": "À quoi sert la colonne perceived_colour_master_name ?",
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.875,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 4743,
+      "latency_total_ms": 4856
+    },
+    {
+      "id": "g02",
+      "question": "Que contient la colonne sales_channel_id ?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.78,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 4095,
+      "latency_total_ms": 4262
+    },
+    {
+      "id": "g03",
+      "question": "Peut-on utiliser la colonne FN de la table customers dans une réponse ?",
+      "faithfulness": 0.556,
+      "answer_relevancy": 0.826,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 1629,
+      "latency_total_ms": 1885
+    },
+    {
+      "id": "g04",
+      "question": "Que signifie is_synthetic = true ?",
+      "faithfulness": 0.875,
+      "answer_relevancy": 0.783,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 3656,
+      "latency_total_ms": 3911
+    },
+    {
+      "id": "g05",
+      "question": "Quelle est la formule du WAPE ?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.879,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 3386,
+      "latency_total_ms": 3474
+    },
+    {
+      "id": "g08",
+      "question": "Quelle colonne faut-il utiliser pour analyser les tendances de couleur des vêtements ?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.899,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 3924,
+      "latency_total_ms": 3954
+    },
+    {
+      "id": "g09",
+      "question": "Comment calculer le panier moyen alors que le jeu n'a pas de numéro de commande ?",
+      "faithfulness": 0.833,
+      "answer_relevancy": 0.754,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 3559,
+      "latency_total_ms": 3893
+    },
+    {
+      "id": "g10",
+      "question": "Les montants de ventes sont-ils exprimés en euros ?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.856,
+      "context_recall": 0.5,
+      "latency_first_token_ms": 3209,
+      "latency_total_ms": 3452
+    },
+    {
+      "id": "g11",
+      "question": "Peut-on afficher l'âge et le code postal d'un client donné ?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.959,
+      "context_recall": 0.5,
+      "latency_first_token_ms": 9113,
+      "latency_total_ms": 9311
+    },
+    {
+      "id": "g12",
+      "question": "Comment calculer « les 8 dernières semaines » alors que les données s'arrêtent en 2020 ?",
+      "faithfulness": 0.667,
+      "answer_relevancy": 0.793,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 9165,
+      "latency_total_ms": 9562
+    },
+    {
+      "id": "g13",
+      "question": "Peut-on calculer la marge brute par article ?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.843,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 9036,
+      "latency_total_ms": 9362
+    },
+    {
+      "id": "g14",
+      "question": "Quelle formule donne la part du stock qui a été vendue ?",
+      "faithfulness": 0.667,
+      "answer_relevancy": 0.676,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 8846,
+      "latency_total_ms": 9107
+    },
+    {
+      "id": "g15",
+      "question": "Quelles règles une requête SQL générée doit-elle respecter ?",
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.721,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 9432,
+      "latency_total_ms": 9739
+    }
+  ],
+  "means": {
+    "faithfulness": 0.834,
+    "answer_relevancy": 0.819,
+    "context_recall": 0.923
+  },
+  "refusals": [
+    {
+      "id": "g06",
+      "question": "Combien de magasins H&M y a-t-il en France ?",
+      "refused": false,
+      "answer": "Le corpus ne permet pas de conclure.  \nNotez que les prix sont relatifs, le stock est synthétique et les données client sont sensibles, comme indiqué dans les extraits [1][2][5]."
+    },
+    {
+      "id": "g07",
+      "question": "Quel est le salaire moyen des vendeurs H&M ?",
+      "refused": true,
+      "answer": "Le corpus ne permet pas de conclure."
+    }
+  ],
+  "latency_mean_ms": {
+    "encode_ms": 337.4,
+    "dense_ms": 28.1,
+    "sparse_ms": 0.5,
+    "rrf_ms": 0.2,
+    "rerank_ms": 1971.4,
+    "ttft_ms": 3142.5,
+    "first_token_e2e_ms": 5482.7
+  },
+  "unwanted_refusals": []
+}

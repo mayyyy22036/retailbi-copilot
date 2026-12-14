@@ -1,0 +1,1862 @@
+{
+  "rows": [
+    {
+      "id": "g01",
+      "type": "piege_lexical",
+      "question": "À quoi sert la colonne perceived_colour_master_name ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 230.74149998137727,
+        "dense_ms": 16.50040000095032,
+        "sparse_ms": 0.368500011973083,
+        "rrf_ms": 0.13259999104775488,
+        "rerank_ms": 1573.3493999869097,
+        "retrieval_ms": 1821.0923999722581
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row14",
+            "scores": {
+              "cosine": 0.6811078
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row13",
+            "scores": {
+              "cosine": 0.66577536
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row12",
+            "scores": {
+              "cosine": 0.6089477
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row11",
+            "scores": {
+              "cosine": 0.6003505
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row10",
+            "scores": {
+              "cosine": 0.50214326
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row14",
+            "scores": {
+              "cosine": 0.6811078,
+              "rrf": 0.03278688524590164,
+              "bm25": 17.548729425406766
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row13",
+            "scores": {
+              "cosine": 0.66577536,
+              "rrf": 0.03225806451612903,
+              "bm25": 10.840796151477136
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row12",
+            "scores": {
+              "cosine": 0.6089477,
+              "rrf": 0.031746031746031744,
+              "bm25": 9.152698159551132
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row11",
+            "scores": {
+              "cosine": 0.6003505,
+              "rrf": 0.03125,
+              "bm25": 6.681803673457459
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row10",
+            "scores": {
+              "cosine": 0.50214326,
+              "rrf": 0.03076923076923077,
+              "bm25": 5.615982462278755
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row14",
+            "scores": {
+              "cosine": 0.6811078,
+              "rrf": 0.03278688524590164,
+              "bm25": 17.548729425406766,
+              "cross": 0.8647434115409851
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row13",
+            "scores": {
+              "cosine": 0.66577536,
+              "rrf": 0.03225806451612903,
+              "bm25": 10.840796151477136,
+              "cross": 0.43404239416122437
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row10",
+            "scores": {
+              "cosine": 0.50214326,
+              "rrf": 0.03076923076923077,
+              "bm25": 5.615982462278755,
+              "cross": 0.014711074531078339
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row12",
+            "scores": {
+              "cosine": 0.6089477,
+              "rrf": 0.031746031746031744,
+              "bm25": 9.152698159551132,
+              "cross": 0.01467585563659668
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row11",
+            "scores": {
+              "cosine": 0.6003505,
+              "rrf": 0.03125,
+              "bm25": 6.681803673457459,
+              "cross": 0.006242036819458008
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g02",
+      "type": "piege_lexical",
+      "question": "Que contient la colonne sales_channel_id ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 376.42220000270754,
+        "dense_ms": 22.9041000129655,
+        "sparse_ms": 0.3680999798234552,
+        "rrf_ms": 0.15529998927377164,
+        "rerank_ms": 2069.034800020745,
+        "retrieval_ms": 2468.8845000055153
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row05",
+            "scores": {
+              "cosine": 0.65412647
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row02",
+            "scores": {
+              "cosine": 0.56475556
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row03",
+            "scores": {
+              "cosine": 0.5536878
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.54969776
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s07-c01",
+            "scores": {
+              "cosine": 0.5280297
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row05",
+            "scores": {
+              "cosine": 0.65412647,
+              "rrf": 0.03278688524590164,
+              "bm25": 12.957198725668599
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s07-c01",
+            "scores": {
+              "cosine": 0.5280297,
+              "rrf": 0.03125763125763126,
+              "bm25": 3.879341397107285
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s02-c01",
+            "scores": {
+              "cosine": 0.4715882,
+              "rrf": 0.030621785881252923,
+              "bm25": 4.661594782361442
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.54969776,
+              "rrf": 0.03055037313432836,
+              "bm25": 2.87924364065358
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row03",
+            "scores": {
+              "cosine": 0.5536878,
+              "rrf": 0.03036576949620428,
+              "bm25": 2.8177781132325577
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row05",
+            "scores": {
+              "cosine": 0.65412647,
+              "rrf": 0.03278688524590164,
+              "bm25": 12.957198725668599,
+              "cross": 0.892015278339386
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.54969776,
+              "rrf": 0.03055037313432836,
+              "bm25": 2.87924364065358,
+              "cross": 0.38173943758010864
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row02",
+            "scores": {
+              "cosine": 0.56475556,
+              "rrf": 0.03021353930031804,
+              "bm25": 2.648179656543964,
+              "cross": 0.12334121763706207
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row03",
+            "scores": {
+              "cosine": 0.5536878,
+              "rrf": 0.03036576949620428,
+              "bm25": 2.8177781132325577,
+              "cross": 0.012689557857811451
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row01",
+            "scores": {
+              "cosine": 0.5145738,
+              "rrf": 0.030303030303030304,
+              "bm25": 2.9434505197490055,
+              "cross": 0.011636876501142979
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g03",
+      "type": "piege_lexical",
+      "question": "Peut-on utiliser la colonne FN de la table customers dans une réponse ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 201.038500003051,
+        "dense_ms": 22.989099990809336,
+        "sparse_ms": 0.3692000173032284,
+        "rrf_ms": 0.14289998216554523,
+        "rerank_ms": 904.6528000035323,
+        "retrieval_ms": 1129.1924999968614
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row02",
+            "scores": {
+              "cosine": 0.6642316
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row06",
+            "scores": {
+              "cosine": 0.59593123
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row05",
+            "scores": {
+              "cosine": 0.5852188
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.58063024
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row02",
+            "scores": {
+              "cosine": 0.55136716
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row02",
+            "scores": {
+              "cosine": 0.6642316,
+              "rrf": 0.03278688524590164,
+              "bm25": 9.03943318825748
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row06",
+            "scores": {
+              "cosine": 0.59593123,
+              "rrf": 0.031754032258064516,
+              "bm25": 4.283051896054463
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.58063024,
+              "rrf": 0.031009615384615385,
+              "bm25": 4.252262439142688
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row05",
+            "scores": {
+              "cosine": 0.5852188,
+              "rrf": 0.03036576949620428,
+              "bm25": 3.9954386275795284
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row04",
+            "scores": {
+              "cosine": 0.550639,
+              "rrf": 0.03007688828584351,
+              "bm25": 4.134112249714581
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row02",
+            "scores": {
+              "cosine": 0.6642316,
+              "rrf": 0.03278688524590164,
+              "bm25": 9.03943318825748,
+              "cross": 0.6230450868606567
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row06",
+            "scores": {
+              "cosine": 0.59593123,
+              "rrf": 0.031754032258064516,
+              "bm25": 4.283051896054463,
+              "cross": 0.13048851490020752
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.58063024,
+              "rrf": 0.031009615384615385,
+              "bm25": 4.252262439142688,
+              "cross": 0.04360804706811905
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row05",
+            "scores": {
+              "cosine": 0.5852188,
+              "rrf": 0.03036576949620428,
+              "bm25": 3.9954386275795284,
+              "cross": 0.028176989406347275
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row03",
+            "scores": {
+              "cosine": 0.54493797,
+              "rrf": 0.03007688828584351,
+              "bm25": 4.207226454103304,
+              "cross": 0.026247987523674965
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g04",
+      "type": "piege_lexical",
+      "question": "Que signifie is_synthetic = true ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 202.33819997520186,
+        "dense_ms": 24.299000011524186,
+        "sparse_ms": 0.19639998208731413,
+        "rrf_ms": 0.08759999764151871,
+        "rerank_ms": 2089.7813999908976,
+        "retrieval_ms": 2316.7025999573525
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.639889
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s04-c01",
+            "scores": {
+              "cosine": 0.6284766
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s02-c01",
+            "scores": {
+              "cosine": 0.4984515
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s06-c01",
+            "scores": {
+              "cosine": 0.4180277
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s10-c01",
+            "scores": {
+              "cosine": 0.4157675
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.639889,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.243675076766076
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s04-c01",
+            "scores": {
+              "cosine": 0.6284766,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.991022487048287
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s02-c01",
+            "scores": {
+              "cosine": 0.4984515,
+              "rrf": 0.031746031746031744,
+              "bm25": 7.549519902387139
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s06-c01",
+            "scores": {
+              "cosine": 0.4180277,
+              "rrf": 0.015625
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s10-c01",
+            "scores": {
+              "cosine": 0.4157675,
+              "rrf": 0.015384615384615385
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "regles_metier-s04-c01",
+            "scores": {
+              "cosine": 0.6284766,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.991022487048287,
+              "cross": 0.9073328375816345
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.639889,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.243675076766076,
+              "cross": 0.8234031200408936
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s02-c01",
+            "scores": {
+              "cosine": 0.4984515,
+              "rrf": 0.031746031746031744,
+              "bm25": 7.549519902387139,
+              "cross": 0.3412424623966217
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s13-c01",
+            "scores": {
+              "cosine": 0.40924022,
+              "rrf": 0.014705882352941176,
+              "cross": 0.0011524469591677189
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s01-c01",
+            "scores": {
+              "cosine": 0.403994,
+              "rrf": 0.014285714285714285,
+              "cross": 0.0004753494868054986
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g05",
+      "type": "piege_lexical",
+      "question": "Quelle est la formule du WAPE ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 179.07589999958873,
+        "dense_ms": 18.685699993511662,
+        "sparse_ms": 0.23430000874213874,
+        "rrf_ms": 0.13359999866224825,
+        "rerank_ms": 2145.9881000046153,
+        "retrieval_ms": 2344.11760000512
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "glossaire_kpi-s17-c01",
+            "scores": {
+              "cosine": 0.49620184
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s02-c01",
+            "scores": {
+              "cosine": 0.4078923
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s14-c01",
+            "scores": {
+              "cosine": 0.38142776
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s03-c01",
+            "scores": {
+              "cosine": 0.3595542
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.3532666
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "glossaire_kpi-s17-c01",
+            "scores": {
+              "cosine": 0.49620184,
+              "rrf": 0.03278688524590164,
+              "bm25": 3.8583034168810686
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s15-c01",
+            "scores": {
+              "cosine": 0.34150168,
+              "rrf": 0.030309988518943745,
+              "bm25": 1.3365136488785767
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s08-c01",
+            "scores": {
+              "cosine": 0.34936315,
+              "rrf": 0.03007688828584351,
+              "bm25": 1.2910873960429212
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s14-c01",
+            "scores": {
+              "cosine": 0.38142776,
+              "rrf": 0.029957522915269395,
+              "bm25": 1.1899735065209043
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.3532666,
+              "rrf": 0.02967032967032967,
+              "bm25": 1.2089090954034907
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "glossaire_kpi-s17-c01",
+            "scores": {
+              "cosine": 0.49620184,
+              "rrf": 0.03278688524590164,
+              "bm25": 3.8583034168810686,
+              "cross": 0.26278388500213623
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s03-c01",
+            "scores": {
+              "cosine": 0.3338142,
+              "rrf": 0.0293236301369863,
+              "bm25": 1.3365136488785767,
+              "cross": 0.009453201666474342
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s15-c01",
+            "scores": {
+              "cosine": 0.34150168,
+              "rrf": 0.030309988518943745,
+              "bm25": 1.3365136488785767,
+              "cross": 0.008125865831971169
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s08-c01",
+            "scores": {
+              "cosine": 0.34936315,
+              "rrf": 0.03007688828584351,
+              "bm25": 1.2910873960429212,
+              "cross": 0.0074448310770094395
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.3532666,
+              "rrf": 0.02967032967032967,
+              "bm25": 1.2089090954034907,
+              "cross": 0.00625377893447876
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g08",
+      "type": "factuel",
+      "question": "Quelle colonne faut-il utiliser pour analyser les tendances de couleur des vêtements ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 197.60780001524836,
+        "dense_ms": 9.946899983333424,
+        "sparse_ms": 0.37570000858977437,
+        "rrf_ms": 0.12829998740926385,
+        "rerank_ms": 2162.9543000017293,
+        "retrieval_ms": 2371.01299999631
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row10",
+            "scores": {
+              "cosine": 0.618594
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row13",
+            "scores": {
+              "cosine": 0.5756471
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row14",
+            "scores": {
+              "cosine": 0.57542115
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row11",
+            "scores": {
+              "cosine": 0.55988467
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row07",
+            "scores": {
+              "cosine": 0.55503476
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row10",
+            "scores": {
+              "cosine": 0.618594,
+              "rrf": 0.03278688524590164,
+              "bm25": 12.281229425418736
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row13",
+            "scores": {
+              "cosine": 0.5756471,
+              "rrf": 0.031054405392392875,
+              "bm25": 3.080856160751925
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row07",
+            "scores": {
+              "cosine": 0.55503476,
+              "rrf": 0.03076923076923077,
+              "bm25": 4.36255531273294
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row14",
+            "scores": {
+              "cosine": 0.57542115,
+              "rrf": 0.03057889822595705,
+              "bm25": 3.080856160751925
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row23",
+            "scores": {
+              "cosine": 0.5269658,
+              "rrf": 0.0304147465437788,
+              "bm25": 4.4693675226332745
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row10",
+            "scores": {
+              "cosine": 0.618594,
+              "rrf": 0.03278688524590164,
+              "bm25": 12.281229425418736,
+              "cross": 0.6888790130615234
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row07",
+            "scores": {
+              "cosine": 0.55503476,
+              "rrf": 0.03076923076923077,
+              "bm25": 4.36255531273294,
+              "cross": 0.10216750204563141
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row23",
+            "scores": {
+              "cosine": 0.5269658,
+              "rrf": 0.0304147465437788,
+              "bm25": 4.4693675226332745,
+              "cross": 0.053528789430856705
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row24",
+            "scores": {
+              "cosine": 0.49926788,
+              "rrf": 0.029206349206349208,
+              "bm25": 4.4693675226332745,
+              "cross": 0.031885478645563126
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row09",
+            "scores": {
+              "cosine": 0.52993745,
+              "rrf": 0.02964426877470356,
+              "bm25": 3.2317186857287474,
+              "cross": 0.009861443191766739
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g09",
+      "type": "factuel",
+      "question": "Comment calculer le panier moyen alors que le jeu n'a pas de numéro de commande ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 215.40319998166524,
+        "dense_ms": 15.299500024411827,
+        "sparse_ms": 0.4097999772056937,
+        "rrf_ms": 0.36550001823343337,
+        "rerank_ms": 1701.2149000074714,
+        "retrieval_ms": 1932.6929000089876
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "glossaire_kpi-s06-c01",
+            "scores": {
+              "cosine": 0.6732333
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s18-c01",
+            "scores": {
+              "cosine": 0.52731323
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s06-c01",
+            "scores": {
+              "cosine": 0.52646583
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s02-c01",
+            "scores": {
+              "cosine": 0.5081611
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s03-c01",
+            "scores": {
+              "cosine": 0.50270283
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "glossaire_kpi-s06-c01",
+            "scores": {
+              "cosine": 0.6732333,
+              "rrf": 0.03278688524590164,
+              "bm25": 13.925014500345196
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s18-c01",
+            "scores": {
+              "cosine": 0.52731323,
+              "rrf": 0.03128054740957967,
+              "bm25": 2.742382094234706
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-txt02",
+            "scores": {
+              "cosine": 0.49235934,
+              "rrf": 0.03055037313432836,
+              "bm25": 3.5112924667446643
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s19-c01",
+            "scores": {
+              "cosine": 0.5004672,
+              "rrf": 0.030536130536130537,
+              "bm25": 2.903478728869321
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s07-c01",
+            "scores": {
+              "cosine": 0.46698004,
+              "rrf": 0.0304147465437788,
+              "bm25": 9.739632511672328
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "glossaire_kpi-s06-c01",
+            "scores": {
+              "cosine": 0.6732333,
+              "rrf": 0.03278688524590164,
+              "bm25": 13.925014500345196,
+              "cross": 0.9983574748039246
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s07-c01",
+            "scores": {
+              "cosine": 0.46698004,
+              "rrf": 0.0304147465437788,
+              "bm25": 9.739632511672328,
+              "cross": 0.6826491951942444
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s04-c01",
+            "scores": {
+              "cosine": 0.4858125,
+              "rrf": 0.028790389395194696,
+              "bm25": 1.598446111262667,
+              "cross": 0.028330372646450996
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-txt02",
+            "scores": {
+              "cosine": 0.49235934,
+              "rrf": 0.03055037313432836,
+              "bm25": 3.5112924667446643,
+              "cross": 0.02284742146730423
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s04-c01",
+            "scores": {
+              "cosine": 0.46826506,
+              "rrf": 0.03036576949620428,
+              "bm25": 4.70169209674194,
+              "cross": 0.01006519328802824
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g10",
+      "type": "factuel",
+      "question": "Les montants de ventes sont-ils exprimés en euros ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 177.3488000035286,
+        "dense_ms": 16.571099986322224,
+        "sparse_ms": 0.25889999233186245,
+        "rrf_ms": 0.11639998410828412,
+        "rerank_ms": 2021.6937999939546,
+        "retrieval_ms": 2215.9889999602456
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "regles_metier-s03-c01",
+            "scores": {
+              "cosine": 0.60129005
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s03-c01",
+            "scores": {
+              "cosine": 0.59125865
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s02-c01",
+            "scores": {
+              "cosine": 0.58418846
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row04",
+            "scores": {
+              "cosine": 0.57489616
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.52784795
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "regles_metier-s03-c01",
+            "scores": {
+              "cosine": 0.60129005,
+              "rrf": 0.03252247488101534,
+              "bm25": 6.076296770914546
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row04",
+            "scores": {
+              "cosine": 0.57489616,
+              "rrf": 0.032018442622950824,
+              "bm25": 6.889302061490377
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s02-c01",
+            "scores": {
+              "cosine": 0.58418846,
+              "rrf": 0.031746031746031744,
+              "bm25": 5.8232643842173495
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s03-c01",
+            "scores": {
+              "cosine": 0.59125865,
+              "rrf": 0.03128054740957967,
+              "bm25": 2.2344618385820523
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.52784795,
+              "rrf": 0.031009615384615385,
+              "bm25": 2.99393391084454
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "glossaire_kpi-s02-c01",
+            "scores": {
+              "cosine": 0.58418846,
+              "rrf": 0.031746031746031744,
+              "bm25": 5.8232643842173495,
+              "cross": 0.11681206524372101
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s03-c01",
+            "scores": {
+              "cosine": 0.60129005,
+              "rrf": 0.03252247488101534,
+              "bm25": 6.076296770914546,
+              "cross": 0.030281327664852142
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s03-c01",
+            "scores": {
+              "cosine": 0.59125865,
+              "rrf": 0.03128054740957967,
+              "bm25": 2.2344618385820523,
+              "cross": 0.02375935949385166
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-row04",
+            "scores": {
+              "cosine": 0.57489616,
+              "rrf": 0.032018442622950824,
+              "bm25": 6.889302061490377,
+              "cross": 0.01149856299161911
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s04-c01",
+            "scores": {
+              "cosine": 0.48483214,
+              "rrf": 0.028577260665441927,
+              "bm25": 1.4392691726756994,
+              "cross": 0.0030641655903309584
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g11",
+      "type": "factuel",
+      "question": "Peut-on afficher l'âge et le code postal d'un client donné ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 274.28080001845956,
+        "dense_ms": 11.551399977179244,
+        "sparse_ms": 0.31019997550174594,
+        "rrf_ms": 0.14269998064264655,
+        "rerank_ms": 1519.0609999990556,
+        "retrieval_ms": 1805.3460999508388
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row06",
+            "scores": {
+              "cosine": 0.60581636
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s05-c01",
+            "scores": {
+              "cosine": 0.6007447
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row07",
+            "scores": {
+              "cosine": 0.5517404
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-txt01",
+            "scores": {
+              "cosine": 0.4876766
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row01",
+            "scores": {
+              "cosine": 0.477957
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "regles_metier-s05-c01",
+            "scores": {
+              "cosine": 0.6007447,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.950069996065103
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row06",
+            "scores": {
+              "cosine": 0.60581636,
+              "rrf": 0.032266458495966696,
+              "bm25": 7.967449726112217
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row07",
+            "scores": {
+              "cosine": 0.5517404,
+              "rrf": 0.03200204813108039,
+              "bm25": 8.052127577819196
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s05-c01",
+            "scores": {
+              "cosine": 0.44903156,
+              "rrf": 0.02967032967032967,
+              "bm25": 3.218874912397041
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-txt01",
+            "scores": {
+              "cosine": 0.4876766,
+              "rrf": 0.028958333333333336,
+              "bm25": 2.0533751185654614
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "regles_metier-s05-c01",
+            "scores": {
+              "cosine": 0.6007447,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.950069996065103,
+              "cross": 0.5065703392028809
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row06",
+            "scores": {
+              "cosine": 0.60581636,
+              "rrf": 0.032266458495966696,
+              "bm25": 7.967449726112217,
+              "cross": 0.008527289144694805
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s08-c01",
+            "scores": {
+              "bm25": 3.354046443463351,
+              "rrf": 0.015625,
+              "cross": 0.00032746908254921436
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s05-row07",
+            "scores": {
+              "cosine": 0.5517404,
+              "rrf": 0.03200204813108039,
+              "bm25": 8.052127577819196,
+              "cross": 7.559544610558078e-05
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s05-c01",
+            "scores": {
+              "cosine": 0.44903156,
+              "rrf": 0.02967032967032967,
+              "bm25": 3.218874912397041,
+              "cross": 6.380880950018764e-05
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g12",
+      "type": "factuel",
+      "question": "Comment calculer « les 8 dernières semaines » alors que les données s'arrêtent en 2020 ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 208.4057999891229,
+        "dense_ms": 19.815800013020635,
+        "sparse_ms": 0.29880000511184335,
+        "rrf_ms": 0.12670000432990491,
+        "rerank_ms": 2099.4230000069365,
+        "retrieval_ms": 2328.0701000185218
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "regles_metier-s02-c01",
+            "scores": {
+              "cosine": 0.6296981
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s09-c01",
+            "scores": {
+              "cosine": 0.48734504
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-txt01",
+            "scores": {
+              "cosine": 0.4413644
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s13-c01",
+            "scores": {
+              "cosine": 0.43606937
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s07-c01",
+            "scores": {
+              "cosine": 0.42998016
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "regles_metier-s02-c01",
+            "scores": {
+              "cosine": 0.6296981,
+              "rrf": 0.03278688524590164,
+              "bm25": 12.404152258408393
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s09-c01",
+            "scores": {
+              "cosine": 0.48734504,
+              "rrf": 0.03225806451612903,
+              "bm25": 8.38430403171318
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s03-txt01",
+            "scores": {
+              "cosine": 0.4413644,
+              "rrf": 0.031746031746031744,
+              "bm25": 3.6612092298491126
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s07-c01",
+            "scores": {
+              "cosine": 0.42998016,
+              "rrf": 0.030536130536130537,
+              "bm25": 2.4632404450649465
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s17-c01",
+            "scores": {
+              "cosine": 0.38888967,
+              "rrf": 0.02946912242686891,
+              "bm25": 2.544363405184299
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "regles_metier-s02-c01",
+            "scores": {
+              "cosine": 0.6296981,
+              "rrf": 0.03278688524590164,
+              "bm25": 12.404152258408393,
+              "cross": 0.9981870055198669
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s05-c01",
+            "scores": {
+              "cosine": 0.372921,
+              "rrf": 0.027272727272727275,
+              "bm25": 1.969413619677573,
+              "cross": 0.005946754477918148
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s17-c01",
+            "scores": {
+              "cosine": 0.38888967,
+              "rrf": 0.02946912242686891,
+              "bm25": 2.544363405184299,
+              "cross": 0.004926176276057959
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.39234558,
+              "rrf": 0.027984344422700584,
+              "bm25": 1.7337082279063434,
+              "cross": 0.00218552746810019
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s09-c01",
+            "scores": {
+              "cosine": 0.48734504,
+              "rrf": 0.03225806451612903,
+              "bm25": 8.38430403171318,
+              "cross": 0.0013118258211761713
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g13",
+      "type": "factuel",
+      "question": "Peut-on calculer la marge brute par article ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 627.7522000018507,
+        "dense_ms": 15.25470000342466,
+        "sparse_ms": 0.3157000173814595,
+        "rrf_ms": 0.14979997649788857,
+        "rerank_ms": 2083.719399990514,
+        "retrieval_ms": 2727.1917999896687
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "glossaire_kpi-s18-c01",
+            "scores": {
+              "cosine": 0.6423924
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s06-c01",
+            "scores": {
+              "cosine": 0.5697211
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s02-c01",
+            "scores": {
+              "cosine": 0.48479015
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row01",
+            "scores": {
+              "cosine": 0.47129372
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row07",
+            "scores": {
+              "cosine": 0.46410272
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "glossaire_kpi-s18-c01",
+            "scores": {
+              "cosine": 0.6423924,
+              "rrf": 0.03278688524590164,
+              "bm25": 10.329576618117326
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s06-c01",
+            "scores": {
+              "cosine": 0.5697211,
+              "rrf": 0.03225806451612903,
+              "bm25": 6.370452311397106
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row01",
+            "scores": {
+              "cosine": 0.47129372,
+              "rrf": 0.03149801587301587,
+              "bm25": 1.3035215250195626
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-txt01",
+            "scores": {
+              "cosine": 0.4615459,
+              "rrf": 0.03007688828584351,
+              "bm25": 1.1685339106412769
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row25",
+            "scores": {
+              "cosine": 0.45169407,
+              "rrf": 0.029910714285714284,
+              "bm25": 1.2848892054093086
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "glossaire_kpi-s18-c01",
+            "scores": {
+              "cosine": 0.6423924,
+              "rrf": 0.03278688524590164,
+              "bm25": 10.329576618117326,
+              "cross": 0.24456104636192322
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s06-c01",
+            "scores": {
+              "cosine": 0.5697211,
+              "rrf": 0.03225806451612903,
+              "bm25": 6.370452311397106,
+              "cross": 0.036826226860284805
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row01",
+            "scores": {
+              "cosine": 0.47129372,
+              "rrf": 0.03149801587301587,
+              "bm25": 1.3035215250195626,
+              "cross": 0.00041847024112939835
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-row17",
+            "scores": {
+              "cosine": 0.45092094,
+              "rrf": 0.027783137179239824,
+              "bm25": 1.1452407775475182,
+              "cross": 0.00024508096976205707
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s04-txt01",
+            "scores": {
+              "cosine": 0.4615459,
+              "rrf": 0.03007688828584351,
+              "bm25": 1.1685339106412769,
+              "cross": 0.0001878248294815421
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g14",
+      "type": "factuel",
+      "question": "Quelle formule donne la part du stock qui a été vendue ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 200.62780001899227,
+        "dense_ms": 19.16469997377135,
+        "sparse_ms": 0.3483999753370881,
+        "rrf_ms": 0.3945999778807163,
+        "rerank_ms": 1436.1898000061046,
+        "retrieval_ms": 1656.725299952086
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "glossaire_kpi-s16-c01",
+            "scores": {
+              "cosine": 0.60712063
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s12-c01",
+            "scores": {
+              "cosine": 0.58786786
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.5698243
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s15-c01",
+            "scores": {
+              "cosine": 0.5407584
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.53557366
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "glossaire_kpi-s16-c01",
+            "scores": {
+              "cosine": 0.60712063,
+              "rrf": 0.03278688524590164,
+              "bm25": 13.758579683074416
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s12-c01",
+            "scores": {
+              "cosine": 0.58786786,
+              "rrf": 0.03200204813108039,
+              "bm25": 6.895254312663903
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s15-c01",
+            "scores": {
+              "cosine": 0.5407584,
+              "rrf": 0.031754032258064516,
+              "bm25": 7.256678728948389
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.5698243,
+              "rrf": 0.031024531024531024,
+              "bm25": 6.208234645542148
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.53557366,
+              "rrf": 0.03076923076923077,
+              "bm25": 6.210496774742665
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "glossaire_kpi-s16-c01",
+            "scores": {
+              "cosine": 0.60712063,
+              "rrf": 0.03278688524590164,
+              "bm25": 13.758579683074416,
+              "cross": 0.9309960007667542
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s12-c01",
+            "scores": {
+              "cosine": 0.58786786,
+              "rrf": 0.03200204813108039,
+              "bm25": 6.895254312663903,
+              "cross": 0.550875186920166
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s01-c01",
+            "scores": {
+              "cosine": 0.4782243,
+              "rrf": 0.028782894736842105,
+              "bm25": 6.4742077965112275,
+              "cross": 0.38060495257377625
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s11-c01",
+            "scores": {
+              "cosine": 0.5698243,
+              "rrf": 0.031024531024531024,
+              "bm25": 6.208234645542148,
+              "cross": 0.2915140390396118
+            }
+          },
+          {
+            "chunk_id": "glossaire_kpi-s15-c01",
+            "scores": {
+              "cosine": 0.5407584,
+              "rrf": 0.031754032258064516,
+              "bm25": 7.256678728948389,
+              "cross": 0.23068727552890778
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "g15",
+      "type": "factuel",
+      "question": "Quelles règles une requête SQL générée doit-elle respecter ?",
+      "ranks": {
+        "dense": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "timings": {
+        "encode_ms": 230.37099998327903,
+        "dense_ms": 13.425600016489625,
+        "sparse_ms": 0.3260000084992498,
+        "rrf_ms": 0.142400007462129,
+        "rerank_ms": 1905.6030999927316,
+        "retrieval_ms": 2149.8681000084616
+      },
+      "top5": {
+        "dense": [
+          {
+            "chunk_id": "regles_metier-s08-c01",
+            "scores": {
+              "cosine": 0.703567
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s01-c01",
+            "scores": {
+              "cosine": 0.58538854
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s07-c01",
+            "scores": {
+              "cosine": 0.50469977
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s04-c01",
+            "scores": {
+              "cosine": 0.45383906
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.43568188
+            }
+          }
+        ],
+        "fused": [
+          {
+            "chunk_id": "regles_metier-s08-c01",
+            "scores": {
+              "cosine": 0.703567,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.651558552753501
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s01-c01",
+            "scores": {
+              "cosine": 0.58538854,
+              "rrf": 0.03252247488101534,
+              "bm25": 11.602672731928735
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s07-c01",
+            "scores": {
+              "cosine": 0.50469977,
+              "rrf": 0.031746031746031744,
+              "bm25": 5.401140637516833
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.43568188,
+              "rrf": 0.031009615384615385,
+              "bm25": 4.241169085672275
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s04-c01",
+            "scores": {
+              "cosine": 0.45383906,
+              "rrf": 0.030117753623188408,
+              "bm25": 2.2920329497967513
+            }
+          }
+        ],
+        "reranked": [
+          {
+            "chunk_id": "regles_metier-s08-c01",
+            "scores": {
+              "cosine": 0.703567,
+              "rrf": 0.03252247488101534,
+              "bm25": 9.651558552753501,
+              "cross": 0.9232951402664185
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s01-c01",
+            "scores": {
+              "cosine": 0.58538854,
+              "rrf": 0.03252247488101534,
+              "bm25": 11.602672731928735,
+              "cross": 0.7417654395103455
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s07-c01",
+            "scores": {
+              "cosine": 0.50469977,
+              "rrf": 0.031746031746031744,
+              "bm25": 5.401140637516833,
+              "cross": 0.0199687872081995
+            }
+          },
+          {
+            "chunk_id": "regles_metier-s02-c01",
+            "scores": {
+              "cosine": 0.41185468,
+              "rrf": 0.028370221327967807,
+              "bm25": 2.1205845428361374,
+              "cross": 0.010157909244298935
+            }
+          },
+          {
+            "chunk_id": "dictionnaire_donnees-s08-c01",
+            "scores": {
+              "cosine": 0.43568188,
+              "rrf": 0.031009615384615385,
+              "bm25": 4.241169085672275,
+              "cross": 0.0009447279735468328
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "dense": {
+      "hit_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0
+    },
+    "fused": {
+      "hit_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0
+    },
+    "reranked": {
+      "hit_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0
+    }
+  },
+  "latency_median_ms": {
+    "encode_ms": 208.4057999891229,
+    "dense_ms": 16.571099986322224,
+    "sparse_ms": 0.3260000084992498,
+    "rrf_ms": 0.142400007462129,
+    "rerank_ms": 2021.6937999939546,
+    "retrieval_ms": 2215.9889999602456
+  },
+  "showcase": null,
+  "embedder": "BAAI/bge-m3",
+  "reranker": "BAAI/bge-reranker-base",
+  "candidates": 10,
+  "n_questions": 13
+}
