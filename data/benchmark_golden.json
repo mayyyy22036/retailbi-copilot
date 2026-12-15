@@ -12,7 +12,7 @@
         "dictionnaire_donnees-s04-row14",
         "dictionnaire_donnees-s04-row13"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g02",
@@ -22,7 +22,7 @@
       "ground_truth_contexts": [
         "dictionnaire_donnees-s03-row05"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g03",
@@ -32,7 +32,7 @@
       "ground_truth_contexts": [
         "dictionnaire_donnees-s05-row02"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g04",
@@ -44,7 +44,7 @@
         "regles_metier-s04-c01",
         "dictionnaire_donnees-s02-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g05",
@@ -54,7 +54,7 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s17-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g06",
@@ -62,7 +62,7 @@
       "question": "Combien de magasins H&M y a-t-il en France ?",
       "ground_truth": "Le corpus ne permet pas de conclure.",
       "ground_truth_contexts": [],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g07",
@@ -70,7 +70,7 @@
       "question": "Quel est le salaire moyen des vendeurs H&M ?",
       "ground_truth": "Le corpus ne permet pas de conclure.",
       "ground_truth_contexts": [],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g08",
@@ -80,7 +80,7 @@
       "ground_truth_contexts": [
         "dictionnaire_donnees-s04-row10"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g09",
@@ -90,7 +90,7 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s06-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g10",
@@ -102,7 +102,7 @@
         "regles_metier-s03-c01",
         "dictionnaire_donnees-s03-row04"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g11",
@@ -114,7 +114,7 @@
         "dictionnaire_donnees-s05-row06",
         "dictionnaire_donnees-s05-row07"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g12",
@@ -124,7 +124,7 @@
       "ground_truth_contexts": [
         "regles_metier-s02-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g13",
@@ -135,7 +135,7 @@
         "glossaire_kpi-s18-c01",
         "regles_metier-s06-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g14",
@@ -145,7 +145,7 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s16-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     },
     {
       "id": "g15",
@@ -155,7 +155,7 @@
       "ground_truth_contexts": [
         "regles_metier-s08-c01"
       ],
-      "validated_by_human": false
+      "validated_by_human": true
     }
   ]
 }
