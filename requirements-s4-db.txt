@@ -1,0 +1,6 @@
+# Séance 4 : base PostgreSQL en étoile (chargement + connexion async)
+asyncpg>=0.29
+sqlalchemy[asyncio]>=2.0,<2.2
+pandas>=2.1
+numpy>=1.26
+python-dotenv>=1.0
