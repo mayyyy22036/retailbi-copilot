@@ -201,15 +201,16 @@ def test_table_name_is_read_from_section_title():
 def test_every_dictionary_column_is_its_own_chunk(corpus, strategy):
     doc = next(d for d in corpus if d.doc_id == "dictionnaire_donnees")
     chunks = chunk_document(doc, strategy)
-    rows = [c for c in chunks if "-row" in c.chunk_id or c.content.startswith("Table ")]
+    rows = [c for c in chunks if c.content.startswith("Table ")]
     data_lines = [ln for ln in doc.body.split("\n")
-                  if ln.startswith("| `")]                         # une ligne de données = une colonne
-    assert len(rows) == len(data_lines) == 37
+                  if ln.startswith("| `") and ln.count("|") == 4 and "| transactions_train" not in ln
+                  and "| customers" not in ln and "| articles" not in ln]   # une ligne = une colonne d'une table retail
+    assert len(rows) == len(data_lines) == 49
     colour = next(c for c in rows if "colour_group_name" in c.content)
-    assert colour.content.startswith("Table articles, colonne colour_group_name (texte) : ")
-    assert colour.table == "articles"                              # filtre de payload sur la vraie table
+    assert colour.content.startswith("Table dim_article, colonne colour_group_name (texte) : ")
+    assert colour.table == "dim_article"                           # filtre de payload sur la vraie table
     assert "| colour_group_name" not in colour.content and "`" not in colour.content
-    assert colour.parent_content.startswith("## Table articles")   # le LLM reçoit la section entière
+    assert colour.parent_content.startswith("## Table dim_article")   # le LLM reçoit la section entière
 
 
 @pytest.mark.parametrize("strategy", ["row", "hybrid"])
@@ -252,5 +253,5 @@ def test_hybrid_keeps_parent_document_chunks_for_sections_without_table(corpus):
 
 
 def test_existing_strategies_are_unchanged_by_the_new_ones(corpus):
-    """Garde-fou : parent_document 128/1024 donne toujours 43 chunks sur ce corpus."""
-    assert len([c for d in corpus for c in chunk_document(d, "parent_document")]) == 43
+    """Garde-fou : parent_document 128/1024 donne toujours 50 chunks sur ce corpus (dictionnaire retail du 15/12)."""
+    assert len([c for d in corpus for c in chunk_document(d, "parent_document")]) == 50

@@ -1,96 +1,131 @@
 ---
 doc_id: dictionnaire_donnees
-title: Dictionnaire de données du jeu H&M et du modèle décisionnel
+title: Dictionnaire de données (schéma retail)
 category: dictionnaire
 type_objet: colonne
-table: transactions_train
-date: 2026-11-21
+table: fact_sales
+date: 2026-12-15
 ---
 
 # Dictionnaire de données
 
-Les trois tables sources viennent du jeu public H&M Personalized Fashion Recommendations. Les noms de colonnes suivent sa description publique : ils sont à vérifier avec `scripts/check_dictionary.py` sur les fichiers téléchargés. Les tables du modèle en étoile sont le modèle cible, défini en séance 4.
+Ce dictionnaire décrit les tables réellement présentes dans la base PostgreSQL, dans le schéma `retail`. Ce sont les seuls noms de tables et de colonnes à utiliser dans une requête SQL.
+
+Les données viennent du jeu public H&M Personalized Fashion Recommendations ; la correspondance avec les fichiers CSV d'origine est donnée à la fin.
 
 ## Vue d'ensemble du modèle
 
-Le jeu brut contient trois tables : `transactions_train` (les achats), `articles` (le catalogue) et `customers` (les clients). Il est organisé en modèle en étoile : la table de faits `fact_sales` est reliée aux dimensions `dim_article`, `dim_customer`, `dim_date` et `dim_channel`.
+La base suit un modèle en étoile dans le schéma `retail`. La table de faits `fact_sales` est reliée aux dimensions `dim_article`, `dim_customer`, `dim_date` et `dim_channel`. La table `fact_stock` s'y ajoute : elle est synthétique et marquée `is_synthetic = true`.
 
-Une table `fact_stock` s'ajoute au modèle. Elle est synthétique : elle est générée à partir des ventes réelles et marquée `is_synthetic = true`.
-
-## Table transactions_train
-
-La table `transactions_train` contient une ligne par unité vendue, entre le 20 septembre 2018 et le 22 septembre 2020.
-
-| Colonne | Type | Description |
-| --- | --- | --- |
-| `t_dat` | date | Date de la transaction. |
-| `customer_id` | texte | Identifiant haché du client. Donnée sensible, jamais renvoyée ligne à ligne. |
-| `article_id` | texte | Identifiant de l'article acheté, lié à la table `articles`. |
-| `price` | décimal | Prix normalisé sur une échelle relative, pas un montant en euros. |
-| `sales_channel_id` | entier | Canal de vente, codé par deux valeurs. |
-
-Il n'y a ni identifiant de commande ni quantité : une ligne correspond à une unité vendue. Plusieurs lignes identiques signifient plusieurs achats du même article.
-
-## Table articles
-
-La table `articles` décrit le catalogue : environ 105 500 articles, avec 25 colonnes de description. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.
-
-| Colonne | Type | Description |
-| --- | --- | --- |
-| `article_id` | texte | Identifiant unique de l'article, clé de jointure avec `transactions_train`. |
-| `product_code` | texte | Code du produit, partagé par les variantes d'un même modèle. |
-| `prod_name` | texte | Nom du produit. |
-| `product_type_no` | entier | Code du type de produit. |
-| `product_type_name` | texte | Libellé du type de produit. |
-| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |
-| `graphical_appearance_no` | entier | Code de l'aspect graphique du vêtement. |
-| `graphical_appearance_name` | texte | Libellé de l'aspect graphique. |
-| `colour_group_code` | entier | Code du groupe de couleur. |
-| `colour_group_name` | texte | Libellé du groupe de couleur, colonne à utiliser pour les tendances de couleur. |
-| `perceived_colour_value_id` | entier | Code de la nuance perçue (clair ou foncé). |
-| `perceived_colour_value_name` | texte | Libellé de la nuance perçue. |
-| `perceived_colour_master_id` | entier | Code de la couleur dominante perçue. |
-| `perceived_colour_master_name` | texte | Libellé de la couleur dominante perçue. |
-| `department_no` | entier | Code du département. |
-| `department_name` | texte | Libellé du département. |
-| `index_code` | texte | Code de l'index (gamme). |
-| `index_name` | texte | Libellé de l'index. |
-| `index_group_no` | entier | Code du groupe d'index. |
-| `index_group_name` | texte | Libellé du groupe d'index, niveau le plus large de la hiérarchie. |
-| `section_no` | entier | Code de la section. |
-| `section_name` | texte | Libellé de la section. |
-| `garment_group_no` | entier | Code du groupe de vêtements. |
-| `garment_group_name` | texte | Libellé du groupe de vêtements. |
-| `detail_desc` | texte | Description libre de l'article. |
-
-## Table customers
-
-La table `customers` décrit environ 1,37 million de clients. Elle contient des données potentiellement personnelles : le LLM n'y accède que par agrégats.
-
-| Colonne | Type | Description |
-| --- | --- | --- |
-| `customer_id` | texte | Identifiant haché du client, clé de jointure avec `transactions_train`. Sensible. |
-| `FN` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |
-| `Active` | décimal | Indicateur binaire dont la signification n'est pas documentée. Ne pas l'exposer. |
-| `club_member_status` | texte | Statut d'adhésion au programme de fidélité. |
-| `fashion_news_frequency` | texte | Fréquence d'envoi de la newsletter mode choisie par le client. |
-| `age` | entier | Âge du client. Sensible : à restituer en tranches. |
-| `postal_code` | texte | Code postal haché. Sensible, jamais exposé. |
+Le copilote interroge la base avec le rôle `retailbi_reader`, en lecture seule, qui ne voit que le schéma `retail`. Les ventes chargées couvrent 5 % des clients, tirés au hasard avec une graine fixe, sur toute la période du 20 septembre 2018 au 22 septembre 2020 : les volumes sont ceux de cet échantillon, pas ceux de l'enseigne.
 
 ## Table fact_sales
 
-La table `fact_sales` est la table de faits du modèle en étoile. Son grain est une unité vendue. Elle reprend les lignes de `transactions_train` et porte des clés vers les dimensions : article, client, date et canal.
+La table `fact_sales` est la table de faits. Son grain est un article vendu : une ligne par unité vendue. Il n'y a pas de numéro de commande ; un panier se reconstitue par le couple (`customer_key`, `date_key`).
 
-C'est la table de départ de presque toutes les questions analytiques : chiffre d'affaires, volume, clients actifs, croissance.
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `sale_id` | entier | Identifiant technique de la ligne de vente. |
+| `date_key` | entier | Jour de la vente au format AAAAMMJJ, clé de jointure avec `dim_date`. |
+| `article_id` | entier | Article vendu, clé de jointure avec `dim_article`. |
+| `customer_key` | entier | Client pseudonymisé, clé de jointure avec `dim_customer`. Aucun lien avec l'identifiant H&M. |
+| `channel_id` | entier | Canal de vente, 1 ou 2, clé de jointure avec `dim_channel`. |
+| `quantity` | entier | Toujours 1 : une ligne correspond à une unité vendue. |
+| `price` | décimal | Prix normalisé sur une échelle relative, pas un montant en euros. Leur somme est un indice de chiffre d'affaires. |
 
-## Dimensions du modèle en étoile
+C'est la table de départ de presque toutes les questions analytiques : volume, indice de chiffre d'affaires, clients actifs, croissance.
 
-`dim_article` reprend le catalogue et sa hiérarchie : type de produit, groupe de produit, couleur, gamme, département. `dim_customer` reprend les clients, limitée aux colonnes autorisées. `dim_channel` décrit les canaux de vente.
+## Table dim_article
 
-`dim_date` contient la date, la semaine ISO, le mois, le trimestre et l'année. Elle permet les regroupements par semaine ou par mois sans recalculer les dates.
+La table `dim_article` décrit le catalogue : 105 542 articles. Pour connaître les valeurs d'une colonne de catégorie, utiliser `SELECT DISTINCT`.
+
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `article_id` | entier | Identifiant unique de l'article, clé de jointure avec `fact_sales` et `fact_stock`. |
+| `product_code` | entier | Code du produit, partagé par les variantes d'un même modèle. |
+| `prod_name` | texte | Nom du produit. Plusieurs articles peuvent porter le même nom. |
+| `product_type_name` | texte | Type de produit (par exemple Trousers, Dress, Sweater). |
+| `product_group_name` | texte | Groupe de produits, niveau plus large que le type. |
+| `graphical_appearance_name` | texte | Aspect graphique du vêtement (uni, rayé, imprimé...). |
+| `colour_group_name` | texte | Groupe de couleur, colonne à utiliser pour les tendances de couleur. |
+| `perceived_colour_value_name` | texte | Nuance perçue, claire ou foncée. |
+| `perceived_colour_master_name` | texte | Couleur dominante perçue de l'article. |
+| `department_name` | texte | Département. |
+| `index_name` | texte | Index, c'est-à-dire la gamme. |
+| `index_group_name` | texte | Groupe d'index, niveau le plus large de la hiérarchie (Ladieswear, Menswear, Divided, Baby/Children, Sport). |
+| `section_name` | texte | Section. |
+| `garment_group_name` | texte | Groupe de vêtements. |
+| `detail_desc` | texte | Description libre de l'article. |
+
+## Table dim_customer
+
+La table `dim_customer` décrit les clients de l'échantillon sous forme pseudonymisée : aucun identifiant H&M, pas de code postal, pas d'âge exact. Elle ne s'utilise que par agrégats.
+
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `customer_key` | entier | Clé pseudonyme du client, attribuée au chargement. |
+| `age_band` | texte | Tranche d'âge : <20, 20-29, 30-39, 40-49, 50-59, 60+ ou inconnu. |
+| `club_member_status` | texte | Statut d'adhésion au programme de fidélité, ou inconnu. |
+| `fashion_news_frequency` | texte | Fréquence d'envoi de la newsletter mode choisie par le client, ou inconnu. |
+
+## Table dim_date
+
+La table `dim_date` contient un jour par ligne, du lundi précédant la première vente au dimanche suivant la dernière. Elle permet les regroupements par semaine, mois ou saison sans recalculer les dates.
+
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `date_key` | entier | Date au format AAAAMMJJ, clé de jointure. |
+| `full_date` | date | La date. |
+| `year` | entier | Année civile. |
+| `quarter` | entier | Trimestre, de 1 à 4. |
+| `month` | entier | Mois, de 1 à 12. |
+| `month_name` | texte | Nom du mois en français. |
+| `iso_year` | entier | Année de la semaine ISO. |
+| `iso_week` | entier | Numéro de la semaine ISO. |
+| `week_start_date` | date | Lundi de la semaine, à utiliser pour les tendances hebdomadaires. |
+| `day_of_week` | entier | Jour de la semaine, de 1 (lundi) à 7 (dimanche). |
+| `day_name` | texte | Nom du jour en français. |
+| `is_weekend` | booléen | Vrai le samedi et le dimanche. |
+| `season` | texte | Saison : hiver, printemps, été ou automne. |
+
+## Table dim_channel
+
+La table `dim_channel` décrit les deux canaux de vente. Leur signification n'est pas documentée par H&M : ne jamais les présenter comme boutique ou vente en ligne.
+
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `channel_id` | entier | Code du canal, 1 ou 2. |
+| `channel_code` | texte | Code technique, canal_1 ou canal_2. |
+| `channel_label` | texte | Libellé affiché, Canal 1 ou Canal 2. |
+| `description` | texte | Rappel que la signification du canal n'est pas documentée. |
 
 ## Table fact_stock (synthétique)
 
-La table `fact_stock` donne le niveau de stock par article et par semaine. Elle est synthétique : générée par un script reproductible à partir des ventes réelles, avec stock initial, réapprovisionnement périodique et bruit aléatoire.
+La table `fact_stock` donne le stock de début de semaine des 500 articles les plus vendus de l'échantillon. Elle est synthétique : H&M ne fournit pas de stock. Elle est générée par un script reproductible à partir des ventes réelles (prévision sur 4 semaines, couverture cible et bruit aléatoire, graine fixe).
+
+| Colonne | Type | Description |
+| --- | --- | --- |
+| `date_key` | entier | Lundi de la semaine au format AAAAMMJJ, clé de jointure avec `dim_date`. |
+| `article_id` | entier | Article, clé de jointure avec `dim_article`. |
+| `stock_units` | entier | Unités en stock en début de semaine. Valeur simulée. |
+| `is_synthetic` | booléen | Toujours vrai : la ligne est simulée. |
+| `generator_version` | texte | Version du générateur de stock. |
+| `seed` | entier | Graine aléatoire du générateur. |
 
 Chaque ligne porte `is_synthetic = true`. Toute réponse qui utilise cette table doit le signaler.
+
+## Correspondance avec les fichiers CSV d'origine
+
+Les fichiers CSV de H&M (`transactions_train`, `articles`, `customers`) ne sont pas interrogeables : leurs colonnes ont été transformées ou écartées au chargement. Ces anciens noms ne doivent jamais apparaître dans une requête SQL.
+
+| Colonne CSV | Fichier | Dans la base |
+| --- | --- | --- |
+| `t_dat` | transactions_train | Remplacée par `date_key` de `fact_sales`, reliée à `dim_date`. |
+| `customer_id` | transactions_train, customers | Identifiant haché, sensible : non chargé, remplacé par `customer_key`. |
+| `sales_channel_id` | transactions_train | Devenue `channel_id` de `fact_sales`, entier 1 ou 2, décrit dans `dim_channel`. |
+| `price` | transactions_train | Reprise dans `price` de `fact_sales`, toujours normalisée, pas en euros. |
+| `FN` | customers | Indicateur binaire non documenté : non chargé, ne jamais l'exposer. |
+| `Active` | customers | Indicateur binaire non documenté : non chargé, ne jamais l'exposer. |
+| `age` | customers | Âge exact, sensible : non chargé, remplacé par `age_band`. |
+| `postal_code` | customers | Code postal haché, sensible : non chargé, jamais exposé. |
+| `colour_group_code` | articles | Codes numériques des catégories (`_no`, `_code`, `_id`) non chargés : utiliser les libellés `_name`. |
