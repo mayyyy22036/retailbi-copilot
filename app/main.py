@@ -1,0 +1,167 @@
+"""API FastAPI async de RetailBI-Copilot (séance 4).
+
+Lancer (depuis la racine du dépôt, .venv activé) :
+    uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+Routes :
+    GET  /health        état de PostgreSQL, Qdrant et du moteur RAG
+    GET  /schema        tables et colonnes autorisées (liste blanche)
+    POST /sql           exécute un SQL APRÈS validation (débogage, évaluation)
+    POST /chat/stream   question -> événements SSE : retrieval, sql, rows, token..., done (ou error)
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from sse_starlette.sse import EventSourceResponse
+
+from app.schemas import ChatRequest, HealthResponse, SQLRequest, SQLResponse, serialize_event
+from app.services.schema_catalog import TABLES
+from app.services.sql_guard import DEFAULT_MAX_ROWS, SQLValidationError, validate_sql
+from app.services.text_to_sql import CopilotService, ReaderExecutor, make_rag_retrieve
+
+ROOT = Path(__file__).resolve().parents[1]
+logger = logging.getLogger("retailbi.api")
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env", override=True)
+except ImportError:  # pragma: no cover
+    pass
+
+MAX_ROWS = int(os.getenv("SQL_MAX_ROWS", str(DEFAULT_MAX_ROWS)))
+
+
+class AppState:
+    """Le moteur RAG (bge-m3 + reranker) est lourd : chargé une seule fois, à la demande ou au démarrage."""
+
+    def __init__(self) -> None:
+        self.engine: Any = None
+        self.service: CopilotService | None = None
+        self._lock = asyncio.Lock()
+
+    async def get_service(self) -> CopilotService:
+        async with self._lock:
+            if self.service is None:
+                from app.services.rag_engine import RAGEngine
+
+                logger.info("Chargement du moteur RAG (modèles d'embedding et de reranking)...")
+                self.engine = await asyncio.to_thread(RAGEngine.from_env, with_llm=True)
+                await asyncio.to_thread(self.engine.corpus)  # index BM25
+                self.service = CopilotService(make_rag_retrieve(self.engine), self.engine.llm,
+                                              ReaderExecutor(MAX_ROWS), max_rows=MAX_ROWS)
+                logger.info("Moteur RAG prêt.")
+        return self.service
+
+
+state = AppState()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if os.getenv("PRELOAD_RAG", "1") == "1":
+        try:
+            await state.get_service()
+        except Exception:
+            logger.exception("Moteur RAG non chargé au démarrage")
+    yield
+    from app.db.database import get_reader_engine
+
+    try:
+        await get_reader_engine().dispose()
+    except Exception:  # noqa: BLE001
+        logger.debug("Moteur PostgreSQL non initialisé : rien à fermer")
+
+
+app = FastAPI(title="RetailBI-Copilot API", version="0.4.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+async def get_service() -> CopilotService:
+    try:
+        return await state.get_service()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Moteur indisponible : {exc}") from exc
+
+
+def get_executor() -> ReaderExecutor:
+    return ReaderExecutor(MAX_ROWS)
+
+
+async def check_postgres() -> str:
+    try:
+        _, rows = await asyncio.wait_for(get_executor().run("SELECT count(*) FROM dim_channel"), timeout=5)
+        return "ok" if rows and rows[0][0] >= 1 else "vide"
+    except Exception as exc:  # noqa: BLE001
+        return f"erreur : {type(exc).__name__}"
+
+
+async def check_qdrant() -> str:
+    import httpx
+
+    host = os.getenv("QDRANT_HOST", "127.0.0.1")
+    port = os.getenv("QDRANT_PORT", "6333")
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            resp = await client.get(f"http://{host}:{port}/readyz")
+        return "ok" if resp.status_code == 200 else f"HTTP {resp.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return f"erreur : {type(exc).__name__}"
+
+
+@app.get("/health", response_model=HealthResponse)
+async def health() -> HealthResponse:
+    pg, qd = await asyncio.gather(check_postgres(), check_qdrant())
+    return HealthResponse(
+        status="ok" if pg == "ok" and qd == "ok" else "degraded",
+        postgres=pg,
+        qdrant=qd,
+        rag_loaded=state.service is not None,
+        llm_provider=os.getenv("LLM_PROVIDER", "mistral"),
+    )
+
+
+@app.get("/schema")
+async def schema() -> dict[str, list[str]]:
+    return {table: [c for c, _, _ in cols] for table, cols in TABLES.items()}
+
+
+@app.post("/sql", response_model=SQLResponse)
+async def run_sql(body: SQLRequest, executor: Annotated[ReaderExecutor, Depends(get_executor)]) -> SQLResponse:
+    try:
+        validated = validate_sql(body.sql, MAX_ROWS)
+    except SQLValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    try:
+        columns, rows = await executor.run(validated.sql)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Erreur PostgreSQL : {getattr(exc, 'orig', exc)}") from exc
+    return SQLResponse(sql=validated.sql, tables=validated.tables, columns=columns, rows=rows,
+                       row_count=len(rows), limit_added=validated.limit_added)
+
+
+@app.post("/chat/stream")
+async def chat_stream(body: ChatRequest, request: Request,
+                      service: Annotated[CopilotService, Depends(get_service)]) -> EventSourceResponse:
+    async def events() -> AsyncIterator[dict[str, str]]:
+        async for event in service.stream(body.question, body.mode):
+            if await request.is_disconnected():  # l'utilisateur a fermé l'onglet : on arrête le LLM
+                break
+            yield {"event": event["type"], "data": serialize_event(event)}
+
+    return EventSourceResponse(events(), ping=15)
