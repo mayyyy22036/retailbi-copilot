@@ -140,7 +140,7 @@ def engine(hybrid_chunks):
 def test_retrieve_runs_every_step_and_times_it(engine):
     res = engine.retrieve("Que contient la colonne sales_channel_id ?")
     assert len(res.dense) == 20 and len(res.fused) <= 20 and len(res.reranked) == 5
-    assert res.sparse[0].chunk_id == "dictionnaire_donnees-s03-row05"     # BM25 : identifiant exact
+    assert res.sparse[0].chunk_id == "dictionnaire_donnees-s09-row03"     # BM25 : identifiant exact (ancienne colonne CSV)
     for key in ("encode_ms", "dense_ms", "sparse_ms", "rrf_ms", "rerank_ms", "retrieval_ms"):
         assert res.timings[key] >= 0
     assert all("cross" in c.scores for c in res.reranked)
@@ -178,3 +178,34 @@ def test_fill_fiche_writes_non_mesure_without_results(tmp_path):
     text = fill_fiche.render("RetailBI-Copilot", "A, B", None, None)
     assert "non mesuré" in text and "RetailBI-Copilot" in text
     assert "0.9" not in text                                   # aucune valeur inventée
+
+
+def test_evaluate_ragas_saves_after_each_answer_and_resumes(engine, tmp_path):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import evaluate_ragas as ev
+    from app.services.rag_engine import QuotaExceededError
+
+    items = load_golden(GOLDEN)[:3]
+    path = tmp_path / "answers.json"
+    rows = asyncio.run(ev.generate_answers(engine, items, 0, path, []))
+    assert [r["id"] for r in rows] == [i["id"] for i in items]
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert len(saved) == 3 and all(r["prompt_version"] == ev.PROMPT_VERSION for r in saved)
+
+    class QuotaLLM:
+        name = "quota"
+
+        async def stream(self, messages):
+            raise QuotaExceededError("quota")
+            yield ""   # pragma: no cover
+
+    saved_llm, engine.llm = engine.llm, QuotaLLM()
+    try:
+        # tout est déjà fait : aucune requête au LLM
+        assert len(asyncio.run(ev.generate_answers(engine, items, 0, path, saved))) == 3
+        # une question de plus : quota -> arrêt propre, les 3 réponses restent sauvegardées
+        with pytest.raises(SystemExit):
+            asyncio.run(ev.generate_answers(engine, load_golden(GOLDEN)[:4], 0, path, saved))
+        assert len(json.loads(path.read_text(encoding="utf-8"))) == 3
+    finally:
+        engine.llm = saved_llm

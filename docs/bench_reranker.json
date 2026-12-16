@@ -1,0 +1,56 @@
+{
+  "repeat": 3,
+  "n_questions": 15,
+  "results": [
+    {
+      "name": "BAAI/bge-reranker-base",
+      "latence_mediane_ms": 1806.9,
+      "latence_p90_ms": 2091.3,
+      "hit_at_1": 1.0,
+      "mrr_at_5": 1.0,
+      "auc": 0.8419,
+      "top1": {
+        "g01": "dictionnaire_donnees-s04-row09",
+        "g02": "dictionnaire_donnees-s09-row03",
+        "g03": "dictionnaire_donnees-s09-row05",
+        "g04": "regles_metier-s04-c01",
+        "g05": "glossaire_kpi-s17-c01",
+        "g06": "dictionnaire_donnees-s07-txt01",
+        "g07": "glossaire_kpi-s02-c01",
+        "g08": "dictionnaire_donnees-s04-row07",
+        "g09": "glossaire_kpi-s06-c01",
+        "g10": "glossaire_kpi-s02-c01",
+        "g11": "regles_metier-s05-c01",
+        "g12": "regles_metier-s02-c01",
+        "g13": "glossaire_kpi-s18-c01",
+        "g14": "glossaire_kpi-s16-c01",
+        "g15": "regles_metier-s08-c01"
+      }
+    },
+    {
+      "name": "BAAI/bge-reranker-base (int8)",
+      "latence_mediane_ms": 1189.5,
+      "latence_p90_ms": 1308.6,
+      "hit_at_1": 1.0,
+      "mrr_at_5": 1.0,
+      "auc": 0.8337,
+      "top1": {
+        "g01": "dictionnaire_donnees-s04-row09",
+        "g02": "dictionnaire_donnees-s09-row03",
+        "g03": "dictionnaire_donnees-s09-row05",
+        "g04": "dictionnaire_donnees-s08-txt02",
+        "g05": "glossaire_kpi-s17-c01",
+        "g06": "dictionnaire_donnees-s07-txt01",
+        "g07": "glossaire_kpi-s02-c01",
+        "g08": "dictionnaire_donnees-s04-row07",
+        "g09": "glossaire_kpi-s06-c01",
+        "g10": "regles_metier-s03-c01",
+        "g11": "regles_metier-s05-c01",
+        "g12": "regles_metier-s02-c01",
+        "g13": "glossaire_kpi-s18-c01",
+        "g14": "glossaire_kpi-s16-c01",
+        "g15": "regles_metier-s08-c01"
+      }
+    }
+  ]
+}

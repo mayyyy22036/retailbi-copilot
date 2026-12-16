@@ -1,6 +1,6 @@
 # Démo séance 3 — avant / après reranking
 
-Généré le 2026-12-14 avec `scripts/demo_rerank.py`. Embeddings : `BAAI/bge-m3`. Reranker : `BAAI/bge-reranker-base` (10 candidats). Questions évaluées : 13 (hors questions « hors corpus »).
+Généré le 2026-12-16 avec `scripts/demo_rerank.py`. Embeddings : `BAAI/bge-m3`. Reranker : `BAAI/bge-reranker-base` (10 candidats). Questions évaluées : 13 (hors questions « hors corpus »).
 
 Une question est réussie quand un des chunks de référence (`ground_truth_contexts`) est dans le Top-5.
 
@@ -16,12 +16,12 @@ Une question est réussie quand un des chunks de référence (`ground_truth_cont
 
 | Étape | Médiane (ms) |
 | --- | ---: |
-| encode_ms | 208.4 |
-| dense_ms | 16.6 |
+| encode_ms | 288.8 |
+| dense_ms | 28.1 |
 | sparse_ms | 0.3 |
 | rrf_ms | 0.1 |
-| rerank_ms | 2021.7 |
-| retrieval_ms | 2216.0 |
+| rerank_ms | 2438.1 |
+| retrieval_ms | 2757.7 |
 
 ## Rang de la première bonne réponse par question (✗ = absente du Top-5)
 
@@ -82,10 +82,10 @@ Aucune question où le reranker corrige un mauvais premier rang de la recherche 
 | Rang | Chunk (dense seul) | Score cosinus | Chunk (après reranker) | Score Cross-Encoder |
 | :-: | :--- | :-: | :--- | :-: |
 | 1 | dictionnaire_donnees-s08-c01 | 0.640 | regles_metier-s04-c01 | 0.907 |
-| 2 | regles_metier-s04-c01 | 0.628 | dictionnaire_donnees-s08-c01 | 0.823 |
+| 2 | regles_metier-s04-c01 | 0.627 | dictionnaire_donnees-s08-c01 | 0.823 |
 | 3 | dictionnaire_donnees-s02-c01 | 0.498 | dictionnaire_donnees-s02-c01 | 0.341 |
-| 4 | dictionnaire_donnees-s06-c01 | 0.418 | glossaire_kpi-s13-c01 | 0.001 |
-| 5 | glossaire_kpi-s10-c01 | 0.416 | glossaire_kpi-s01-c01 | 0.000 |
+| 4 | dictionnaire_donnees-s06-c01 | 0.418 | glossaire_kpi-s12-c01 | 0.003 |
+| 5 | glossaire_kpi-s10-c01 | 0.416 | glossaire_kpi-s13-c01 | 0.001 |
 
 ### g05 — Quelle est la formule du WAPE ?
 
@@ -94,7 +94,7 @@ Aucune question où le reranker corrige un mauvais premier rang de la recherche 
 | 1 | glossaire_kpi-s17-c01 | 0.496 | glossaire_kpi-s17-c01 | 0.263 |
 | 2 | glossaire_kpi-s02-c01 | 0.408 | glossaire_kpi-s03-c01 | 0.009 |
 | 3 | glossaire_kpi-s14-c01 | 0.381 | glossaire_kpi-s15-c01 | 0.008 |
-| 4 | regles_metier-s03-c01 | 0.360 | glossaire_kpi-s08-c01 | 0.007 |
+| 4 | regles_metier-s03-c01 | 0.363 | glossaire_kpi-s08-c01 | 0.007 |
 | 5 | glossaire_kpi-s11-c01 | 0.353 | glossaire_kpi-s11-c01 | 0.006 |
 
 ## Limites

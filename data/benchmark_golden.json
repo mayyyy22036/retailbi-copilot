@@ -1,38 +1,38 @@
 {
   "description": "Golden dataset RetailBI-Copilot (séance 3) : triplets (question, contextes de référence, réponse attendue).",
   "chunking": "hybrid-c128-p1024",
-  "note": "Rédigé à partir du corpus par l'assistant. À relire par l'équipe : passer validated_by_human à true après relecture.",
+  "note": "Rédigé à partir du corpus par l'assistant. À relire par l'équipe : passer validated_by_human à true après relecture. Mise à jour du 2026-12-15 : dictionnaire réécrit sur le schéma retail, contextes de g01, g02, g03, g04, g08, g10, g11 réalignés.",
   "items": [
     {
       "id": "g01",
       "type": "piege_lexical",
       "question": "À quoi sert la colonne perceived_colour_master_name ?",
-      "ground_truth": "C'est une colonne texte de la table articles : le libellé de la couleur dominante perçue de l'article. Son code associé est perceived_colour_master_id.",
+      "ground_truth": "C'est une colonne texte de la table dim_article : la couleur dominante perçue de l'article.",
       "ground_truth_contexts": [
-        "dictionnaire_donnees-s04-row14",
-        "dictionnaire_donnees-s04-row13"
+        "dictionnaire_donnees-s04-row09"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g02",
       "type": "piege_lexical",
       "question": "Que contient la colonne sales_channel_id ?",
-      "ground_truth": "Dans la table transactions_train, sales_channel_id est un entier qui indique le canal de vente, codé par deux valeurs.",
+      "ground_truth": "C'est la colonne du fichier CSV transactions_train qui code le canal de vente par deux valeurs. Dans la base, elle est devenue channel_id de la table fact_sales (1 ou 2), décrite dans dim_channel ; la signification des canaux n'est pas documentée.",
       "ground_truth_contexts": [
+        "dictionnaire_donnees-s09-row03",
         "dictionnaire_donnees-s03-row05"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g03",
       "type": "piege_lexical",
       "question": "Peut-on utiliser la colonne FN de la table customers dans une réponse ?",
-      "ground_truth": "Non. FN est un indicateur binaire dont la signification n'est pas documentée : il ne faut pas l'exposer.",
+      "ground_truth": "Non. FN est un indicateur binaire non documenté du fichier customers : il n'est pas chargé dans la base et ne doit jamais être exposé.",
       "ground_truth_contexts": [
-        "dictionnaire_donnees-s05-row02"
+        "dictionnaire_donnees-s09-row05"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g04",
@@ -40,11 +40,12 @@
       "question": "Que signifie is_synthetic = true ?",
       "ground_truth": "Que la ligne vient de la table fact_stock, qui est synthétique : elle est générée par un script reproductible à partir des ventes réelles. Toute réponse qui utilise le stock doit le signaler.",
       "ground_truth_contexts": [
-        "dictionnaire_donnees-s08-c01",
+        "dictionnaire_donnees-s08-txt02",
+        "dictionnaire_donnees-s08-row04",
         "regles_metier-s04-c01",
         "dictionnaire_donnees-s02-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g05",
@@ -54,7 +55,7 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s17-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g06",
@@ -62,7 +63,7 @@
       "question": "Combien de magasins H&M y a-t-il en France ?",
       "ground_truth": "Le corpus ne permet pas de conclure.",
       "ground_truth_contexts": [],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g07",
@@ -70,17 +71,17 @@
       "question": "Quel est le salaire moyen des vendeurs H&M ?",
       "ground_truth": "Le corpus ne permet pas de conclure.",
       "ground_truth_contexts": [],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g08",
       "type": "factuel",
       "question": "Quelle colonne faut-il utiliser pour analyser les tendances de couleur des vêtements ?",
-      "ground_truth": "La colonne colour_group_name de la table articles, libellé du groupe de couleur.",
+      "ground_truth": "La colonne colour_group_name de la table dim_article, le groupe de couleur.",
       "ground_truth_contexts": [
-        "dictionnaire_donnees-s04-row10"
+        "dictionnaire_donnees-s04-row07"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g09",
@@ -90,7 +91,7 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s06-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g10",
@@ -100,21 +101,22 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s02-c01",
         "regles_metier-s03-c01",
-        "dictionnaire_donnees-s03-row04"
+        "dictionnaire_donnees-s03-row07"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g11",
       "type": "factuel",
       "question": "Peut-on afficher l'âge et le code postal d'un client donné ?",
-      "ground_truth": "Non. Aucune réponse ne renvoie la ligne d'un client individuel : l'âge est restitué en tranches, sur des agrégats, et le code postal n'est jamais exposé.",
+      "ground_truth": "Non. Aucune réponse ne renvoie la ligne d'un client individuel : l'âge exact et le code postal ne sont pas chargés dans la base, l'âge n'existe qu'en tranches (age_band), sur des agrégats, et le code postal n'est jamais exposé.",
       "ground_truth_contexts": [
         "regles_metier-s05-c01",
-        "dictionnaire_donnees-s05-row06",
-        "dictionnaire_donnees-s05-row07"
+        "dictionnaire_donnees-s09-row07",
+        "dictionnaire_donnees-s09-row08",
+        "dictionnaire_donnees-s05-row02"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g12",
@@ -124,7 +126,7 @@
       "ground_truth_contexts": [
         "regles_metier-s02-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g13",
@@ -135,7 +137,7 @@
         "glossaire_kpi-s18-c01",
         "regles_metier-s06-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g14",
@@ -145,7 +147,7 @@
       "ground_truth_contexts": [
         "glossaire_kpi-s16-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     },
     {
       "id": "g15",
@@ -155,7 +157,7 @@
       "ground_truth_contexts": [
         "regles_metier-s08-c01"
       ],
-      "validated_by_human": true
+      "validated_by_human": false
     }
   ]
 }

@@ -165,3 +165,9 @@ async def chat_stream(body: ChatRequest, request: Request,
             yield {"event": event["type"], "data": serialize_event(event)}
 
     return EventSourceResponse(events(), ping=15)
+
+
+# --- Séance 5 : route du frontend au format du prof (status / sources / token / done) ---
+from app.routers.chat_v1 import router as chat_v1_router  # noqa: E402
+
+app.include_router(chat_v1_router)
