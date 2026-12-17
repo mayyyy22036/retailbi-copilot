@@ -1,0 +1,127 @@
+{
+  "method": "platt",
+  "a": 0.5479861024464924,
+  "b": -0.5804558005641204,
+  "reranker": "BAAI/bge-reranker-base (int8)",
+  "golden": "benchmark_golden.json",
+  "date": "2026-12-16",
+  "n_pairs": 150,
+  "n_pos": 24,
+  "n_neg": 126,
+  "auc_raw": 0.8337,
+  "median_raw_pertinent": 0.6061,
+  "median_raw_non_pertinent": 0.0228,
+  "median_calibre_pertinent": 0.4151,
+  "median_calibre_non_pertinent": 0.0666,
+  "pertinents_au_dessus_0_70": 0.2917,
+  "non_pertinents_au_dessus_0_70": 0.0,
+  "top1_pertinent": "13/13",
+  "note": "Platt sur logit(score brut). Labels : chunk exact pour les lignes de tableau, section parente pour la prose. Golden rédigé par l'assistant, à relire (validated_by_human). Petit échantillon : calibration indicative.",
+  "questions": [
+    {
+      "id": "g01",
+      "type": "piege_lexical",
+      "top1": "dictionnaire_donnees-s04-row09",
+      "top1_pertinent": true,
+      "top1_raw": 0.9691842794418335
+    },
+    {
+      "id": "g02",
+      "type": "piege_lexical",
+      "top1": "dictionnaire_donnees-s09-row03",
+      "top1_pertinent": true,
+      "top1_raw": 0.977049708366394
+    },
+    {
+      "id": "g03",
+      "type": "piege_lexical",
+      "top1": "dictionnaire_donnees-s09-row05",
+      "top1_pertinent": true,
+      "top1_raw": 0.4062924385070801
+    },
+    {
+      "id": "g04",
+      "type": "piege_lexical",
+      "top1": "dictionnaire_donnees-s08-txt02",
+      "top1_pertinent": true,
+      "top1_raw": 0.9572111368179321
+    },
+    {
+      "id": "g05",
+      "type": "piege_lexical",
+      "top1": "glossaire_kpi-s17-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.6391783952713013
+    },
+    {
+      "id": "g06",
+      "type": "hors_corpus",
+      "top1": "dictionnaire_donnees-s07-txt01",
+      "top1_pertinent": false,
+      "top1_raw": 0.03465582802891731
+    },
+    {
+      "id": "g07",
+      "type": "hors_corpus",
+      "top1": "glossaire_kpi-s02-c01",
+      "top1_pertinent": false,
+      "top1_raw": 0.1719340980052948
+    },
+    {
+      "id": "g08",
+      "type": "factuel",
+      "top1": "dictionnaire_donnees-s04-row07",
+      "top1_pertinent": true,
+      "top1_raw": 0.8828474283218384
+    },
+    {
+      "id": "g09",
+      "type": "factuel",
+      "top1": "glossaire_kpi-s06-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.9872633814811707
+    },
+    {
+      "id": "g10",
+      "type": "factuel",
+      "top1": "regles_metier-s03-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.2629733383655548
+    },
+    {
+      "id": "g11",
+      "type": "factuel",
+      "top1": "regles_metier-s05-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.33444827795028687
+    },
+    {
+      "id": "g12",
+      "type": "factuel",
+      "top1": "regles_metier-s02-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.9903702139854431
+    },
+    {
+      "id": "g13",
+      "type": "factuel",
+      "top1": "glossaire_kpi-s18-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.5729513764381409
+    },
+    {
+      "id": "g14",
+      "type": "factuel",
+      "top1": "glossaire_kpi-s16-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.9814028739929199
+    },
+    {
+      "id": "g15",
+      "type": "factuel",
+      "top1": "regles_metier-s08-c01",
+      "top1_pertinent": true,
+      "top1_raw": 0.9433283805847168
+    }
+  ]
+}

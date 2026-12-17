@@ -1,6 +1,6 @@
 ---
 doc_id: regles_metier
-title: Règles métier et garde-fous de FashionBI-Copilot
+title: Règles métier et garde-fous de RetailBI-Copilot
 category: regles
 type_objet: regle
 table: fact_sales
@@ -31,7 +31,7 @@ Toute réponse qui s'appuie sur le stock indique qu'il est synthétique. Les ale
 
 ## Données personnelles
 
-Le LLM n'accède qu'à une liste blanche de colonnes. Les identifiants clients sont pseudonymisés.
+Le LLM n'accède qu'à une liste blanche de colonnes. Les identifiants clients sont pseudonymisés : la base ne contient que `customer_key`.
 
 Aucune réponse ne renvoie la ligne d'un client individuel. L'âge est restitué en tranches, et les résultats sont des agrégats portant sur un nombre minimal de clients `[seuil à fixer]`. Le code postal n'est jamais exposé.
 

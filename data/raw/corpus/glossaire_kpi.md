@@ -9,7 +9,7 @@ date: 2026-11-21
 
 # Glossaire des KPI de la mode retail
 
-Ce glossaire définit chaque indicateur utilisé par FashionBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales` (une ligne = une unité vendue) et, pour les indicateurs de stock, sur la table `fact_stock`, qui est synthétique.
+Ce glossaire définit chaque indicateur utilisé par RetailBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales` du schéma PostgreSQL `retail` (une ligne = une unité vendue) et, pour les indicateurs de stock, sur la table `fact_stock`, qui est synthétique.
 
 ## Chiffre d'affaires (CA)
 
@@ -39,7 +39,7 @@ Comme les prix sont normalisés, le prix moyen est une valeur relative. Il est u
 
 Les clients actifs sont les clients distincts ayant au moins un achat sur la période.
 
-Formule : `clients_actifs = COUNT(DISTINCT customer_id)`.
+Formule : `clients_actifs = COUNT(DISTINCT customer_key)`.
 
 Ce nombre dépend de la période choisie : un client actif sur un an ne l'est pas forcément sur une semaine. Toujours préciser la fenêtre.
 
@@ -47,7 +47,7 @@ Ce nombre dépend de la période choisie : un client actif sur un an ne l'est pa
 
 Le jeu ne contient aucun identifiant de commande. Nous approchons un panier par le couple (client, jour) : toutes les lignes d'un même client le même jour forment un panier.
 
-Formules : `paniers = COUNT(DISTINCT (customer_id, t_dat))`, `panier_moyen = CA / paniers` et `articles_par_panier = volume / paniers`.
+Formules : `paniers = COUNT(DISTINCT (customer_key, date_key))`, `panier_moyen = CA / paniers` et `articles_par_panier = volume / paniers`.
 
 C'est une convention de travail, à annoncer dans toute réponse qui cite le panier moyen.
 

@@ -199,14 +199,36 @@ class Reranker(Protocol):
     def predict(self, pairs: list[tuple[str, str]]) -> list[float]: ...
 
 
-class CrossEncoderReranker:
-    """Cross-Encoder sentence-transformers (attention croisée question/passage)."""
+def quantize_linear_int8(cross_encoder: Any) -> bool:
+    """Quantification dynamique int8 des couches Linear (CPU). Renvoie False si impossible (modèle float32 gardé)."""
+    try:
+        import torch
 
-    def __init__(self, model_name: str = DEFAULT_RERANKER) -> None:
+        target = cross_encoder if isinstance(cross_encoder, torch.nn.Module) else cross_encoder.model
+        torch.ao.quantization.quantize_dynamic(target, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Quantification int8 du reranker impossible (%s) : modèle float32 gardé", exc)
+        return False
+
+
+class CrossEncoderReranker:
+    """Cross-Encoder sentence-transformers (attention croisée question/passage).
+
+    Options du .env : RERANKER_QUANTIZE=1 (int8 sur CPU), RERANKER_MAX_LENGTH (défaut 512).
+    """
+
+    def __init__(self, model_name: str = DEFAULT_RERANKER, quantize: bool | None = None,
+                 max_length: int | None = None) -> None:
         from sentence_transformers import CrossEncoder
 
-        self.name = model_name
-        self.model = CrossEncoder(model_name, max_length=512)
+        if quantize is None:
+            quantize = os.getenv("RERANKER_QUANTIZE", "0") == "1"
+        max_length = max_length or int(os.getenv("RERANKER_MAX_LENGTH", "512"))
+        self.model = CrossEncoder(model_name, max_length=max_length, device="cpu" if quantize else None)
+        self.quantized = quantize_linear_int8(self.model) if quantize else False
+        self.max_length = max_length
+        self.name = f"{model_name} (int8)" if self.quantized else model_name
 
     def predict(self, pairs: list[tuple[str, str]]) -> list[float]:
         return [float(s) for s in self.model.predict(pairs, show_progress_bar=False)]

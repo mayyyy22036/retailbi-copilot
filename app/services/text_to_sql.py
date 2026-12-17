@@ -263,6 +263,7 @@ def make_rag_retrieve(engine: Any) -> RetrieveFn:
         result = await asyncio.to_thread(engine.retrieve, question)
         return {
             "chunks": [{"chunk_id": c.chunk_id, "doc_id": c.doc_id, "section": c.section,
+                        "parent_id": getattr(c, "parent_id", None),
                         "content": c.content, "scores": {k: round(v, 4) for k, v in c.scores.items()}}
                        for c in result.reranked],
             "contexts": engine.build_contexts(result.reranked),
