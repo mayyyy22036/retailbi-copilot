@@ -18,16 +18,18 @@ MAIN = ROOT / "app" / "main.py"
 T2S = ROOT / "app" / "services" / "text_to_sql.py"
 ROUTER = ROOT / "app" / "routers" / "chat_v1.py"
 
-MAIN_BLOCK = '''
+MAIN_BLOCK = """
 
 # --- Séance 5 : route du frontend au format du prof (status / sources / token / done) ---
 from app.routers.chat_v1 import router as chat_v1_router  # noqa: E402
 
 app.include_router(chat_v1_router)
-'''
+"""
 T2S_OLD = '"chunks": [{"chunk_id": c.chunk_id, "doc_id": c.doc_id, "section": c.section,'
-T2S_NEW = ('"chunks": [{"chunk_id": c.chunk_id, "doc_id": c.doc_id, "section": c.section,\n'
-           '                        "parent_id": getattr(c, "parent_id", None),')
+T2S_NEW = (
+    '"chunks": [{"chunk_id": c.chunk_id, "doc_id": c.doc_id, "section": c.section,\n'
+    '                        "parent_id": getattr(c, "parent_id", None),'
+)
 
 
 def read(path: Path) -> str:

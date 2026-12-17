@@ -25,12 +25,36 @@ from app.services.schema_catalog import COLUMN_NAMES, SCHEMA, TABLE_NAMES
 DEFAULT_MAX_ROWS = 200
 
 FORBIDDEN_NODES: tuple[type[exp.Expression], ...] = (
-    exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Create, exp.Drop, exp.Alter,
-    exp.Command, exp.Copy, exp.Into, exp.Lock, exp.Grant, exp.Set, exp.Transaction, exp.Commit,
-    exp.Rollback, exp.Use, exp.TruncateTable,
+    exp.Insert,
+    exp.Update,
+    exp.Delete,
+    exp.Merge,
+    exp.Create,
+    exp.Drop,
+    exp.Alter,
+    exp.Command,
+    exp.Copy,
+    exp.Into,
+    exp.Lock,
+    exp.Grant,
+    exp.Set,
+    exp.Transaction,
+    exp.Commit,
+    exp.Rollback,
+    exp.Use,
+    exp.TruncateTable,
 )
-FORBIDDEN_FUNCTION_PREFIXES = ("pg_", "lo_", "dblink", "set_config", "current_setting", "query_to_xml",
-                               "txid_", "inet_server", "version")
+FORBIDDEN_FUNCTION_PREFIXES = (
+    "pg_",
+    "lo_",
+    "dblink",
+    "set_config",
+    "current_setting",
+    "query_to_xml",
+    "txid_",
+    "inet_server",
+    "version",
+)
 
 
 class SQLValidationError(ValueError):
@@ -39,8 +63,8 @@ class SQLValidationError(ValueError):
 
 @dataclass(frozen=True)
 class ValidatedSQL:
-    sql: str            # requête normalisée, LIMIT compris
-    tables: list[str]   # tables utilisées (pour le Source Drawer)
+    sql: str  # requête normalisée, LIMIT compris
+    tables: list[str]  # tables utilisées (pour le Source Drawer)
     limit: int
     limit_added: bool
 

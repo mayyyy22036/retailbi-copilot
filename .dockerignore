@@ -1,0 +1,18 @@
+# Jamais dans une image : secrets, environnements, données brutes, caches
+.env
+.env.*
+!.env.example
+**/.env.local
+.git
+.venv
+.venv-ci
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+.coverage
+coverage.xml
+data/raw
+frontend/node_modules
+frontend/.next
+docs

@@ -135,26 +135,29 @@ def build_citations(chunks: list[dict[str, Any]], contexts: list[str], top_k: in
         chunk = chunk or {}
         scores = dict(chunk.get("scores") or {})
         score, score_kind = _best_score(scores)
-        citations.append({
-            "index": i,
-            "chunk_id": str(chunk.get("chunk_id") or f"extrait-{i}"),
-            "document_id": str(chunk.get("doc_id") or "corpus"),
-            "score": score,
-            "content_snippet": ctx[:SNIPPET_MAX_CHARS],
-            "metadata": {
-                "kind": "document",
-                "section": chunk.get("section"),
-                "parent_id": chunk.get("parent_id"),
-                "chunk_content": chunk.get("content"),
-                "score_kind": score_kind,
-                "raw_scores": scores,
-            },
-        })
+        citations.append(
+            {
+                "index": i,
+                "chunk_id": str(chunk.get("chunk_id") or f"extrait-{i}"),
+                "document_id": str(chunk.get("doc_id") or "corpus"),
+                "score": score,
+                "content_snippet": ctx[:SNIPPET_MAX_CHARS],
+                "metadata": {
+                    "kind": "document",
+                    "section": chunk.get("section"),
+                    "parent_id": chunk.get("parent_id"),
+                    "chunk_content": chunk.get("content"),
+                    "score_kind": score_kind,
+                    "raw_scores": scores,
+                },
+            }
+        )
     return citations[:top_k]
 
 
-def sql_citation(sql: str, tables: list[str], columns: list[str], rows: list[list[Any]],
-                 synthetic: bool) -> dict[str, Any]:
+def sql_citation(
+    sql: str, tables: list[str], columns: list[str], rows: list[list[Any]], synthetic: bool
+) -> dict[str, Any]:
     """La « source » d'une réponse chiffrée est la requête exécutée et son résultat."""
     return {
         "index": 0,
@@ -162,8 +165,14 @@ def sql_citation(sql: str, tables: list[str], columns: list[str], rows: list[lis
         "document_id": "PostgreSQL (schéma retail, lecture seule)",
         "score": None,
         "content_snippet": sql,
-        "metadata": {"kind": "sql", "tables": tables, "columns": columns, "rows": rows[:50],
-                     "row_count": len(rows), "synthetic": synthetic},
+        "metadata": {
+            "kind": "sql",
+            "tables": tables,
+            "columns": columns,
+            "rows": rows[:50],
+            "row_count": len(rows),
+            "synthetic": synthetic,
+        },
     }
 
 
@@ -196,11 +205,13 @@ class TrackedLLM:
                 yield part
         finally:
             end = time.perf_counter()
-            self.calls.append({
-                "duration_ms": round((end - t0) * 1000, 1),
-                "first_chunk_ms": round(((first or end) - t0) * 1000, 1),
-                "quota_wait_ms": round(float(getattr(self.inner, "waited_s", 0.0) or 0.0) * 1000, 1),
-            })
+            self.calls.append(
+                {
+                    "duration_ms": round((end - t0) * 1000, 1),
+                    "first_chunk_ms": round(((first or end) - t0) * 1000, 1),
+                    "quota_wait_ms": round(float(getattr(self.inner, "waited_s", 0.0) or 0.0) * 1000, 1),
+                }
+            )
 
 
 def llm_timings(calls: list[dict[str, float]], answer_kind: str) -> dict[str, float]:
@@ -232,14 +243,18 @@ def with_tracking(service: Any) -> tuple[Any, TrackedLLM | None]:
 # --------------------------------------------------------------------------- #
 # Traduction du flux de la S4
 # --------------------------------------------------------------------------- #
-async def translate(events: AsyncIterator[dict[str, Any]], top_k: int = 5,
-                    tracked: TrackedLLM | None = None) -> AsyncIterator[dict[str, Any]]:
+async def translate(
+    events: AsyncIterator[dict[str, Any]], top_k: int = 5, tracked: TrackedLLM | None = None
+) -> AsyncIterator[dict[str, Any]]:
     started = time.perf_counter()
     citations: list[dict[str, Any]] = []
     first_token_ms: float | None = None
     sql_info: dict[str, Any] = {}
-    yield {"type": "status", "step": "searching",
-           "message": "Recherche hybride (Qdrant + BM25) puis reranking Cross-Encoder..."}
+    yield {
+        "type": "status",
+        "step": "searching",
+        "message": "Recherche hybride (Qdrant + BM25) puis reranking Cross-Encoder...",
+    }
     async for event in events:
         kind = event.get("type")
         if kind == "retrieval":
@@ -247,8 +262,11 @@ async def translate(events: AsyncIterator[dict[str, Any]], top_k: int = 5,
             yield {"type": "sources", "citations": citations, "timings": event.get("timings", {})}
             yield {"type": "status", "step": "sql", "message": "Analyse de la question (SQL ou documentation)..."}
         elif kind == "sql_rejected":
-            yield {"type": "status", "step": "sql",
-                   "message": f"SQL refusé (essai {event.get('attempt')}) : correction en cours..."}
+            yield {
+                "type": "status",
+                "step": "sql",
+                "message": f"SQL refusé (essai {event.get('attempt')}) : correction en cours...",
+            }
         elif kind == "sql":
             sql_info = {"sql": event.get("sql", ""), "tables": list(event.get("tables") or [])}
             yield {"type": "sql", "sql": sql_info["sql"], "tables": sql_info["tables"]}
@@ -256,8 +274,13 @@ async def translate(events: AsyncIterator[dict[str, Any]], top_k: int = 5,
         elif kind == "rows":
             columns, rows = list(event.get("columns") or []), list(event.get("rows") or [])
             synthetic = bool(event.get("synthetic"))
-            yield {"type": "rows", "columns": columns, "rows": rows, "row_count": event.get("row_count", len(rows)),
-                   "synthetic": synthetic}
+            yield {
+                "type": "rows",
+                "columns": columns,
+                "rows": rows,
+                "row_count": event.get("row_count", len(rows)),
+                "synthetic": synthetic,
+            }
             if sql_info:
                 citations = [sql_citation(sql_info["sql"], sql_info["tables"], columns, rows, synthetic), *citations]
                 yield {"type": "sources", "citations": citations}
@@ -294,8 +317,9 @@ async def get_copilot_service() -> Any:
 
 
 @router.post("/chat/stream")
-async def chat_stream_v1(body: ChatStreamRequest, request: Request,
-                         service: Annotated[Any, Depends(get_copilot_service)]) -> EventSourceResponse:
+async def chat_stream_v1(
+    body: ChatStreamRequest, request: Request, service: Annotated[Any, Depends(get_copilot_service)]
+) -> EventSourceResponse:
     async def events() -> AsyncIterator[dict[str, str]]:
         run, tracked = with_tracking(service)
         try:

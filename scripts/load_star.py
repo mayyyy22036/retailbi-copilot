@@ -35,8 +35,10 @@ import pandas as pd
 try:
     from dotenv import load_dotenv
 except ImportError:  # python-dotenv absent : on lit seulement l'environnement
+
     def load_dotenv(*_args, **_kwargs):  # type: ignore[no-redef]
         return False
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SQL_DIR = ROOT / "sql"
@@ -44,10 +46,21 @@ SCHEMA = "retail"
 STOCK_GENERATOR_VERSION = "stock-v1"
 
 ARTICLE_COLUMNS = [
-    "article_id", "product_code", "prod_name", "product_type_name", "product_group_name",
-    "graphical_appearance_name", "colour_group_name", "perceived_colour_value_name",
-    "perceived_colour_master_name", "department_name", "index_name", "index_group_name",
-    "section_name", "garment_group_name", "detail_desc",
+    "article_id",
+    "product_code",
+    "prod_name",
+    "product_type_name",
+    "product_group_name",
+    "graphical_appearance_name",
+    "colour_group_name",
+    "perceived_colour_value_name",
+    "perceived_colour_master_name",
+    "department_name",
+    "index_name",
+    "index_group_name",
+    "section_name",
+    "garment_group_name",
+    "detail_desc",
 ]
 CHANNELS = [
     (1, "canal_1", "Canal 1", "Valeur sales_channel_id = 1 du jeu H&M ; signification non documentée par H&M."),
@@ -58,6 +71,7 @@ CHANNELS = [
 # ---------------------------------------------------------------------------
 # Transformations pures (testées hors ligne dans tests/test_load_star.py)
 # ---------------------------------------------------------------------------
+
 
 def age_band(age: float | None) -> str:
     """Âge exact -> tranche. L'âge exact n'est jamais stocké."""
@@ -95,25 +109,29 @@ def transform_customers(sampled: pd.DataFrame) -> pd.DataFrame:
     """Ne garde que des attributs non identifiants (pas de code postal, pas d'âge exact)."""
     news = sampled["fashion_news_frequency"].fillna("inconnu").astype(str).str.upper()
     news = news.replace({"INCONNU": "inconnu"})
-    return pd.DataFrame({
-        "customer_key": sampled["customer_key"],
-        "age_band": sampled["age"].map(age_band),
-        "club_member_status": sampled["club_member_status"].fillna("inconnu").astype(str),
-        "fashion_news_frequency": news,
-    })
+    return pd.DataFrame(
+        {
+            "customer_key": sampled["customer_key"],
+            "age_band": sampled["age"].map(age_band),
+            "club_member_status": sampled["club_member_status"].fillna("inconnu").astype(str),
+            "fashion_news_frequency": news,
+        }
+    )
 
 
 def transform_transactions(chunk: pd.DataFrame, key_by_customer: dict[str, int]) -> pd.DataFrame:
     """Filtre les clients échantillonnés et remplace l'identifiant H&M par la clé pseudonyme."""
     keys = chunk["customer_id"].map(key_by_customer)
     kept = chunk[keys.notna()]
-    return pd.DataFrame({
-        "date_key": date_keys(kept["t_dat"]),
-        "article_id": kept["article_id"].astype("int64"),
-        "customer_key": keys[keys.notna()].astype("int32"),
-        "channel_id": kept["sales_channel_id"].astype("int16"),
-        "price": kept["price"].round(6),
-    })
+    return pd.DataFrame(
+        {
+            "date_key": date_keys(kept["t_dat"]),
+            "article_id": kept["article_id"].astype("int64"),
+            "customer_key": keys[keys.notna()].astype("int32"),
+            "channel_id": kept["sales_channel_id"].astype("int16"),
+            "price": kept["price"].round(6),
+        }
+    )
 
 
 def generate_stock(weekly: pd.DataFrame, seed: int) -> pd.DataFrame:
@@ -137,13 +155,18 @@ def generate_stock(weekly: pd.DataFrame, seed: int) -> pd.DataFrame:
         stock = np.rint(forecast * cover * noise)
         shortage = rng.random(len(units)) < 0.05
         stock[shortage] = np.floor(rng.uniform(0.0, 0.5, shortage.sum()) * forecast[shortage])
-        out.append(pd.DataFrame({
-            "date_key": grp["week_key"].to_numpy(dtype="int32"),
-            "article_id": article_id,
-            "stock_units": np.maximum(stock, 0).astype("int32"),
-        }))
-    stock_df = pd.concat(out, ignore_index=True) if out else pd.DataFrame(
-        columns=["date_key", "article_id", "stock_units"])
+        out.append(
+            pd.DataFrame(
+                {
+                    "date_key": grp["week_key"].to_numpy(dtype="int32"),
+                    "article_id": article_id,
+                    "stock_units": np.maximum(stock, 0).astype("int32"),
+                }
+            )
+        )
+    stock_df = (
+        pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["date_key", "article_id", "stock_units"])
+    )
     stock_df["is_synthetic"] = True
     stock_df["generator_version"] = STOCK_GENERATOR_VERSION
     stock_df["seed"] = seed
@@ -153,6 +176,7 @@ def generate_stock(weekly: pd.DataFrame, seed: int) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Accès PostgreSQL (asyncpg)
 # ---------------------------------------------------------------------------
+
 
 def admin_connect_kwargs() -> dict:
     missing = [v for v in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB") if not os.getenv(v)]
@@ -172,8 +196,7 @@ async def copy_df(conn, table: str, df: pd.DataFrame) -> int:
     if df.empty:
         return 0
     buf = io.BytesIO(df.to_csv(index=False, header=False).encode("utf-8"))
-    await conn.copy_to_table(table, source=buf, columns=list(df.columns),
-                             schema_name=SCHEMA, format="csv")
+    await conn.copy_to_table(table, source=buf, columns=list(df.columns), schema_name=SCHEMA, format="csv")
     return len(df)
 
 
@@ -228,7 +251,10 @@ async def create_readonly_role(conn, user: str, password: str, database: str) ->
     verb = "ALTER" if exists else "CREATE"
     stmt = await conn.fetchval(
         f"SELECT format('{verb} ROLE %I WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
-        "NOINHERIT PASSWORD %L', $1::text, $2::text)", user, password)
+        "NOINHERIT PASSWORD %L', $1::text, $2::text)",
+        user,
+        password,
+    )
     await conn.execute(stmt)
     ident = await conn.fetchval("SELECT quote_ident($1)", user)
     db = await conn.fetchval("SELECT quote_ident($1)", database)
@@ -247,6 +273,7 @@ async def create_readonly_role(conn, user: str, password: str, database: str) ->
 # ---------------------------------------------------------------------------
 # Programme principal
 # ---------------------------------------------------------------------------
+
 
 def log(msg: str, t0: float) -> None:
     print(f"[{time.perf_counter() - t0:7.1f} s] {msg}", flush=True)
@@ -276,8 +303,9 @@ async def main(args: argparse.Namespace) -> None:
 
         await conn.copy_records_to_table("dim_channel", records=CHANNELS, schema_name=SCHEMA)
 
-        articles = pd.read_csv(files["articles"], usecols=ARTICLE_COLUMNS,
-                               dtype={"article_id": "int64", "product_code": "int64"})
+        articles = pd.read_csv(
+            files["articles"], usecols=ARTICLE_COLUMNS, dtype={"article_id": "int64", "product_code": "int64"}
+        )
         n = await copy_df(conn, "dim_article", articles[ARTICLE_COLUMNS])
         log(f"dim_article : {n:,} articles", t0)
 
@@ -290,10 +318,16 @@ async def main(args: argparse.Namespace) -> None:
 
         total_read = total_kept = 0
         reader = pd.read_csv(
-            files["transactions_train"], chunksize=args.chunksize,
+            files["transactions_train"],
+            chunksize=args.chunksize,
             usecols=["t_dat", "customer_id", "article_id", "price", "sales_channel_id"],
-            dtype={"t_dat": str, "customer_id": str, "article_id": "int64",
-                   "price": "float64", "sales_channel_id": "int16"},
+            dtype={
+                "t_dat": str,
+                "customer_id": str,
+                "article_id": "int64",
+                "price": "float64",
+                "sales_channel_id": "int16",
+            },
         )
         for chunk in reader:
             if args.since:
@@ -313,7 +347,8 @@ async def main(args: argparse.Namespace) -> None:
 
         weekly = pd.DataFrame(
             [dict(r) for r in await conn.fetch(WEEKLY_SALES_SQL, args.stock_top_n)],
-            columns=["week_key", "article_id", "units"])
+            columns=["week_key", "article_id", "units"],
+        )
         n = await copy_df(conn, "fact_stock", generate_stock(weekly, args.seed))
         log(f"fact_stock (SYNTHÉTIQUE) : {n:,} lignes pour {args.stock_top_n} articles", t0)
 
@@ -331,8 +366,9 @@ async def main(args: argparse.Namespace) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--raw-dir", default=str(ROOT / "data" / "raw"), help="dossier des 3 CSV H&M")
-    p.add_argument("--sample-pct", type=float, default=5.0,
-                   help="pourcentage de clients gardés (5 = environ 1,6 M de ventes)")
+    p.add_argument(
+        "--sample-pct", type=float, default=5.0, help="pourcentage de clients gardés (5 = environ 1,6 M de ventes)"
+    )
     p.add_argument("--since", help="ne garder que les ventes depuis cette date (AAAA-MM-JJ)")
     p.add_argument("--seed", type=int, default=42, help="graine (échantillon et stock synthétique)")
     p.add_argument("--stock-top-n", type=int, default=500, help="nombre d'articles avec un stock synthétique")

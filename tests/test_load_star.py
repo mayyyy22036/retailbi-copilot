@@ -17,10 +17,21 @@ load_star = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(load_star)
 
 
-@pytest.mark.parametrize("age, band", [
-    (16, "<20"), (19, "<20"), (20, "20-29"), (29, "20-29"), (45.0, "40-49"),
-    (59, "50-59"), (60, "60+"), (99, "60+"), (None, "inconnu"), (float("nan"), "inconnu"),
-])
+@pytest.mark.parametrize(
+    "age, band",
+    [
+        (16, "<20"),
+        (19, "<20"),
+        (20, "20-29"),
+        (29, "20-29"),
+        (45.0, "40-49"),
+        (59, "50-59"),
+        (60, "60+"),
+        (99, "60+"),
+        (None, "inconnu"),
+        (float("nan"), "inconnu"),
+    ],
+)
 def test_age_band(age, band):
     assert load_star.age_band(age) == band
 
@@ -31,14 +42,17 @@ def test_date_keys():
 
 
 def _customers(n=100):
-    return pd.DataFrame({
-        "customer_id": [f"hash{i:04d}" for i in range(n)],
-        "FN": None, "Active": None,
-        "club_member_status": ["ACTIVE", None] * (n // 2),
-        "fashion_news_frequency": ["None", "NONE", "Regularly", None] * (n // 4),
-        "age": [25.0, float("nan")] * (n // 2),
-        "postal_code": ["secret"] * n,
-    })
+    return pd.DataFrame(
+        {
+            "customer_id": [f"hash{i:04d}" for i in range(n)],
+            "FN": None,
+            "Active": None,
+            "club_member_status": ["ACTIVE", None] * (n // 2),
+            "fashion_news_frequency": ["None", "NONE", "Regularly", None] * (n // 4),
+            "age": [25.0, float("nan")] * (n // 2),
+            "postal_code": ["secret"] * n,
+        }
+    )
 
 
 def test_sample_is_reproducible_and_keys_are_unique():
@@ -65,13 +79,15 @@ def test_dim_customer_has_no_personal_data():
 
 
 def test_transactions_are_filtered_and_pseudonymised():
-    chunk = pd.DataFrame({
-        "t_dat": ["2019-01-02", "2019-01-03", "2019-01-04"],
-        "customer_id": ["keep", "drop", "keep"],
-        "article_id": [108775015, 108775044, 108775051],
-        "price": [0.0508474576, 0.03, 0.02],
-        "sales_channel_id": [2, 1, 1],
-    })
+    chunk = pd.DataFrame(
+        {
+            "t_dat": ["2019-01-02", "2019-01-03", "2019-01-04"],
+            "customer_id": ["keep", "drop", "keep"],
+            "article_id": [108775015, 108775044, 108775051],
+            "price": [0.0508474576, 0.03, 0.02],
+            "sales_channel_id": [2, 1, 1],
+        }
+    )
     out = load_star.transform_transactions(chunk, {"keep": 7})
     assert out["customer_key"].tolist() == [7, 7]
     assert out["date_key"].tolist() == [20190102, 20190104]
@@ -106,7 +122,9 @@ def test_schema_has_star_tables_and_no_personal_columns():
     sql = (ROOT / "sql" / "01_schema.sql").read_text(encoding="utf-8").lower()
     for table in ("dim_date", "dim_channel", "dim_article", "dim_customer", "fact_sales", "fact_stock"):
         assert f"create table retail.{table}" in sql
-    columns = set(re.findall(r"^\s+([a-z_]+)\s+(?:integer|bigint|smallint|text|date|boolean|numeric)", sql, re.MULTILINE))
+    columns = set(
+        re.findall(r"^\s+([a-z_]+)\s+(?:integer|bigint|smallint|text|date|boolean|numeric)", sql, re.MULTILINE)
+    )
     assert {"customer_key", "age_band", "price", "stock_units", "is_synthetic"} <= columns
     assert not columns & {"customer_id", "postal_code", "age", "fn", "active"}
 

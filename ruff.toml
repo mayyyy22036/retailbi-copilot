@@ -1,0 +1,34 @@
+# Ruff : linter + formateur (séance 6). Commandes : ruff check .  /  ruff format --check .
+target-version = "py311"
+line-length = 120
+extend-exclude = [
+    "frontend",
+    "data",
+    "docs",
+    # TEMPORAIRE : fichiers modifiés en parallèle sur la branche de Ranim (amélioration du RAG).
+    # Les reformater ici créerait des conflits de fusion. Après la fusion de sa branche :
+    # supprimer ces 2 lignes, puis lancer « ruff format . » et « ruff check . --fix ».
+    "app/services/rag_engine.py",
+    "src/rag_core",
+]
+
+[lint]
+# E/W pycodestyle, F pyflakes (imports et variables inutilisés = code mort), I tri des imports,
+# B bugbear (bugs probables), UP syntaxe Python 3.11, SIM simplifications.
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = [
+    "E501",  # longueur de ligne gérée par « ruff format » ; restent seulement de longs textes (gabarits Markdown)
+    "B905",  # zip(strict=...) : nos zip portent sur des listes de même longueur par construction
+]
+
+[lint.per-file-ignores]
+# Tests et scripts ajoutent la racine du dépôt au sys.path avant d'importer app/ et rag_core.
+"tests/**" = ["E402"]
+"scripts/**" = ["E402"]
+
+[lint.isort]
+known-first-party = ["app", "rag_core"]
+
+[format]
+quote-style = "double"
+line-ending = "auto"
