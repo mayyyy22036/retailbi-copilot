@@ -83,14 +83,20 @@ export const MessageBubble = memo(function MessageBubble({ message, isActive, on
         )}
 
         {message.sqlResult && message.sqlResult.columns.length > 0 && (
-          <SqlChart columns={message.sqlResult.columns} rows={message.sqlResult.rows} synthetic={message.sqlResult.synthetic} />
+          <SqlChart
+            columns={message.sqlResult.columns}
+            rows={message.sqlResult.rows}
+            synthetic={message.sqlResult.synthetic}
+            labels={message.sqlResult.labels}
+          />
         )}
 
         {message.sqlResult && (
           <details className="group rounded-lg border border-indigo-100 bg-indigo-50/40 p-3">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold text-indigo-800">
               <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" aria-hidden />
-              Requête SQL validée et résultat ({message.sqlResult.rowCount} ligne(s))
+              Requête SQL validée et résultat ({message.sqlResult.rowCount.toLocaleString("fr-FR")} ligne(s)
+              {message.sqlResult.truncated ? ", tronqué" : ""})
             </summary>
             <div className="mt-2">
               <SqlResultPanel {...message.sqlResult} />

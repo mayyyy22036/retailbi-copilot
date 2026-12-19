@@ -1,0 +1,1335 @@
+{
+  "summary": {
+    "questions": 28,
+    "correct": 19,
+    "execution_accuracy": 0.679,
+    "correct_tolerant": 24,
+    "execution_accuracy_tolerant": 0.857,
+    "questions_with_rejection": 4,
+    "sql_rejections_total": 4,
+    "errors": 0,
+    "ttft_ms_median": 10411.4,
+    "total_ms_median": 10565.5,
+    "total_ms_p95": 20605.0,
+    "golden_validated_by_human": false
+  },
+  "results": [
+    {
+      "id": "t01",
+      "question": "Combien d'articles ont été vendus au total dans la base ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le total des articles vendus s’élève à **1 568 256 unités**.  \nCes ventes concernent **76 863 articles différents**.",
+      "generated_sql": "WITH totals AS (SELECT SUM(quantity) AS units_sold, COUNT(DISTINCT article_id) AS distinct_articles FROM fact_sales) SELECT units_sold, distinct_articles FROM totals ORDER BY units_sold DESC LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1803.0,
+        "sql_exec_ms": 1279.8,
+        "sql_total_ms": 2958.6,
+        "ttft_ms": 5834.2,
+        "answer_ms": 1139.5,
+        "total_ms": 5902.8
+      },
+      "client_total_ms": 5915.3,
+      "generated_rows": [
+        [
+          1568256,
+          76863
+        ]
+      ],
+      "reference_rows": [
+        [
+          1568256
+        ]
+      ]
+    },
+    {
+      "id": "t02",
+      "question": "Combien de clients distincts ont acheté au moins une fois en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "En 2019, 48 787 clients distincts ont acheté au moins une fois. C’est le total des clients uniques enregistrés pour cette année.",
+      "generated_sql": "WITH sales_2019 AS (SELECT DISTINCT f.customer_key FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2019) SELECT COUNT(*) AS clients_distinct FROM sales_2019 ORDER BY clients_distinct DESC LIMIT 1",
+      "reference_sql": "SELECT count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 902.7,
+        "sql_exec_ms": 193.4,
+        "sql_total_ms": 1286.9,
+        "ttft_ms": 3158.3,
+        "answer_ms": 1034.9,
+        "total_ms": 3225.8
+      },
+      "client_total_ms": 3229.8,
+      "generated_rows": [
+        [
+          48787
+        ]
+      ],
+      "reference_rows": [
+        [
+          48787
+        ]
+      ]
+    },
+    {
+      "id": "t03",
+      "question": "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Les 5 couleurs les plus vendues en unités sont : Black (544 000 unités), White (166 854 unités), Dark Blue (107 812 unités), Light Beige (62 433 unités) et Blue (53 432 unités).",
+      "generated_sql": "SELECT a.colour_group_name AS colour_group, COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY units DESC LIMIT 5",
+      "reference_sql": "SELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1023.2,
+        "sql_exec_ms": 350.4,
+        "sql_total_ms": 1504.6,
+        "ttft_ms": 3694.4,
+        "answer_ms": 1281.8,
+        "total_ms": 3810.9
+      },
+      "client_total_ms": 3838.0,
+      "generated_rows": [
+        [
+          "Black",
+          544000
+        ],
+        [
+          "White",
+          166854
+        ],
+        [
+          "Dark Blue",
+          107812
+        ],
+        [
+          "Light Beige",
+          62433
+        ],
+        [
+          "Blue",
+          53432
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Black",
+          544000
+        ],
+        [
+          "White",
+          166854
+        ],
+        [
+          "Dark Blue",
+          107812
+        ],
+        [
+          "Light Beige",
+          62433
+        ],
+        [
+          "Blue",
+          53432
+        ]
+      ]
+    },
+    {
+      "id": "t04",
+      "question": "Combien d'articles ont été vendus chaque année ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "En 2018, 216 946 articles ont été vendus.  \nEn 2019, le volume de ventes a atteint 808 241 articles.  \nEn 2020, 543 069 articles ont été écoulés.",
+      "generated_sql": "SELECT d.year AS year, COUNT(*) AS units_sold FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year ORDER BY d.year LIMIT 50",
+      "reference_sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1421.5,
+        "sql_exec_ms": 196.4,
+        "sql_total_ms": 1056.9,
+        "ttft_ms": 3250.5,
+        "answer_ms": 854.9,
+        "total_ms": 3334.8
+      },
+      "client_total_ms": 3340.7,
+      "generated_rows": [
+        [
+          2018,
+          216946
+        ],
+        [
+          2019,
+          808241
+        ],
+        [
+          2020,
+          543069
+        ]
+      ],
+      "reference_rows": [
+        [
+          2018,
+          216946
+        ],
+        [
+          2019,
+          808241
+        ],
+        [
+          2020,
+          543069
+        ]
+      ]
+    },
+    {
+      "id": "t05",
+      "question": "Quel est l'indice de CA (somme des prix) par canal de vente ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le canal 2 présente l’indice de CA le plus élevé avec **32 806,42**.  \nLe canal 1 suit avec un indice de CA de **10 804,59**.  \nCes deux canaux concentrent l’ensemble des ventes mesurées.  \nAucun autre canal n’apparaît dans le résultat.",
+      "generated_sql": "SELECT c.channel_id, c.channel_label, SUM(f.price) AS indice_ca FROM fact_sales AS f JOIN dim_channel AS c USING (channel_id) GROUP BY c.channel_id, c.channel_label ORDER BY indice_ca DESC LIMIT 50",
+      "reference_sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1074.7,
+        "sql_exec_ms": 549.1,
+        "sql_total_ms": 1468.6,
+        "ttft_ms": 3354.6,
+        "answer_ms": 919.7,
+        "total_ms": 3464.6
+      },
+      "client_total_ms": 3467.8,
+      "generated_rows": [
+        [
+          2,
+          "Canal 2",
+          32806.416896
+        ],
+        [
+          1,
+          "Canal 1",
+          10804.59174
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Canal 1",
+          10804.59
+        ],
+        [
+          "Canal 2",
+          32806.42
+        ]
+      ]
+    },
+    {
+      "id": "t06",
+      "question": "Quel est le panier moyen (proxy, indice de CA par couple client-jour) en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le panier moyen en 2019, calculé comme indice de CA par couple client‑jour, s’élève à **0,0979**.",
+      "generated_sql": "WITH sales_2019 AS (SELECT f.price, f.customer_key, f.date_key FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2019) SELECT ROUND(CAST(SUM(price) AS DECIMAL) / COUNT(DISTINCT (customer_key, date_key)), 4) AS panier_moyen FROM sales_2019 ORDER BY panier_moyen DESC LIMIT 1",
+      "reference_sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1134.7,
+        "sql_exec_ms": 4510.6,
+        "sql_total_ms": 5878.6,
+        "ttft_ms": 8048.9,
+        "answer_ms": 1101.0,
+        "total_ms": 8115.6
+      },
+      "client_total_ms": 8121.5,
+      "generated_rows": [
+        [
+          0.0979
+        ]
+      ],
+      "reference_rows": [
+        [
+          0.0979
+        ]
+      ]
+    },
+    {
+      "id": "t07",
+      "question": "Quels sont les 10 noms de produits (prod_name) les plus vendus en unités depuis le 2020-07-27 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Les 10 produits les plus vendus en unités depuis le 27 / 07 / 2020 sont : Jade HW Skinny Denim TRS (729 unités), Pluto RW slacks (1) (671 unités), Tilly (1) (534 unités), Timeless Midrise Brief (489 unités), Lucy blouse (468 unités), Cat Tee. (453 unités), Therese tee (437 unités), RICHIE HOOD (419 unités), Shake it in Balconette (378 unités) et Becka hoodie (374 unités).",
+      "generated_sql": "SELECT a.prod_name, COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key >= 20200727 GROUP BY a.prod_name ORDER BY units DESC, a.prod_name LIMIT 10",
+      "reference_sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1541.6,
+        "sql_exec_ms": 177.1,
+        "sql_total_ms": 6822.7,
+        "ttft_ms": 9404.1,
+        "answer_ms": 1327.2,
+        "total_ms": 9693.1
+      },
+      "client_total_ms": 9719.3,
+      "generated_rows": [
+        [
+          "Jade HW Skinny Denim TRS",
+          729
+        ],
+        [
+          "Pluto RW slacks (1)",
+          671
+        ],
+        [
+          "Tilly (1)",
+          534
+        ],
+        [
+          "Timeless Midrise Brief",
+          489
+        ],
+        [
+          "Lucy blouse",
+          468
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Jade HW Skinny Denim TRS",
+          729
+        ],
+        [
+          "Pluto RW slacks (1)",
+          671
+        ],
+        [
+          "Tilly (1)",
+          534
+        ],
+        [
+          "Timeless Midrise Brief",
+          489
+        ],
+        [
+          "Lucy blouse",
+          468
+        ]
+      ]
+    },
+    {
+      "id": "t08",
+      "question": "Combien d'unités ont été vendues par tranche d'âge des clients ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "La tranche d’âge 20‑29 a généré **642 285 unités vendues**, la plus élevée. Elle est suivie par les 30‑39 ans avec **319 624 unités**, les 50‑59 ans avec **251 080 unités** et les 40‑49 ans avec **243 038 unités**. Les clients de 60 ans et plus ont acheté **70 089 unités**, tandis que les moins de 20 ans ont réalisé **34 840 unités**. Enfin, la catégorie « inconnu » représente **7 300 unités**.",
+      "generated_sql": "SELECT dc.age_band AS age_band, COUNT(*) AS units_sold FROM fact_sales AS fs JOIN dim_customer AS dc USING (customer_key) GROUP BY dc.age_band ORDER BY units_sold DESC LIMIT 50",
+      "reference_sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 966.0,
+        "sql_exec_ms": 291.7,
+        "sql_total_ms": 5700.2,
+        "ttft_ms": 7401.8,
+        "answer_ms": 998.7,
+        "total_ms": 7666.2
+      },
+      "client_total_ms": 7673.7,
+      "generated_rows": [
+        [
+          "20-29",
+          642285
+        ],
+        [
+          "30-39",
+          319624
+        ],
+        [
+          "50-59",
+          251080
+        ],
+        [
+          "40-49",
+          243038
+        ],
+        [
+          "60+",
+          70089
+        ]
+      ],
+      "reference_rows": [
+        [
+          "20-29",
+          642285
+        ],
+        [
+          "30-39",
+          319624
+        ],
+        [
+          "40-49",
+          243038
+        ],
+        [
+          "50-59",
+          251080
+        ],
+        [
+          "60+",
+          70089
+        ]
+      ]
+    },
+    {
+      "id": "t09",
+      "question": "Quel jour de la semaine (day_name) enregistre le plus d'articles vendus ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le samedi enregistre le plus d’articles vendus, avec **250 918** unités. Cela représente le pic de ventes parmi les jours de la semaine.",
+      "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units_sold FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_name ORDER BY units_sold DESC LIMIT 1",
+      "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 828.6,
+        "sql_exec_ms": 230.3,
+        "sql_total_ms": 9894.4,
+        "ttft_ms": 11684.4,
+        "answer_ms": 1034.1,
+        "total_ms": 11758.6
+      },
+      "client_total_ms": 11764.7,
+      "generated_rows": [
+        [
+          "samedi",
+          250918
+        ]
+      ],
+      "reference_rows": [
+        [
+          "samedi",
+          250918
+        ]
+      ]
+    },
+    {
+      "id": "t10",
+      "question": "Quelle part des articles vendus l'est le week-end, en pourcentage arrondi à 1 décimale ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "La part des articles vendus le week‑end s’élève à **28,6 %**.  \nSur un total de **1 568 256** unités vendues, **448 381** ont été écoulées pendant les week‑ends.  \nCe pourcentage est déjà arrondi à une décimale.  \nAucun autre chiffre n’est disponible.",
+      "generated_sql": "WITH sales_counts AS (SELECT COUNT(*) AS total_units, SUM(CASE WHEN d.is_weekend THEN 1 ELSE 0 END) AS weekend_units FROM fact_sales AS f JOIN dim_date AS d USING (date_key)) SELECT ROUND(CAST(weekend_units AS DECIMAL) / NULLIF(total_units, 0) * 100, 1) AS weekend_share_pct, weekend_units, total_units FROM sales_counts ORDER BY weekend_share_pct DESC LIMIT 50",
+      "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE d.is_weekend) / count(*), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key)",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 810.3,
+        "sql_exec_ms": 157.6,
+        "sql_total_ms": 3811.0,
+        "ttft_ms": 9531.5,
+        "answer_ms": 5036.2,
+        "total_ms": 9659.1
+      },
+      "client_total_ms": 9663.8,
+      "generated_rows": [
+        [
+          28.6,
+          448381,
+          1568256
+        ]
+      ],
+      "reference_rows": [
+        [
+          28.6
+        ]
+      ]
+    },
+    {
+      "id": "t11",
+      "question": "Combien d'unités ont été vendues par saison ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "En automne, 376 809 unités ont été vendues ; en hiver, 332 561 unités ; au printemps, 397 398 unités ; et en été, 461 488 unités. L’été représente le volume le plus élevé avec 461 488 unités.",
+      "generated_sql": "SELECT d.season, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.season ORDER BY d.season LIMIT 50",
+      "reference_sql": "SELECT d.season, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 703.4,
+        "sql_exec_ms": 219.8,
+        "sql_total_ms": 11875.5,
+        "ttft_ms": 13764.3,
+        "answer_ms": 1309.3,
+        "total_ms": 13889.5
+      },
+      "client_total_ms": 13896.3,
+      "generated_rows": [
+        [
+          "automne",
+          376809
+        ],
+        [
+          "hiver",
+          332561
+        ],
+        [
+          "printemps",
+          397398
+        ],
+        [
+          "été",
+          461488
+        ]
+      ],
+      "reference_rows": [
+        [
+          "été",
+          461488
+        ],
+        [
+          "printemps",
+          397398
+        ],
+        [
+          "automne",
+          376809
+        ],
+        [
+          "hiver",
+          332561
+        ]
+      ]
+    },
+    {
+      "id": "t12",
+      "question": "Quels sont les 5 groupes de produits (product_group_name) les plus vendus en unités en 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Les 5 groupes de produits les plus vendus en unités en 2020 sont : Garment Upper body (194 501 unités), Garment Lower body (120 521 unités), Garment Full body (68 917 unités), Swimwear (54 343 unités) et Underwear (48 444 unités).",
+      "generated_sql": "SELECT a.product_group_name AS product_group, COUNT(*) AS units_sold FROM fact_sales AS f JOIN dim_date AS d USING (date_key) JOIN dim_article AS a USING (article_id) WHERE d.year = 2020 GROUP BY a.product_group_name ORDER BY units_sold DESC LIMIT 5",
+      "reference_sql": "SELECT a.product_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.year = 2020 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 852.8,
+        "sql_exec_ms": 191.3,
+        "sql_total_ms": 5862.7,
+        "ttft_ms": 11385.1,
+        "answer_ms": 4818.4,
+        "total_ms": 11535.3
+      },
+      "client_total_ms": 11543.8,
+      "generated_rows": [
+        [
+          "Garment Upper body",
+          194501
+        ],
+        [
+          "Garment Lower body",
+          120521
+        ],
+        [
+          "Garment Full body",
+          68917
+        ],
+        [
+          "Swimwear",
+          54343
+        ],
+        [
+          "Underwear",
+          48444
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Garment Upper body",
+          194501
+        ],
+        [
+          "Garment Lower body",
+          120521
+        ],
+        [
+          "Garment Full body",
+          68917
+        ],
+        [
+          "Swimwear",
+          54343
+        ],
+        [
+          "Underwear",
+          48444
+        ]
+      ]
+    },
+    {
+      "id": "t13",
+      "question": "Quel est l'indice de prix moyen par groupe d'index (index_group_name) ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "L’indice de prix moyen le plus élevé se situe dans le groupe **Sport** avec **0,029**. Le deuxième groupe est **Ladieswear** à **0,0288**, suivi de **Menswear** à **0,0276**. Le groupe **Divided** affiche **0,0264** et **Baby/Children** **0,0193**. Ces valeurs sont des indices de CA, pas des euros.",
+      "generated_sql": "SELECT da.index_group_name AS index_group, ROUND(CAST(AVG(fs.price) AS DECIMAL), 4) AS indice_prix_moyen FROM fact_sales AS fs JOIN dim_article AS da ON fs.article_id = da.article_id GROUP BY da.index_group_name ORDER BY indice_prix_moyen DESC LIMIT 50",
+      "reference_sql": "SELECT a.index_group_name, round(avg(f.price), 4) AS prix_moyen FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1951.9,
+        "sql_exec_ms": 337.0,
+        "sql_total_ms": 12732.7,
+        "ttft_ms": 18822.2,
+        "answer_ms": 4330.7,
+        "total_ms": 19016.6
+      },
+      "client_total_ms": 19019.7,
+      "generated_rows": [
+        [
+          "Sport",
+          0.029
+        ],
+        [
+          "Ladieswear",
+          0.0288
+        ],
+        [
+          "Menswear",
+          0.0276
+        ],
+        [
+          "Divided",
+          0.0264
+        ],
+        [
+          "Baby/Children",
+          0.0193
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Baby/Children",
+          0.0193
+        ],
+        [
+          "Divided",
+          0.0264
+        ],
+        [
+          "Ladieswear",
+          0.0288
+        ],
+        [
+          "Menswear",
+          0.0276
+        ],
+        [
+          "Sport",
+          0.029
+        ]
+      ]
+    },
+    {
+      "id": "t14",
+      "question": "Combien d'articles différents ont été vendus au moins une fois ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "76863 articles différents ont été vendus au moins une fois.",
+      "generated_sql": "SELECT COUNT(DISTINCT article_id) AS distinct_articles FROM fact_sales ORDER BY distinct_articles DESC LIMIT 1",
+      "reference_sql": "SELECT count(DISTINCT article_id) AS articles FROM fact_sales",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 751.4,
+        "sql_exec_ms": 173.3,
+        "sql_total_ms": 11387.6,
+        "ttft_ms": 12858.3,
+        "answer_ms": 752.3,
+        "total_ms": 12892.6
+      },
+      "client_total_ms": 12898.4,
+      "generated_rows": [
+        [
+          76863
+        ]
+      ],
+      "reference_rows": [
+        [
+          76863
+        ]
+      ]
+    },
+    {
+      "id": "t15",
+      "question": "Combien d'articles ont été vendus chaque mois de l'année 2019 ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "En 2019, les ventes mensuelles d’articles se sont élevées à 62 656 en janvier, 56 522 en février, 63 705 en mars, 73 024 en avril, 77 183 en mai, 93 633 en juin, 88 528 en juillet, 62 147 en août, 60 448 en septembre, 56 412 en octobre, 59 093 en novembre et 54 890 en décembre. Le mois le plus fort est mai avec **77 183** unités vendues, tandis que le mois le plus faible est décembre avec **54 890** unités. Aucun autre chiffre n’est disponible au‑delà de ceux‑ci.",
+      "generated_sql": "SELECT d.month AS month, d.month_name AS month_name, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2019 GROUP BY d.month, d.month_name ORDER BY d.month LIMIT 50",
+      "reference_sql": "SELECT d.month, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019 GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 816.5,
+        "sql_exec_ms": 171.0,
+        "sql_total_ms": 9189.2,
+        "ttft_ms": 10962.5,
+        "answer_ms": 1273.2,
+        "total_ms": 11280.5
+      },
+      "client_total_ms": 11284.0,
+      "generated_rows": [
+        [
+          1,
+          "janvier",
+          62656
+        ],
+        [
+          2,
+          "février",
+          56522
+        ],
+        [
+          3,
+          "mars",
+          63705
+        ],
+        [
+          4,
+          "avril",
+          73024
+        ],
+        [
+          5,
+          "mai",
+          77183
+        ]
+      ],
+      "reference_rows": [
+        [
+          1,
+          62656
+        ],
+        [
+          2,
+          56522
+        ],
+        [
+          3,
+          63705
+        ],
+        [
+          4,
+          73024
+        ],
+        [
+          5,
+          77183
+        ]
+      ]
+    },
+    {
+      "id": "t16",
+      "question": "Combien d'articles ont un stock à zéro la dernière semaine disponible du stock ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le nombre d’articles dont le stock est à zéro lors de la dernière semaine disponible est de **26**. Cette information provient de la table fact_stock, dont le stock est synthétique. Aucun autre article n’est concerné.",
+      "generated_sql": "/* La table fact_stock est synthétique (stock simulé) */ WITH last_week AS (SELECT MAX(date_key) AS max_date_key FROM fact_stock) SELECT COUNT(DISTINCT fs.article_id) AS zero_stock_articles FROM fact_stock AS fs JOIN last_week AS lw ON fs.date_key = lw.max_date_key WHERE fs.stock_units = 0 ORDER BY zero_stock_articles DESC LIMIT 1",
+      "reference_sql": "SELECT count(*) AS ruptures FROM fact_stock WHERE stock_units = 0 AND date_key = (SELECT max(date_key) FROM fact_stock)",
+      "error": null,
+      "rejections": 1,
+      "timings": {
+        "retrieval_ms": 725.7,
+        "sql_exec_ms": 58.6,
+        "sql_total_ms": 12887.9,
+        "ttft_ms": 14520.2,
+        "answer_ms": 919.2,
+        "total_ms": 14534.3
+      },
+      "client_total_ms": 14538.0,
+      "generated_rows": [
+        [
+          26
+        ]
+      ],
+      "reference_rows": [
+        [
+          26
+        ]
+      ]
+    },
+    {
+      "id": "t17",
+      "question": "Quels sont les 10 articles (article_id) avec le plus faible stock la dernière semaine disponible, avec leur stock (en cas d'égalité, par article_id croissant) ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le stock synthétique indique que les 10 articles avec le stock le plus faible sur la dernière semaine affichent tous 0 unités. Voici leurs article_id : 160442043, 278811006, 399061008, 399256018, 448515001, 470789001, 507909003, 539723001, 562245046 et 562245050. Tous présentent donc un stock de 0 unités.",
+      "generated_sql": "/* Stock synthétique (fact_stock) */ WITH last_week AS (SELECT MAX(date_key) AS max_date_key FROM fact_stock) SELECT fs.article_id, fs.stock_units AS stock_units FROM fact_stock AS fs JOIN last_week AS lw ON fs.date_key = lw.max_date_key ORDER BY fs.stock_units ASC, fs.article_id ASC LIMIT 10",
+      "reference_sql": "SELECT article_id, stock_units FROM fact_stock WHERE date_key = (SELECT max(date_key) FROM fact_stock) ORDER BY stock_units, article_id LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 906.0,
+        "sql_exec_ms": 22.9,
+        "sql_total_ms": 3298.3,
+        "ttft_ms": 11300.7,
+        "answer_ms": 7300.1,
+        "total_ms": 11506.1
+      },
+      "client_total_ms": 11511.9,
+      "generated_rows": [
+        [
+          160442043,
+          0
+        ],
+        [
+          278811006,
+          0
+        ],
+        [
+          399061008,
+          0
+        ],
+        [
+          399256018,
+          0
+        ],
+        [
+          448515001,
+          0
+        ]
+      ],
+      "reference_rows": [
+        [
+          160442043,
+          0
+        ],
+        [
+          278811006,
+          0
+        ],
+        [
+          399061008,
+          0
+        ],
+        [
+          399256018,
+          0
+        ],
+        [
+          448515001,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "t18",
+      "question": "Combien de clients compte chaque statut de club (club_member_status) ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le statut **ACTIVE** regroupe 63 603 clients. Le statut **PRE‑CREATE** compte 4 669 clients. Le statut **inconnu** rassemble 301 clients. Enfin, le statut **LEFT CLUB** ne comprend que 26 clients.",
+      "generated_sql": "SELECT club_member_status, COUNT(DISTINCT customer_key) AS client_count FROM dim_customer GROUP BY club_member_status ORDER BY client_count DESC LIMIT 50",
+      "reference_sql": "SELECT club_member_status, count(*) AS clients FROM dim_customer GROUP BY 1 ORDER BY 2 DESC",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 817.4,
+        "sql_exec_ms": 103.9,
+        "sql_total_ms": 1554.3,
+        "ttft_ms": 9205.5,
+        "answer_ms": 6929.9,
+        "total_ms": 9303.0
+      },
+      "client_total_ms": 9328.6,
+      "generated_rows": [
+        [
+          "ACTIVE",
+          63603
+        ],
+        [
+          "PRE-CREATE",
+          4669
+        ],
+        [
+          "inconnu",
+          301
+        ],
+        [
+          "LEFT CLUB",
+          26
+        ]
+      ],
+      "reference_rows": [
+        [
+          "ACTIVE",
+          63603
+        ],
+        [
+          "PRE-CREATE",
+          4669
+        ],
+        [
+          "inconnu",
+          301
+        ],
+        [
+          "LEFT CLUB",
+          26
+        ]
+      ]
+    },
+    {
+      "id": "t19",
+      "question": "Quelle part des articles vendus passe par le canal 2, en pourcentage arrondi à 1 décimale ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "La part des articles vendus via le canal 2 représente **70,0 %** des ventes totales. Cette proportion est arrondie à une décimale.",
+      "generated_sql": "WITH totals AS (SELECT COUNT(*) AS total_units, SUM(CASE WHEN channel_id = 2 THEN 1 ELSE 0 END) AS channel2_units FROM fact_sales) SELECT ROUND((CAST(channel2_units AS DECIMAL) / total_units) * 100, 1) AS part_percent FROM totals ORDER BY part_percent DESC LIMIT 1",
+      "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE channel_id = 2) / count(*), 1) AS part_canal_2_pct FROM fact_sales",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 859.4,
+        "sql_exec_ms": 109.4,
+        "sql_total_ms": 1366.0,
+        "ttft_ms": 9098.5,
+        "answer_ms": 6904.2,
+        "total_ms": 9131.0
+      },
+      "client_total_ms": 9137.2,
+      "generated_rows": [
+        [
+          70.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          70.0
+        ]
+      ]
+    },
+    {
+      "id": "t20",
+      "question": "Combien d'articles de couleur Black ont été vendus chaque semaine (week_start_date) depuis le 2020-08-03 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Les ventes d’articles de couleur Black ont débuté le 03 août 2020 avec **4 582 unités**. La semaine suivante, le 10 août, les ventes sont passées à **4 110 unités**, puis **4 091** le 17 août. Le pic s’est atteint le 24 août avec **5 181 unités**, suivi de **5 050** le 31 août et **5 021** le 7 septembre. La dernière semaine disponible (21 septembre) montre une chute à **1 295 unités**.",
+      "generated_sql": "SELECT d.week_start_date, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) JOIN dim_article AS a ON a.article_id = f.article_id WHERE a.colour_group_name = 'Black' AND d.full_date >= CAST('2020-08-03' AS DATE) GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 50",
+      "reference_sql": "SELECT d.week_start_date, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.colour_group_name = 'Black' AND d.full_date >= DATE '2020-08-03' GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 1,
+      "timings": {
+        "retrieval_ms": 977.7,
+        "sql_exec_ms": 143.8,
+        "sql_total_ms": 9116.8,
+        "ttft_ms": 16801.8,
+        "answer_ms": 6978.9,
+        "total_ms": 17074.9
+      },
+      "client_total_ms": 17078.8,
+      "generated_rows": [
+        [
+          "2020-08-03",
+          4582
+        ],
+        [
+          "2020-08-10",
+          4110
+        ],
+        [
+          "2020-08-17",
+          4091
+        ],
+        [
+          "2020-08-24",
+          5181
+        ],
+        [
+          "2020-08-31",
+          5050
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-08-03",
+          4582
+        ],
+        [
+          "2020-08-10",
+          4110
+        ],
+        [
+          "2020-08-17",
+          4091
+        ],
+        [
+          "2020-08-24",
+          5181
+        ],
+        [
+          "2020-08-31",
+          5050
+        ]
+      ]
+    },
+    {
+      "id": "t21",
+      "question": "Quelle est la marge brute par couleur ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "La marge brute ne peut pas être calculée avec ce jeu de données, car il ne contient ni le coût d'achat ni les remises nécessaires au calcul de la marge [2]. Par conséquent, il est impossible de fournir la marge brute par couleur à partir du corpus disponible [2].",
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 812.1,
+        "sql_total_ms": 662.5,
+        "ttft_ms": 8291.0,
+        "answer_ms": 6943.4,
+        "total_ms": 8418.7
+      },
+      "client_total_ms": 8423.8,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t22",
+      "question": "Comment définit-on le panier moyen dans ce projet ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le panier moyen est calculé comme le chiffre d’affaires total divisé par le nombre de paniers, les paniers étant définis comme le nombre distinct de couples (client, jour) : `paniers = COUNT(DISTINCT (customer_key, date_key))` et `panier_moyen = CA / paniers` [1]. Cette convention de travail doit être mentionnée dans toute réponse qui cite le panier moyen [1].",
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 813.4,
+        "sql_total_ms": 4119.9,
+        "ttft_ms": 12337.8,
+        "answer_ms": 7601.7,
+        "total_ms": 12535.6
+      },
+      "client_total_ms": 12542.3,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t23",
+      "question": "Quelles catégories de produits rapportent le plus ce mois-ci ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le corpus ne permet pas de conclure.",
+      "generated_sql": null,
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1095.5,
+        "sql_total_ms": 1727.9,
+        "ttft_ms": 10580.6,
+        "answer_ms": 7783.0,
+        "total_ms": 10607.5
+      },
+      "client_total_ms": 10630.0,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          "Trousers",
+          265.01
+        ],
+        [
+          "Sweater",
+          171.3
+        ],
+        [
+          "Dress",
+          117.15
+        ],
+        [
+          "Jacket",
+          110.06
+        ],
+        [
+          "Top",
+          67.93
+        ]
+      ]
+    },
+    {
+      "id": "t24",
+      "question": "Top 5 des catégories par chiffre d'affaires sur le dernier mois disponible",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Les 5 catégories les plus performantes le dernier mois disponible sont : Trousers avec un indice de CA de 265,01 (6 742 unités), Sweater avec 171,30 (4 949 unités), Dress avec 117,15 (3 061 unités), Jacket avec 110,06 (1 281 unités) et Top avec 67,93 (2 705 unités).",
+      "generated_sql": "WITH last_month AS (SELECT d.year, d.month FROM dim_date AS d JOIN fact_sales AS f USING (date_key) ORDER BY d.full_date DESC LIMIT 1) SELECT da.product_type_name AS category, SUM(f.price) AS indice_ca, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) JOIN dim_article AS da ON f.article_id = da.article_id JOIN last_month AS lm ON d.year = lm.year AND d.month = lm.month GROUP BY da.product_type_name ORDER BY indice_ca DESC LIMIT 5",
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1135.7,
+        "sql_exec_ms": 278.7,
+        "sql_total_ms": 2091.0,
+        "ttft_ms": 10616.4,
+        "answer_ms": 7563.2,
+        "total_ms": 10791.7
+      },
+      "client_total_ms": 10798.4,
+      "generated_rows": [
+        [
+          "Trousers",
+          265.007286,
+          6742
+        ],
+        [
+          "Sweater",
+          171.297195,
+          4949
+        ],
+        [
+          "Dress",
+          117.147801,
+          3061
+        ],
+        [
+          "Jacket",
+          110.059901,
+          1281
+        ],
+        [
+          "Top",
+          67.931938,
+          2705
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Trousers",
+          265.01
+        ],
+        [
+          "Sweater",
+          171.3
+        ],
+        [
+          "Dress",
+          117.15
+        ],
+        [
+          "Jacket",
+          110.06
+        ],
+        [
+          "Top",
+          67.93
+        ]
+      ]
+    },
+    {
+      "id": "t25",
+      "question": "Combien d'articles ont été vendus le mois dernier ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le nombre d’articles vendus le mois dernier correspond au nombre de lignes de la table `fact_sales` pour les dates du mois précédent, soit `COUNT(*)` filtré sur `date_key` du mois concerné [1][3]. Chaque ligne représente une unité vendue, donc le total de lignes donne le volume d’articles vendus pour la période [1]. Le calcul nécessite donc d’appliquer un filtre sur `date_key` correspondant au mois dernier avant d’effectuer le `COUNT(*)` [3].",
+      "generated_sql": null,
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200801 AND 20200831",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1045.1,
+        "sql_total_ms": 1905.1,
+        "ttft_ms": 10242.1,
+        "answer_ms": 7545.2,
+        "total_ms": 10496.4
+      },
+      "client_total_ms": 10500.9,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          61025
+        ]
+      ]
+    },
+    {
+      "id": "t26",
+      "question": "Combien d'articles ont été vendus cette semaine ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Cette semaine, **3 309** articles ont été vendus.",
+      "generated_sql": "WITH latest_week AS (SELECT d.iso_year, d.iso_week FROM dim_date AS d JOIN fact_sales AS f USING (date_key) ORDER BY d.full_date DESC LIMIT 1) SELECT COUNT(*) AS units_sold FROM fact_sales AS f JOIN dim_date AS d USING (date_key) CROSS JOIN latest_week AS lw WHERE d.iso_year = lw.iso_year AND d.iso_week = lw.iso_week ORDER BY units_sold DESC LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200921 AND 20200922",
+      "error": null,
+      "rejections": 1,
+      "timings": {
+        "retrieval_ms": 1088.8,
+        "sql_exec_ms": 201.0,
+        "sql_total_ms": 11077.7,
+        "ttft_ms": 19687.4,
+        "answer_ms": 7555.1,
+        "total_ms": 19723.6
+      },
+      "client_total_ms": 19728.0,
+      "generated_rows": [
+        [
+          3309
+        ]
+      ],
+      "reference_rows": [
+        [
+          3309
+        ]
+      ]
+    },
+    {
+      "id": "t27",
+      "question": "Quelles sont les ventes d'octobre 2020 ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "En octobre 2020, aucune unité n’a été vendue (units = 0) et l’indice de CA est nul (indice_ca = null). Aucun chiffre de chiffre d’affaires n’est disponible pour ce mois.",
+      "generated_sql": "SELECT COUNT(*) AS units, SUM(f.price) AS indice_ca FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2020 AND d.month = 10 ORDER BY units DESC LIMIT 1",
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1133.4,
+        "sql_exec_ms": 16.4,
+        "sql_total_ms": 1913.6,
+        "ttft_ms": 10178.8,
+        "answer_ms": 7238.0,
+        "total_ms": 10286.9
+      },
+      "client_total_ms": 10293.2,
+      "generated_rows": [
+        [
+          0,
+          null
+        ]
+      ],
+      "reference_rows": []
+    },
+    {
+      "id": "t28",
+      "question": "Quels sont les 3 groupes d'index (index_group_name) qui ont rapporté le plus sur les 4 dernières semaines ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le corpus ne permet pas de conclure.",
+      "generated_sql": null,
+      "reference_sql": "SELECT a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 3",
+      "error": null,
+      "rejections": 1,
+      "timings": {
+        "retrieval_ms": 1221.9,
+        "sql_total_ms": 18944.1,
+        "ttft_ms": 21295.0,
+        "answer_ms": 1145.2,
+        "total_ms": 21312.3
+      },
+      "client_total_ms": 21322.5,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          "Ladieswear",
+          918.59
+        ],
+        [
+          "Divided",
+          322.83
+        ],
+        [
+          "Sport",
+          77.11
+        ]
+      ]
+    }
+  ]
+}

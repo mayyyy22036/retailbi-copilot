@@ -15,7 +15,7 @@ for p in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(p))
 os.environ["PRELOAD_RAG"] = "0"
 
-from fakes_s4 import ScriptedLLM, fake_retrieve
+from fakes_s4 import LLMCopilot, ScriptedLLM, fake_retrieve
 
 from app import main
 from app.services.text_to_sql import CopilotService
@@ -45,7 +45,7 @@ def executor():
 @pytest.fixture
 def client_factory(executor):
     def make(*llm_replies):
-        service = CopilotService(fake_retrieve, ScriptedLLM(*llm_replies), executor)
+        service = LLMCopilot(fake_retrieve, ScriptedLLM(*llm_replies), executor)
         main.app.dependency_overrides[main.get_service] = lambda: service
         main.app.dependency_overrides[main.get_executor] = lambda: executor
         return httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test")

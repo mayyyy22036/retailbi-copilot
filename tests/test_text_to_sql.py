@@ -11,18 +11,19 @@ for p in (ROOT, ROOT / "tests"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from fakes_s4 import FailingLLM, ScriptedLLM, fake_retrieve
+from fakes_s4 import FailingLLM, LLMCopilot, ScriptedLLM, fake_retrieve
 
 from app.services.text_to_sql import (
     NO_SQL,
-    CopilotService,
     build_answer_messages,
     extract_sql,
     to_jsonable,
 )
 
-GOOD_SQL = "```sql\nSELECT a.colour_group_name, count(*) AS units FROM fact_sales f " \
-           "JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 3\n```"
+GOOD_SQL = (
+    "```sql\nSELECT a.colour_group_name, count(*) AS units FROM fact_sales f "
+    "JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 3\n```"
+)
 
 
 def make_executor(columns=("colour_group_name", "units"), rows=(["Black", 120], ["White", 80])):
@@ -72,7 +73,7 @@ def test_answer_prompt_caps_rows_sent_to_llm():
 async def test_sql_question_streams_all_events_in_order():
     llm = ScriptedLLM(GOOD_SQL, "Black arrive en tête avec 120 unités.")
     executor = make_executor()
-    events = await run(CopilotService(fake_retrieve, llm, executor))
+    events = await run(LLMCopilot(fake_retrieve, llm, executor))
     assert types(events) == ["retrieval", "sql", "rows", "token", "done"]
     sql_event = next(e for e in events if e["type"] == "sql")
     assert sql_event["tables"] == ["fact_sales", "dim_article"]
@@ -88,7 +89,7 @@ async def test_sql_question_streams_all_events_in_order():
 async def test_definition_question_answers_from_documents_without_sql():
     llm = ScriptedLLM(NO_SQL, "Le panier est le couple client-jour [1].")
     executor = make_executor()
-    events = await run(CopilotService(fake_retrieve, llm, executor), "Comment calcule-t-on le panier moyen ?")
+    events = await run(LLMCopilot(fake_retrieve, llm, executor), "Comment calcule-t-on le panier moyen ?")
     assert types(events) == ["retrieval", "token", "done"]
     assert events[-1]["kind"] == "doc"
     executor.run.assert_not_awaited()
@@ -98,7 +99,7 @@ async def test_definition_question_answers_from_documents_without_sql():
 async def test_dangerous_sql_is_never_executed_and_llm_gets_one_correction():
     llm = ScriptedLLM("```sql\nDELETE FROM fact_sales\n```", GOOD_SQL, "Réponse.")
     executor = make_executor()
-    events = await run(CopilotService(fake_retrieve, llm, executor))
+    events = await run(LLMCopilot(fake_retrieve, llm, executor))
     assert types(events) == ["retrieval", "sql_rejected", "sql", "rows", "token", "done"]
     executor.run.assert_awaited_once()
     assert "DELETE" not in executor.run.await_args.args[0]
@@ -106,11 +107,15 @@ async def test_dangerous_sql_is_never_executed_and_llm_gets_one_correction():
 
 
 @pytest.mark.asyncio
-async def test_two_rejections_end_with_an_error_event():
-    llm = ScriptedLLM("```sql\nDROP TABLE fact_sales\n```", "```sql\nSELECT postal_code FROM dim_customer\n```")
+async def test_three_rejections_end_with_an_error_event():
+    llm = ScriptedLLM(
+        "```sql\nDROP TABLE fact_sales\n```",
+        "```sql\nSELECT postal_code FROM dim_customer\n```",
+        "```sql\nSELECT customer_id FROM dim_customer\n```",
+    )
     executor = make_executor()
-    events = await run(CopilotService(fake_retrieve, llm, executor))
-    assert types(events) == ["retrieval", "sql_rejected", "sql_rejected", "error"]
+    events = await run(LLMCopilot(fake_retrieve, llm, executor))
+    assert types(events) == ["retrieval", "sql_rejected", "sql_rejected", "sql_rejected", "error"]
     assert events[-1]["stage"] == "sql"
     executor.run.assert_not_awaited()
 
@@ -119,9 +124,11 @@ async def test_two_rejections_end_with_an_error_event():
 async def test_postgres_error_triggers_a_correction():
     llm = ScriptedLLM(GOOD_SQL, GOOD_SQL, "Réponse.")
     executor = make_executor()
-    executor.run.side_effect = [RuntimeError("column reference \"article_id\" is ambiguous"),
-                                (["colour_group_name", "units"], [["Black", 1]])]
-    events = await run(CopilotService(fake_retrieve, llm, executor))
+    executor.run.side_effect = [
+        RuntimeError('column reference "article_id" is ambiguous'),
+        (["colour_group_name", "units"], [["Black", 1]]),
+    ]
+    events = await run(LLMCopilot(fake_retrieve, llm, executor))
     assert types(events) == ["retrieval", "sql_rejected", "sql", "rows", "token", "done"]
     assert "ambiguous" in events[1]["reason"]
 
@@ -130,7 +137,7 @@ async def test_postgres_error_triggers_a_correction():
 async def test_stock_results_are_flagged_synthetic():
     sql = "```sql\nSELECT article_id, stock_units FROM fact_stock ORDER BY 2 LIMIT 5\n```"
     llm = ScriptedLLM(sql, "Stock synthétique : ...")
-    events = await run(CopilotService(fake_retrieve, llm, make_executor(("article_id", "stock_units"), ([1, 0],))))
+    events = await run(LLMCopilot(fake_retrieve, llm, make_executor(("article_id", "stock_units"), ([1, 0],))))
     rows = next(e for e in events if e["type"] == "rows")
     assert rows["synthetic"] is True
 
@@ -139,7 +146,7 @@ async def test_stock_results_are_flagged_synthetic():
 async def test_doc_mode_skips_sql_generation():
     llm = ScriptedLLM("Définition [1].")
     executor = make_executor()
-    events = await run(CopilotService(fake_retrieve, llm, executor), mode="doc")
+    events = await run(LLMCopilot(fake_retrieve, llm, executor), mode="doc")
     assert types(events) == ["retrieval", "token", "done"]
     assert len(llm.calls) == 1
 
@@ -147,13 +154,13 @@ async def test_doc_mode_skips_sql_generation():
 @pytest.mark.asyncio
 async def test_sql_mode_refuses_non_data_question():
     llm = ScriptedLLM(NO_SQL)
-    events = await run(CopilotService(fake_retrieve, llm, make_executor()), mode="sql")
+    events = await run(LLMCopilot(fake_retrieve, llm, make_executor()), mode="sql")
     assert types(events) == ["retrieval", "error"]
 
 
 @pytest.mark.asyncio
 async def test_llm_failure_becomes_an_error_event():
-    events = await run(CopilotService(fake_retrieve, FailingLLM(), make_executor()))
+    events = await run(LLMCopilot(fake_retrieve, FailingLLM(), make_executor()))
     assert types(events) == ["retrieval", "error"]
     assert events[-1]["stage"] == "llm"
 
@@ -161,7 +168,7 @@ async def test_llm_failure_becomes_an_error_event():
 @pytest.mark.asyncio
 async def test_retrieval_failure_becomes_an_error_event():
     retrieve = AsyncMock(side_effect=RuntimeError("Qdrant injoignable"))
-    events = await run(CopilotService(retrieve, ScriptedLLM(), make_executor()))
+    events = await run(LLMCopilot(retrieve, ScriptedLLM(), make_executor()))
     assert types(events) == ["error"] and events[0]["stage"] == "retrieval"
 
 
@@ -170,7 +177,7 @@ async def test_database_down_is_an_error_not_a_correction():
     llm = ScriptedLLM(GOOD_SQL)
     executor = make_executor()
     executor.run.side_effect = ConnectionRefusedError("Connect call failed")
-    events = await run(CopilotService(fake_retrieve, llm, executor))
+    events = await run(LLMCopilot(fake_retrieve, llm, executor))
     assert types(events) == ["retrieval", "error"]
     assert events[-1]["stage"] == "database" and len(llm.calls) == 1
 
@@ -206,8 +213,7 @@ def test_rag_adapter_formats_engine_output():
 
     from app.services.text_to_sql import make_rag_retrieve
 
-    chunk = SimpleNamespace(chunk_id="c1", doc_id="d1", section="Panier", content="txt",
-                            scores={"cross": 0.912345})
+    chunk = SimpleNamespace(chunk_id="c1", doc_id="d1", section="Panier", content="txt", scores={"cross": 0.912345})
     engine = SimpleNamespace(
         retrieve=lambda q: SimpleNamespace(reranked=[chunk], timings={"retrieval_ms": 10.04}),
         build_contexts=lambda chunks: ["## Panier\n\ntxt"],

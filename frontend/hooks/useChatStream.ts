@@ -166,6 +166,8 @@ export function useChatStream(endpoint: string = CHAT_STREAM_URL, sessionId: str
                 rows: packet.rows,
                 rowCount: packet.row_count,
                 synthetic: packet.synthetic,
+                labels: packet.labels ?? {},
+                truncated: packet.truncated ?? false,
               },
             }));
             break;

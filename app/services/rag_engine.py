@@ -281,6 +281,10 @@ def parse_sse_line(line: str) -> str | None:
     return (choice.get("delta") or {}).get("content") or None
 
 
+class QuotaExceededError(RuntimeError):
+    """Limite de débit longue (quota par jour ou par heure) : inutile d'attendre dans le script."""
+
+
 class OpenAICompatibleLLM:
     def __init__(self, base_url: str, api_key: str, model: str, temperature: float = 0.0,
                  max_tokens: int = 500, retries: int = 5) -> None:
@@ -294,13 +298,20 @@ class OpenAICompatibleLLM:
         body = {"model": self.model, "messages": messages, "temperature": self.temperature,
                 "max_tokens": self.max_tokens, "stream": True}
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        self.waited_s = 0.0   # attente due aux 429, exclue des latences mesurées
         async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=15.0)) as client:
             for attempt in range(self.retries + 1):
                 async with client.stream("POST", f"{self.base_url}/chat/completions", json=body, headers=headers) as resp:
                     if resp.status_code == 429 and attempt < self.retries:
                         wait = float(resp.headers.get("retry-after") or 2 ** (attempt + 1))
+                        if wait > 120:
+                            raise QuotaExceededError(
+                                f"Quota du fournisseur LLM atteint (réessai possible dans {wait / 60:.0f} min). "
+                                "Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota."
+                            )
                         logger.warning("Limite de débit du LLM (429) : nouvel essai dans %.0f s", wait)
                         await asyncio.sleep(wait)
+                        self.waited_s += wait
                         continue
                     if resp.status_code == 402:
                         raise RuntimeError(
@@ -489,8 +500,10 @@ class RAGEngine:
         parts: list[str] = []
         async for text in self.llm.stream(self.build_messages(query, contexts)):
             if not parts:
-                timings["ttft_ms"] = (time.perf_counter() - llm_start) * 1000
-                timings["first_token_e2e_ms"] = (time.perf_counter() - started) * 1000
+                waited_ms = getattr(self.llm, "waited_s", 0.0) * 1000   # attentes de quota exclues
+                timings["llm_wait_ms"] = waited_ms
+                timings["ttft_ms"] = (time.perf_counter() - llm_start) * 1000 - waited_ms
+                timings["first_token_e2e_ms"] = (time.perf_counter() - started) * 1000 - waited_ms
             parts.append(text)
             yield {"type": "token", "text": text}
         timings.setdefault("ttft_ms", (time.perf_counter() - llm_start) * 1000)

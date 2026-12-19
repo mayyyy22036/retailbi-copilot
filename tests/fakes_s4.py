@@ -36,3 +36,11 @@ async def fake_retrieve(question: str) -> dict:
         "contexts": ["## Panier moyen (proxy)\n\nPanier = couple (client, jour)."],
         "timings": {"retrieval_ms": 12.0},
     }
+
+
+def LLMCopilot(*args, **kwargs):
+    """CopilotService dont le SQL est TOUJOURS écrit par le LLM (tests du chemin LLM : corrections, refus...)."""
+    from app.services.text_to_sql import CopilotService
+
+    kwargs.setdefault("planner", False)
+    return CopilotService(*args, **kwargs)

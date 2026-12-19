@@ -16,7 +16,7 @@ for p in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(p))
 os.environ["PRELOAD_RAG"] = "0"
 
-from fakes_s4 import FailingLLM, ScriptedLLM
+from fakes_s4 import LLMCopilot, FailingLLM, ScriptedLLM
 
 from app import main
 from app.routers import chat_v1
@@ -111,7 +111,7 @@ def test_make_rag_retrieve_sends_parent_id():
 # --- Traduction du flux -----------------------------------------------------------
 @pytest.mark.asyncio
 async def test_doc_answer_sequence():
-    service = CopilotService(retrieve_two, ScriptedLLM("AUCUNE_REQUETE", "Un panier est un couple client-jour [1]."),
+    service = LLMCopilot(retrieve_two, ScriptedLLM("AUCUNE_REQUETE", "Un panier est un couple client-jour [1]."),
                              AsyncMock())
     events = await collect(chat_v1.translate(service.stream("Panier moyen ?")))
     types = [e["type"] for e in events]
@@ -128,7 +128,7 @@ async def test_doc_answer_sequence():
 async def test_sql_answer_adds_sql_citation_first():
     executor = AsyncMock()
     executor.run.return_value = (["colour_group_name", "units"], [["Black", 120], ["White", 80]])
-    service = CopilotService(retrieve_two, ScriptedLLM(GOOD_SQL, "Black est en tête avec 120 unités."), executor)
+    service = LLMCopilot(retrieve_two, ScriptedLLM(GOOD_SQL, "Black est en tête avec 120 unités."), executor)
     events = await collect(chat_v1.translate(service.stream("Top couleurs ?")))
     types = [e["type"] for e in events]
     assert types.index("sql") < types.index("rows") < types.index("token")
@@ -142,7 +142,7 @@ async def test_sql_answer_adds_sql_citation_first():
 
 @pytest.mark.asyncio
 async def test_llm_error_becomes_error_packet():
-    service = CopilotService(retrieve_two, FailingLLM(), AsyncMock())
+    service = LLMCopilot(retrieve_two, FailingLLM(), AsyncMock())
     events = await collect(chat_v1.translate(service.stream("Top couleurs ?")))
     assert events[-1] == {"type": "error", "stage": "llm", "message": "LLM indisponible : Erreur LLM 429 : quota"}
 
@@ -151,7 +151,7 @@ async def test_llm_error_becomes_error_packet():
 @pytest.fixture
 def client_factory():
     def make(*llm_replies):
-        service = CopilotService(retrieve_two, ScriptedLLM(*llm_replies), AsyncMock())
+        service = LLMCopilot(retrieve_two, ScriptedLLM(*llm_replies), AsyncMock())
         main.app.dependency_overrides[chat_v1.get_copilot_service] = lambda: service
         return httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test")
 
@@ -203,7 +203,7 @@ class WaitingLLM(ScriptedLLM):
 async def test_tracking_reports_sql_llm_time_and_quota_wait():
     executor = AsyncMock()
     executor.run.return_value = (["colour_group_name", "units"], [["Black", 120]])
-    base = CopilotService(retrieve_two, WaitingLLM(GOOD_SQL, "Black est en tête."), executor)
+    base = LLMCopilot(retrieve_two, WaitingLLM(GOOD_SQL, "Black est en tête."), executor)
     run, tracked = chat_v1.with_tracking(base)
     assert run is not base and run.llm is tracked and base.llm is not tracked   # service partagé intact
     events = await collect(chat_v1.translate(run.stream("Top couleurs ?"), 5, tracked))
