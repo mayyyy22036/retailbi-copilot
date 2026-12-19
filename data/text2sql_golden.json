@@ -1,50 +1,342 @@
 {
-  "description": "Jeu d'évaluation Text-to-SQL (exactitude d'exécution). Rédigé par Claude à partir du schéma retail : à relire, puis passer validated_by_human à true.",
-  "validated_by_human": true,
+  "description": "Jeu d'évaluation Text-to-SQL (exactitude d'exécution). Rédigé par Claude à partir du schéma retail : à relire, puis passer validated_by_human à true. t23-t31 ajoutés le 17/12 (périodes relatives, top N, hors période). t29-t31 : comparaison et suites de conversation.",
+  "validated_by_human": false,
   "items": [
-    {"id": "t01", "question": "Combien d'articles ont été vendus au total dans la base ?",
-     "sql": "SELECT count(*) AS units FROM fact_sales"},
-    {"id": "t02", "question": "Combien de clients distincts ont acheté au moins une fois en 2019 ?",
-     "sql": "SELECT count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019"},
-    {"id": "t03", "question": "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?",
-     "sql": "SELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 5"},
-    {"id": "t04", "question": "Combien d'articles ont été vendus chaque année ?",
-     "sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1"},
-    {"id": "t05", "question": "Quel est l'indice de CA (somme des prix) par canal de vente ?",
-     "sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1"},
-    {"id": "t06", "question": "Quel est le panier moyen (proxy, indice de CA par couple client-jour) en 2019 ?",
-     "sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019"},
-    {"id": "t07", "question": "Quels sont les 10 noms de produits (prod_name) les plus vendus en unités depuis le 2020-07-27 ?",
-     "sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10"},
-    {"id": "t08", "question": "Combien d'unités ont été vendues par tranche d'âge des clients ?",
-     "sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1"},
-    {"id": "t09", "question": "Quel jour de la semaine (day_name) enregistre le plus d'articles vendus ?",
-     "sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 1"},
-    {"id": "t10", "question": "Quelle part des articles vendus l'est le week-end, en pourcentage arrondi à 1 décimale ?",
-     "sql": "SELECT round(100.0 * count(*) FILTER (WHERE d.is_weekend) / count(*), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key)"},
-    {"id": "t11", "question": "Combien d'unités ont été vendues par saison ?",
-     "sql": "SELECT d.season, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC"},
-    {"id": "t12", "question": "Quels sont les 5 groupes de produits (product_group_name) les plus vendus en unités en 2020 ?",
-     "sql": "SELECT a.product_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.year = 2020 GROUP BY 1 ORDER BY 2 DESC LIMIT 5"},
-    {"id": "t13", "question": "Quel est l'indice de prix moyen par groupe d'index (index_group_name) ?",
-     "sql": "SELECT a.index_group_name, round(avg(f.price), 4) AS prix_moyen FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 1"},
-    {"id": "t14", "question": "Combien d'articles différents ont été vendus au moins une fois ?",
-     "sql": "SELECT count(DISTINCT article_id) AS articles FROM fact_sales"},
-    {"id": "t15", "question": "Combien d'articles ont été vendus chaque mois de l'année 2019 ?",
-     "sql": "SELECT d.month, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019 GROUP BY 1 ORDER BY 1"},
-    {"id": "t16", "question": "Combien d'articles ont un stock à zéro la dernière semaine disponible du stock ?",
-     "sql": "SELECT count(*) AS ruptures FROM fact_stock WHERE stock_units = 0 AND date_key = (SELECT max(date_key) FROM fact_stock)"},
-    {"id": "t17", "question": "Quels sont les 10 articles (article_id) avec le plus faible stock la dernière semaine disponible, avec leur stock (en cas d'égalité, par article_id croissant) ?",
-     "sql": "SELECT article_id, stock_units FROM fact_stock WHERE date_key = (SELECT max(date_key) FROM fact_stock) ORDER BY stock_units, article_id LIMIT 10"},
-    {"id": "t18", "question": "Combien de clients compte chaque statut de club (club_member_status) ?",
-     "sql": "SELECT club_member_status, count(*) AS clients FROM dim_customer GROUP BY 1 ORDER BY 2 DESC"},
-    {"id": "t19", "question": "Quelle part des articles vendus passe par le canal 2, en pourcentage arrondi à 1 décimale ?",
-     "sql": "SELECT round(100.0 * count(*) FILTER (WHERE channel_id = 2) / count(*), 1) AS part_canal_2_pct FROM fact_sales"},
-    {"id": "t20", "question": "Combien d'articles de couleur Black ont été vendus chaque semaine (week_start_date) depuis le 2020-08-03 ?",
-     "sql": "SELECT d.week_start_date, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.colour_group_name = 'Black' AND d.full_date >= DATE '2020-08-03' GROUP BY 1 ORDER BY 1"},
-    {"id": "t21", "question": "Quelle est la marge brute par couleur ?", "sql": null,
-     "note": "Non calculable (pas de coût d'achat) : aucune requête attendue."},
-    {"id": "t22", "question": "Comment définit-on le panier moyen dans ce projet ?", "sql": null,
-     "note": "Question de définition : réponse documentaire, aucune requête attendue."}
+    {
+      "id": "t01",
+      "question": "Combien d'articles ont été vendus au total dans la base ?",
+      "sql": "SELECT count(*) AS units FROM fact_sales"
+    },
+    {
+      "id": "t02",
+      "question": "Combien de clients distincts ont acheté au moins une fois en 2019 ?",
+      "sql": "SELECT count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019"
+    },
+    {
+      "id": "t03",
+      "question": "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?",
+      "sql": "SELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 5"
+    },
+    {
+      "id": "t04",
+      "question": "Combien d'articles ont été vendus chaque année ?",
+      "sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "id": "t05",
+      "question": "Quel est l'indice de CA (somme des prix) par canal de vente ?",
+      "sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "id": "t06",
+      "question": "Quel est le panier moyen (proxy, indice de CA par couple client-jour) en 2019 ?",
+      "sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019"
+    },
+    {
+      "id": "t07",
+      "question": "Quels sont les 10 noms de produits (prod_name) les plus vendus en unités depuis le 2020-07-27 ?",
+      "sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+    },
+    {
+      "id": "t08",
+      "question": "Combien d'unités ont été vendues par tranche d'âge des clients ?",
+      "sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "id": "t09",
+      "question": "Quel jour de la semaine (day_name) enregistre le plus d'articles vendus ?",
+      "sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 1"
+    },
+    {
+      "id": "t10",
+      "question": "Quelle part des articles vendus l'est le week-end, en pourcentage arrondi à 1 décimale ?",
+      "sql": "SELECT round(100.0 * count(*) FILTER (WHERE d.is_weekend) / count(*), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key)"
+    },
+    {
+      "id": "t11",
+      "question": "Combien d'unités ont été vendues par saison ?",
+      "sql": "SELECT d.season, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC"
+    },
+    {
+      "id": "t12",
+      "question": "Quels sont les 5 groupes de produits (product_group_name) les plus vendus en unités en 2020 ?",
+      "sql": "SELECT a.product_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.year = 2020 GROUP BY 1 ORDER BY 2 DESC LIMIT 5"
+    },
+    {
+      "id": "t13",
+      "question": "Quel est l'indice de prix moyen par groupe d'index (index_group_name) ?",
+      "sql": "SELECT a.index_group_name, round(avg(f.price), 4) AS prix_moyen FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "id": "t14",
+      "question": "Combien d'articles différents ont été vendus au moins une fois ?",
+      "sql": "SELECT count(DISTINCT article_id) AS articles FROM fact_sales"
+    },
+    {
+      "id": "t15",
+      "question": "Combien d'articles ont été vendus chaque mois de l'année 2019 ?",
+      "sql": "SELECT d.month, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019 GROUP BY 1 ORDER BY 1",
+      "compare": "series",
+      "note": " Série : on compare les valeurs mesurées mois par mois, quel que soit le format du libellé du mois (1..12 ou 2019-01)."
+    },
+    {
+      "id": "t16",
+      "question": "Combien d'articles ont un stock à zéro la dernière semaine disponible du stock ?",
+      "sql": "SELECT count(*) AS ruptures FROM fact_stock WHERE stock_units = 0 AND date_key = (SELECT max(date_key) FROM fact_stock)"
+    },
+    {
+      "id": "t17",
+      "question": "Quels sont les 10 articles (article_id) avec le plus faible stock la dernière semaine disponible, avec leur stock (en cas d'égalité, par article_id croissant) ?",
+      "sql": "SELECT article_id, stock_units FROM fact_stock WHERE date_key = (SELECT max(date_key) FROM fact_stock) ORDER BY stock_units, article_id LIMIT 10"
+    },
+    {
+      "id": "t18",
+      "question": "Combien de clients compte chaque statut de club (club_member_status) ?",
+      "sql": "SELECT club_member_status, count(*) AS clients FROM dim_customer GROUP BY 1 ORDER BY 2 DESC"
+    },
+    {
+      "id": "t19",
+      "question": "Quelle part des articles vendus passe par le canal 2, en pourcentage arrondi à 1 décimale ?",
+      "sql": "SELECT round(100.0 * count(*) FILTER (WHERE channel_id = 2) / count(*), 1) AS part_canal_2_pct FROM fact_sales"
+    },
+    {
+      "id": "t20",
+      "question": "Combien d'articles de couleur Black ont été vendus chaque semaine (week_start_date) depuis le 2020-08-03 ?",
+      "sql": "SELECT d.week_start_date, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.colour_group_name = 'Black' AND d.full_date >= DATE '2020-08-03' GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "id": "t21",
+      "question": "Quelle est la marge brute par couleur ?",
+      "sql": null,
+      "note": "Non calculable (pas de coût d'achat) : aucune requête attendue."
+    },
+    {
+      "id": "t22",
+      "question": "Comment définit-on le panier moyen dans ce projet ?",
+      "sql": null,
+      "note": "Question de définition : réponse documentaire, aucune requête attendue."
+    },
+    {
+      "id": "t23",
+      "question": "Quelles catégories de produits rapportent le plus ce mois-ci ?",
+      "sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "compare": "labels",
+      "note": "Période relative : « ce mois-ci » = dernier mois disponible (2020-09-01 → 2020-09-22). Classement sans nombre -> top 10. Catégorie = product_type_name."
+    },
+    {
+      "id": "t24",
+      "question": "Top 5 des catégories par chiffre d'affaires sur le dernier mois disponible",
+      "sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "compare": "labels",
+      "note": "Cas d'erreur « SQL illisible Col 3 » du 17/12."
+    },
+    {
+      "id": "t25",
+      "question": "Combien d'articles ont été vendus le mois dernier ?",
+      "sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200801 AND 20200831",
+      "note": "« le mois dernier » = mois précédant le dernier mois disponible (août 2020)."
+    },
+    {
+      "id": "t26",
+      "question": "Combien d'articles ont été vendus cette semaine ?",
+      "sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200921 AND 20200922",
+      "note": "Semaine ISO de la dernière date de vente (lundi 2020-09-21 → mardi 2020-09-22)."
+    },
+    {
+      "id": "t27",
+      "question": "Quelles sont les ventes d'octobre 2020 ?",
+      "sql": null,
+      "note": "Hors période des données : réponse directe, aucune requête attendue."
+    },
+    {
+      "id": "t28",
+      "question": "Quels sont les 3 groupes d'index (index_group_name) qui ont rapporté le plus sur les 4 dernières semaines ?",
+      "sql": "SELECT a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 3",
+      "compare": "labels",
+      "note": "« 4 dernières semaines » = semaines ISO du lundi 2020-08-31 au 2020-09-22."
+    },
+    {
+      "id": "t29",
+      "question": "Compare les ventes en unités entre septembre 2020 et août 2020",
+      "sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, count(*) AS units, count(DISTINCT f.date_key) AS nb_jours FROM fact_sales f WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 1",
+      "compare": "measures",
+      "note": "Comparaison de deux mois (septembre partiel : 22 jours). Juste si les unités (et nb_jours) par période sont les bonnes, quels que soient les libellés."
+    },
+    {
+      "id": "t30",
+      "context": [
+        "Compare les ventes en unités entre septembre 2020 et août 2020"
+      ],
+      "question": "Analyse ces résultats",
+      "sql": null,
+      "compare": "followup",
+      "must_contain": [
+        "20200801",
+        "20200831",
+        "20200901",
+        "20200922"
+      ],
+      "note": "Suite : doit produire une requête d'approfondissement sur les deux mêmes périodes (et non une réponse documentaire)."
+    },
+    {
+      "id": "t31",
+      "context": [
+        "Quelles catégories de produits rapportent le plus ce mois-ci ?"
+      ],
+      "question": "Et le mois dernier ?",
+      "sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "compare": "labels",
+      "note": "Suite elliptique : même question sur août 2020."
+    },
+    {
+      "id": "t32",
+      "question": "Comment évoluent les ventes d'un mois à l'autre en 2019 ?",
+      "sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
+      "compare": "series",
+      "note": "Granularité mois, avec la variation d'un mois à l'autre. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t33",
+      "question": "Combien d'articles ont été vendus chaque jour sur les 7 derniers jours ?",
+      "sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date",
+      "compare": "series",
+      "note": "Granularité jour : 7 derniers jours = du 16 au 22/09/2020. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t34",
+      "question": "Quel est le chiffre d'affaires par trimestre ?",
+      "sql": "SELECT d.year || '-T' || d.quarter AS trimestre, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter",
+      "compare": "series",
+      "note": "Granularité trimestre sur toute la période (T3 2018 et T3 2020 incomplets). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t35",
+      "question": "Évolution hebdomadaire du nombre de clients différents en août 2020",
+      "sql": "SELECT d.week_start_date AS semaine, count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date",
+      "compare": "series",
+      "note": "Granularité semaine (lundi), filtrée sur août 2020. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t36",
+      "context": [
+        "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?"
+      ],
+      "question": "comment évoluent ces parts de couleur d'une année à l'autre ?",
+      "sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC",
+      "compare": "measures",
+      "note": "Conversation de Ranim (18/12) : la relance garde les UNITÉS et les 5 couleurs ; parts par année, les autres couleurs regroupées. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t37",
+      "context": [
+        "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?",
+        "comment évoluent ces parts de couleur d'une année à l'autre ?"
+      ],
+      "question": "alors d'un mois a lautre",
+      "sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year, d.month), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, d.month, 2 ORDER BY d.year, d.month, units DESC",
+      "compare": "measures",
+      "note": "Conversation de Ranim : partait en documentation. Attendu : la même analyse par mois (25 mois, pas seulement septembre 2018). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t38",
+      "context": [
+        "Combien d'articles ont été vendus chaque mois de l'année 2019 ?"
+      ],
+      "question": "Et en chiffre d'affaires ?",
+      "sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
+      "compare": "series",
+      "note": "Relance : seule la mesure change (même granularité, même année). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t39",
+      "question": "Quels sont les 5 types de produits en hausse sur les 4 dernières semaines ?",
+      "sql": "SELECT a.product_type_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200808 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
+      "compare": "labels",
+      "note": "US-17 : 4 dernières semaines (ISO, du 31/08 au 22/09/2020, 23 jours) contre les 23 jours précédents ; seuls les types d'au moins 30 articles vendus au départ sont classés. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t40",
+      "question": "Quelle part du chiffre d'affaires est réalisée le week-end en 2019 ?",
+      "sql": "SELECT round(100.0 * sum(f.price) FILTER (WHERE d.is_weekend) / sum(f.price), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231",
+      "note": "Part d'un sous-ensemble (week-end) dans le total, en valeur. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t41",
+      "question": "Compare le chiffre d'affaires de 2019 et 2020 par rayon",
+      "sql": "SELECT a.index_group_name, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2 FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1 ORDER BY abs(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922) - sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
+      "compare": "labels",
+      "note": "Comparaison de deux années par segment (rayon = index_group_name), triée par écart absolu. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t42",
+      "question": "Quel mois a le plus vendu ?",
+      "sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
+      "note": "Classement sur l'axe du temps (mois). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t43",
+      "question": "Panier moyen par tranche d'âge",
+      "sql": "SELECT cu.age_band, round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_customer cu USING (customer_key) GROUP BY 1",
+      "note": "Mesure non additive (pas de part en %) par axe client. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t44",
+      "question": "Combien de robes noires ont été vendues en 2019 ?",
+      "sql": "SELECT count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.product_type_name = 'Dress' AND a.colour_group_name = 'Black'",
+      "note": "Filtres en français : robes = Dress, noires = Black. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t45",
+      "question": "Ventes par jour de la semaine",
+      "sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week",
+      "note": "Axe jour de la semaine, dans l'ordre lundi -> dimanche (part en % en plus : mesure tolérante). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t46",
+      "question": "Quel a été le chiffre d'affaires du 15 mars 2020 ?",
+      "sql": "SELECT round(sum(f.price), 2) AS ca FROM fact_sales f WHERE f.date_key = 20200315",
+      "note": "Jour précis. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t47",
+      "question": "Combien de paniers par jour la semaine dernière ?",
+      "sql": "SELECT d.full_date AS jour, count(DISTINCT (f.customer_key, f.date_key)) AS paniers FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date",
+      "compare": "series",
+      "note": "Semaine précédente = du lundi 14 au dimanche 20/09/2020 ; panier = (client, jour). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t48",
+      "question": "Top 3 des familles de vêtements en chiffre d'affaires au T2 2020",
+      "sql": "SELECT a.garment_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY 1 ORDER BY ca DESC LIMIT 3",
+      "compare": "labels",
+      "note": "Trimestre explicite (T2 2020). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t49",
+      "question": "Comment évolue le chiffre d'affaires des 3 rayons principaux d'un trimestre à l'autre ?",
+      "sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY sum(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC",
+      "compare": "measures",
+      "note": "Série par segment (3 rayons principaux), format long. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t50",
+      "question": "Quels sont les 10 jours où l'on a le plus vendu ?",
+      "sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
+      "compare": "labels",
+      "note": "Classement de jours (axe du temps). (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t51",
+      "question": "Quelles couleurs reculent le plus ce mois-ci par rapport au mois dernier ?",
+      "sql": "SELECT a.colour_group_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC NULLS LAST LIMIT 10",
+      "compare": "labels",
+      "note": "US-17 en baisse : août 2020 contre septembre 2020 (22 jours), classement par évolution croissante. (écrit par Claude le 18/12, à relire)"
+    },
+    {
+      "id": "t52",
+      "question": "Quelle est la répartition du chiffre d'affaires par canal en 2020 ?",
+      "sql": "SELECT ch.channel_label, round(sum(f.price), 2) AS ca, round(100.0 * sum(f.price) / sum(sum(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales f JOIN dim_channel ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1",
+      "note": "Répartition (part du total) sur un axe à deux valeurs. (écrit par Claude le 18/12, à relire)"
+    }
   ]
 }

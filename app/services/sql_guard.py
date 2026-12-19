@@ -8,7 +8,8 @@ Règles :
   3. tables de la liste blanche uniquement (schéma « retail ») ;
   4. colonnes de la liste blanche, ou alias définis dans la requête ;
   5. fonctions système interdites (pg_*, dblink, lo_*, set_config...) ;
-  6. LIMIT obligatoire : ajouté s'il manque, ramené au maximum s'il est trop grand.
+  6. LIMIT obligatoire : ajouté s'il manque, ramené au maximum s'il est trop grand ;
+  7. CURRENT_DATE / now() interdits (les données H&M s'arrêtent en 2020).
 """
 
 from __future__ import annotations
@@ -125,6 +126,14 @@ def validate_sql(sql: str, max_rows: int = DEFAULT_MAX_ROWS) -> ValidatedSQL:
         name = column.name.lower()
         if name and name not in allowed_columns:
             raise SQLValidationError(f"Colonne inconnue : {name}.")
+
+    for node in tree.find_all(exp.CurrentDate, exp.CurrentTimestamp, exp.CurrentTime, exp.Anonymous):
+        if isinstance(node, exp.Anonymous) and str(node.name).lower() not in ("now", "localtimestamp"):
+            continue
+        raise SQLValidationError(
+            "CURRENT_DATE / now() interdits : les données s'arrêtent avant aujourd'hui, "
+            "utiliser la dernière date de vente (filtre date_key)."
+        )
 
     for func in tree.find_all(exp.Func):
         name = _function_name(func)

@@ -21,6 +21,8 @@ export interface SqlMetadata {
   rows: JsonValue[][];
   row_count: number;
   synthetic: boolean;
+  /** Libellés métier des colonnes (« colour_group_name » -> « Couleur »). */
+  labels?: Record<string, string>;
 }
 
 export interface ChunkCitation {
@@ -42,6 +44,10 @@ export interface SqlResult {
   rows: JsonValue[][];
   rowCount: number;
   synthetic: boolean;
+  /** Libellés métier des colonnes, affichés à la place des noms SQL. */
+  labels?: Record<string, string>;
+  /** Le résultat a atteint la limite de lignes : il manque peut-être la fin. */
+  truncated?: boolean;
 }
 
 export type StreamStep = "searching" | "reranking" | "sql" | "generating";
@@ -50,7 +56,15 @@ export type ServerPacket =
   | { type: "status"; step: StreamStep; message: string }
   | { type: "sources"; citations: ChunkCitation[]; timings?: Record<string, number> }
   | { type: "sql"; sql: string; tables: string[] }
-  | { type: "rows"; columns: string[]; rows: JsonValue[][]; row_count: number; synthetic: boolean }
+  | {
+      type: "rows";
+      columns: string[];
+      rows: JsonValue[][];
+      row_count: number;
+      synthetic: boolean;
+      labels?: Record<string, string>;
+      truncated?: boolean;
+    }
   | { type: "token"; content: string }
   | {
       type: "done";
