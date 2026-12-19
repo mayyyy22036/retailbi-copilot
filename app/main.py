@@ -167,7 +167,7 @@ async def chat_stream(
     body: ChatRequest, request: Request, service: Annotated[CopilotService, Depends(get_service)]
 ) -> EventSourceResponse:
     async def events() -> AsyncIterator[dict[str, str]]:
-        async for event in service.stream(body.question, body.mode):
+        async for event in service.stream(body.question, body.mode, session_id=body.session_id):
             if await request.is_disconnected():  # l'utilisateur a fermé l'onglet : on arrête le LLM
                 break
             yield {"event": event["type"], "data": serialize_event(event)}

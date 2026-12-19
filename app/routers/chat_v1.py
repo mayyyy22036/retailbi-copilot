@@ -237,7 +237,9 @@ def with_tracking(service: Any) -> tuple[Any, TrackedLLM | None]:
     if not isinstance(service, CopilotService):
         return service, None
     tracked = TrackedLLM(service.llm)
-    return CopilotService(service.retrieve, tracked, service.executor, max_rows=service.max_rows), tracked
+    return CopilotService(service.retrieve, tracked, service.executor, max_rows=service.max_rows,
+                          calendar=getattr(service, "calendar", None),
+                          planner=getattr(service, "planner", True)), tracked
 
 
 # --------------------------------------------------------------------------- #
@@ -282,7 +284,8 @@ async def translate(
                 "synthetic": synthetic,
             }
             if sql_info:
-                citations = [sql_citation(sql_info["sql"], sql_info["tables"], columns, rows, synthetic), *citations]
+                citations = [sql_citation(sql_info["sql"], sql_info["tables"], columns, rows, synthetic,
+                                          dict(event.get("labels") or {})), *citations]
                 yield {"type": "sources", "citations": citations}
             yield {"type": "status", "step": "generating", "message": "Rédaction de la réponse..."}
         elif kind == "token":
@@ -323,7 +326,7 @@ async def chat_stream_v1(
     async def events() -> AsyncIterator[dict[str, str]]:
         run, tracked = with_tracking(service)
         try:
-            async for packet in translate(run.stream(body.prompt, body.mode), body.top_k, tracked):
+            async for packet in translate(run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked):
                 if await request.is_disconnected():  # bouton Stop : le navigateur a coupé, on arrête le LLM
                     logger.warning("Stop : client déconnecté, génération arrêtée (%s)", body.session_id)
                     break

@@ -13,6 +13,8 @@ interface SqlResultPanelProps {
   rows: JsonValue[][];
   rowCount: number;
   synthetic: boolean;
+  labels?: Record<string, string>;
+  truncated?: boolean;
   maxRows?: number;
 }
 
@@ -24,6 +26,8 @@ export const SqlResultPanel = memo(function SqlResultPanel({
   rows,
   rowCount,
   synthetic,
+  labels = {},
+  truncated = false,
   maxRows = 10,
 }: SqlResultPanelProps) {
   const shown = rows.slice(0, maxRows);
@@ -38,6 +42,11 @@ export const SqlResultPanel = memo(function SqlResultPanel({
           Tables : <span className="font-mono text-slate-700">{tables.join(", ") || "?"}</span>
         </span>
         <span>· {rowCount.toLocaleString("fr-FR")} ligne(s)</span>
+        {truncated && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+            <AlertTriangle className="h-3 w-3" aria-hidden /> Résultat tronqué (limite de lignes atteinte)
+          </span>
+        )}
         {synthetic && (
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
             <AlertTriangle className="h-3 w-3" aria-hidden /> Stock synthétique
@@ -50,8 +59,8 @@ export const SqlResultPanel = memo(function SqlResultPanel({
             <thead className="bg-slate-100 text-slate-600">
               <tr>
                 {columns.map((c) => (
-                  <th key={c} scope="col" className="px-3 py-1.5 font-semibold">
-                    {c}
+                  <th key={c} scope="col" className="px-3 py-1.5 font-semibold" title={c}>
+                    {labels[c] ?? c}
                   </th>
                 ))}
               </tr>

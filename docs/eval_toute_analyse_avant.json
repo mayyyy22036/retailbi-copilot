@@ -1,0 +1,69 @@
+{
+  "summary": {
+    "questions": 2,
+    "correct": 0,
+    "execution_accuracy": 0.0,
+    "correct_tolerant": 0,
+    "execution_accuracy_tolerant": 0.0,
+    "questions_with_rejection": 0,
+    "sql_rejections_total": 0,
+    "errors": 2,
+    "answers_with_db_jargon": 0,
+    "answers_checked": 0,
+    "planner_share": 0.0,
+    "ttft_ms_median": null,
+    "total_ms_median": 1855.7,
+    "total_ms_p95": 2586.4,
+    "golden_validated_by_human": false
+  },
+  "results": [
+    {
+      "id": "t01",
+      "question": "Combien d'articles ont été vendus au total dans la base ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2126.3,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          1568256
+        ]
+      ]
+    },
+    {
+      "id": "t02",
+      "question": "Combien de clients distincts ont acheté au moins une fois en 2019 ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": "SELECT count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1585.0,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          48787
+        ]
+      ]
+    }
+  ]
+}

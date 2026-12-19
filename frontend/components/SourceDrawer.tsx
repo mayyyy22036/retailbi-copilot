@@ -191,10 +191,10 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
           {meta.kind === "sql" && (
             <section className="space-y-3">
               <p className="text-xs text-slate-600">
-                Requête générée par le LLM, validée (SELECT seul, liste blanche, LIMIT) puis exécutée avec le rôle
+                Requête écrite par le moteur d&apos;analyse (ou par le LLM), validée (SELECT seul, liste blanche, LIMIT) puis exécutée avec le rôle
                 PostgreSQL en lecture seule <span className="font-mono">retailbi_reader</span>.
               </p>
-              <SqlChart columns={meta.columns} rows={meta.rows} synthetic={meta.synthetic} />
+              <SqlChart columns={meta.columns} rows={meta.rows} synthetic={meta.synthetic} labels={meta.labels} />
               <SqlResultPanel
                 sql={citation.content_snippet}
                 tables={meta.tables}
@@ -202,6 +202,7 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
                 rows={meta.rows}
                 rowCount={meta.row_count}
                 synthetic={meta.synthetic}
+                labels={meta.labels}
                 maxRows={50}
               />
             </section>

@@ -1,0 +1,2962 @@
+{
+  "summary": {
+    "questions": 52,
+    "correct": 32,
+    "execution_accuracy": 0.615,
+    "correct_tolerant": 52,
+    "execution_accuracy_tolerant": 1.0,
+    "questions_with_rejection": 0,
+    "sql_rejections_total": 0,
+    "errors": 12,
+    "answers_with_db_jargon": 0,
+    "answers_checked": 40,
+    "planner_share": 0.0,
+    "ttft_ms_median": 2512.2,
+    "total_ms_median": 2939.9,
+    "total_ms_p95": 15893.7,
+    "golden_validated_by_human": false
+  },
+  "results": [
+    {
+      "id": "t01",
+      "question": "Combien d'articles ont été vendus au total dans la base ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**1 568 256 articles ont été vendus sur l’ensemble de la période étudiée.**  \n\nSur les 734 jours compris entre le 20 / 09 / 2018 et le 22 / 09 / 2020, cela représente une moyenne de 2 137 articles vendus chaque jour. Aucun autre chiffre n’est disponible dans les faits calculés.  \n\n**Lecture :** le volume total montre une activité importante et régulière sur la période, avec une cadence quotidienne stable autour de deux mille articles. Cette constance suggère que la demande n’est pas concentrée sur quelques pics ponctuels mais répartie de façon homogène, ce qui peut faciliter la planification des approvisionnements et des campagnes promotionnelles.  \n\nPour aller plus loin : **« Quel est le chiffre d’affaires associé à ces ventes ? »**  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1951.7,
+        "sql_exec_ms": 101.2,
+        "sql_total_ms": 102.4,
+        "ttft_ms": 3121.8,
+        "answer_ms": 1478.1,
+        "total_ms": 3608.9
+      },
+      "client_total_ms": 3622.6,
+      "generated_rows": [
+        [
+          1568256
+        ]
+      ],
+      "reference_rows": [
+        [
+          1568256
+        ]
+      ]
+    },
+    {
+      "id": "t02",
+      "question": "Combien de clients distincts ont acheté au moins une fois en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**48 787 clients distincts ont acheté au moins une fois en 2019.**\n\nCe chiffre représente le nombre total de clients uniques qui ont réalisé au moins un achat au cours de l’année 2019. Aucun autre indicateur n’est disponible dans cet extrait, il s’agit donc de la donnée centrale pour la période étudiée.\n\nLecture : une clientèle de près de 49 000 personnes indique une base d’acheteurs assez large pour la catégorie mode. Cette taille de clientèle suggère que le volume de ventes repose sur un nombre important de profils différents, ce qui peut limiter la dépendance à quelques gros acheteurs mais implique aussi de gérer une diversité de besoins et de comportements d’achat.\n\nPour aller plus loin : Quel est le nombre de clients distincts par trimestre en 2019 ?\n\nPérimètre : sur l'année 2019.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
+      "reference_sql": "SELECT count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1506.2,
+        "sql_exec_ms": 459.1,
+        "sql_total_ms": 460.8,
+        "ttft_ms": 2897.0,
+        "answer_ms": 1271.1,
+        "total_ms": 3319.5
+      },
+      "client_total_ms": 3350.7,
+      "generated_rows": [
+        [
+          48787
+        ]
+      ],
+      "reference_rows": [
+        [
+          48787
+        ]
+      ]
+    },
+    {
+      "id": "t03",
+      "question": "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Black est la couleur la plus vendue avec 544 000 articles, soit 34,7 % du total.**  \n\nLes cinq couleurs affichées cumulent 59,6 % des articles vendus : Black (34,7 %), White (10,6 %), Dark Blue (6,9 %), Light Beige (4,0 %) et Blue (3,4 %). Les trois premières représentent 52,2 % du total, et Black réalise 3,3 fois plus de ventes que White, qui arrive en deuxième position.  \n\n**Lecture :** la distribution des ventes est fortement concentrée sur quelques teintes, Black dominant largement le marché. Cette concentration indique une dépendance importante à cette couleur, tandis que les autres teintes restent marginales mais contribuent à diversifier l’offre.  \n\nPour aller plus loin : « Comment évoluent ces parts de couleur d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY units DESC LIMIT 5",
+      "reference_sql": "SELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 974.0,
+        "sql_exec_ms": 292.5,
+        "sql_total_ms": 295.2,
+        "ttft_ms": 2101.1,
+        "answer_ms": 1501.2,
+        "total_ms": 2832.2
+      },
+      "client_total_ms": 2837.6,
+      "generated_rows": [
+        [
+          "Black",
+          544000,
+          34.7
+        ],
+        [
+          "White",
+          166854,
+          10.6
+        ],
+        [
+          "Dark Blue",
+          107812,
+          6.9
+        ],
+        [
+          "Light Beige",
+          62433,
+          4.0
+        ],
+        [
+          "Blue",
+          53432,
+          3.4
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Black",
+          544000
+        ],
+        [
+          "White",
+          166854
+        ],
+        [
+          "Dark Blue",
+          107812
+        ],
+        [
+          "Light Beige",
+          62433
+        ],
+        [
+          "Blue",
+          53432
+        ]
+      ]
+    },
+    {
+      "id": "t04",
+      "question": "Combien d'articles ont été vendus chaque année ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic d’articles vendus se situe en 2019 avec 808 241 unités, tandis que le creux est en 2020 avec 543 069 unités.**  \n\nSur les trois années complètes, les ventes annuelles sont : 216 946 en 2018, 808 241 en 2019 et 543 069 en 2020. L’écart entre le premier et le deuxième rang (2019‑2020) s’élève à 265 172 articles. Le nombre moyen d’articles vendus par jour passe de 2 106 en 2018 à 2 042 en 2020 (‑3,1 %). La hausse la plus forte d’une année à l’autre est de +5,1 % en 2019 par rapport à 2018, et la baisse la plus marquée de ‑7,8 % en 2020 par rapport à 2019.  \n\n**Lecture :** la série montre une forte concentration des ventes en 2019, suivie d’une baisse notable en 2020, ce qui indique une dépendance à un pic annuel et une sensibilité aux variations d’une année à l’autre.  \n\nPour aller plus loin : « Comment évoluent les ventes par jour moyen d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus en indice de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.year AS annee, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year ORDER BY d.year LIMIT 5000",
+      "reference_sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 846.7,
+        "sql_exec_ms": 212.2,
+        "sql_total_ms": 214.1,
+        "ttft_ms": 2128.4,
+        "answer_ms": 1821.5,
+        "total_ms": 2965.2
+      },
+      "client_total_ms": 2992.5,
+      "generated_rows": [
+        [
+          2018,
+          216946
+        ],
+        [
+          2019,
+          808241
+        ],
+        [
+          2020,
+          543069
+        ]
+      ],
+      "reference_rows": [
+        [
+          2018,
+          216946
+        ],
+        [
+          2019,
+          808241
+        ],
+        [
+          2020,
+          543069
+        ]
+      ]
+    },
+    {
+      "id": "t05",
+      "question": "Quel est l'indice de CA (somme des prix) par canal de vente ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le canal 2 détient l’chiffre d'affaires le plus élevé avec 32 806 (75,2 %).**  \n\nSur l’ensemble de la période du 20/09/2018 au 22/09/2020, le canal 2 représente 32 806 contre 10 805 pour le canal 1, soit un écart de 22 001 points d’indice. Le canal 2 capture 75,2 % du total, tandis que le canal 1 ne représente que 24,8 %. Aucun autre canal n’est présent dans les données.  \n\n**Lecture :** La répartition montre une forte concentration du chiffre d’affaires sur le canal 2, indiquant une dépendance importante à ce canal pour la catégorie mode. Cette asymétrie suggère que les actions de développement ou de mitigation des risques devraient prioritairement cibler le canal dominant.  \n\nPour aller plus loin : **Quel est l’chiffre d'affaires par canal sur la dernière année ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
+      "reference_sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1552.0,
+        "sql_exec_ms": 464.1,
+        "sql_total_ms": 469.7,
+        "ttft_ms": 2906.6,
+        "answer_ms": 1384.6,
+        "total_ms": 3516.3
+      },
+      "client_total_ms": 3535.2,
+      "generated_rows": [
+        [
+          "Canal 1",
+          10804.59,
+          24.8
+        ],
+        [
+          "Canal 2",
+          32806.42,
+          75.2
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Canal 1",
+          10804.59
+        ],
+        [
+          "Canal 2",
+          32806.42
+        ]
+      ]
+    },
+    {
+      "id": "t06",
+      "question": "Quel est le panier moyen (proxy, indice de CA par couple client-jour) en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le panier moyen en 2019 est de 0,0979**.  \n\nCe chiffre représente l’chiffre d'affaires moyen réalisé par chaque couple client‑jour sur l’ensemble de l’année 2019. Aucun autre indicateur n’est disponible dans le calcul, il s’agit donc de la seule mesure de la valeur moyenne des achats quotidiens par client.  \n\n**Lecture :** Un panier moyen de 0,0979 indique que, en moyenne, chaque client dépense très peu d’indice de prix par jour. Cela peut refléter une forte granularité des achats (beaucoup de petites transactions) ou une clientèle qui effectue des achats peu fréquents. Aucun élément supplémentaire ne permet de préciser la répartition par segment ou la saisonnalité.  \n\nPour aller plus loin : **Quel est le panier moyen par mois en 2019 ?**  \n\nPérimètre : année 2019, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
+      "reference_sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 956.9,
+        "sql_exec_ms": 3042.9,
+        "sql_total_ms": 3045.8,
+        "ttft_ms": 4874.2,
+        "answer_ms": 1216.7,
+        "total_ms": 5306.9
+      },
+      "client_total_ms": 5312.2,
+      "generated_rows": [
+        [
+          0.0979
+        ]
+      ],
+      "reference_rows": [
+        [
+          0.0979
+        ]
+      ]
+    },
+    {
+      "id": "t07",
+      "question": "Quels sont les 10 noms de produits (prod_name) les plus vendus en unités depuis le 2020-07-27 ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le produit le plus vendu est : Jade HW Skinny Denim TRS avec 729 articles vendus.**  \n\nLes trois premiers produits cumulent 1,7 % du total : Jade HW Skinny Denim TRS (0,6 %), Pluto RW slacks (1) (0,6 %) et Tilly (1) (0,5 %). Jade HW Skinny Denim TRS devance Pluto RW slacks (1) de 8,6 %. Les dix produits du top représentent 4,3 % du total des articles vendus.  \n\nLecture : la répartition montre une forte concentration : moins de 2 % des ventes unitaires proviennent des trois meilleures références, et moins de 5 % des ventes sont concentrées sur les dix premiers produits, ce qui indique une grande diversité de l’assortiment.  \n\nPour aller plus loin : « Comment évoluent ces parts de ventes unitaires d’un mois à l’autre ? »  \n\nPérimètre : depuis le 27/07/2020 ; montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.prod_name AS prod_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200727 AND 20200922 GROUP BY a.prod_name ORDER BY units DESC LIMIT 10",
+      "reference_sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 955.5,
+        "sql_exec_ms": 165.0,
+        "sql_total_ms": 169.2,
+        "ttft_ms": 1968.6,
+        "answer_ms": 1311.1,
+        "total_ms": 2514.1
+      },
+      "client_total_ms": 2534.7,
+      "generated_rows": [
+        [
+          "Jade HW Skinny Denim TRS",
+          729,
+          0.6
+        ],
+        [
+          "Pluto RW slacks (1)",
+          671,
+          0.6
+        ],
+        [
+          "Tilly (1)",
+          534,
+          0.5
+        ],
+        [
+          "Timeless Midrise Brief",
+          489,
+          0.4
+        ],
+        [
+          "Lucy blouse",
+          468,
+          0.4
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Jade HW Skinny Denim TRS",
+          729
+        ],
+        [
+          "Pluto RW slacks (1)",
+          671
+        ],
+        [
+          "Tilly (1)",
+          534
+        ],
+        [
+          "Timeless Midrise Brief",
+          489
+        ],
+        [
+          "Lucy blouse",
+          468
+        ]
+      ]
+    },
+    {
+      "id": "t08",
+      "question": "Combien d'unités ont été vendues par tranche d'âge des clients ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le segment 20‑29 ans est le premier avec 642 285 articles vendus.**  \n\nLes trois premiers segments (20‑29 ans : 642 285, 30‑39 ans : 319 624, 40‑49 ans : 243 038) représentent 41,0 %, 20,4 % et 15,5 % du total, soit 76,9 % des ventes cumulées. L’écart entre le premier et le deuxième segment est de 322 661 unités. Les autres tranches (50‑59 ans : 251 080, 60+ : 70 089, <20 : 34 840, inconnu : 7 300) complètent le reste avec des parts plus modestes.  \n\n**Lecture :** La forte concentration des ventes chez les 20‑29 ans indique une dépendance importante à la clientèle jeune adulte. Les segments 30‑39 et 40‑49 ans restent également significatifs, tandis que les plus âgés et les inconnus contribuent peu au chiffre d’affaires, ce qui suggère une opportunité de diversification ou de ciblage différencié.  \n\nPour aller plus loin : **Comment évoluent ces parts d’âge d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT cu.age_band AS age_band, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
+      "reference_sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 931.7,
+        "sql_exec_ms": 383.3,
+        "sql_total_ms": 386.4,
+        "ttft_ms": 2130.4,
+        "answer_ms": 1510.1,
+        "total_ms": 2920.4
+      },
+      "client_total_ms": 2943.9,
+      "generated_rows": [
+        [
+          "20-29",
+          642285,
+          41.0
+        ],
+        [
+          "30-39",
+          319624,
+          20.4
+        ],
+        [
+          "40-49",
+          243038,
+          15.5
+        ],
+        [
+          "50-59",
+          251080,
+          16.0
+        ],
+        [
+          "60+",
+          70089,
+          4.5
+        ]
+      ],
+      "reference_rows": [
+        [
+          "20-29",
+          642285
+        ],
+        [
+          "30-39",
+          319624
+        ],
+        [
+          "40-49",
+          243038
+        ],
+        [
+          "50-59",
+          251080
+        ],
+        [
+          "60+",
+          70089
+        ]
+      ]
+    },
+    {
+      "id": "t09",
+      "question": "Quel jour de la semaine (day_name) enregistre le plus d'articles vendus ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le samedi enregistre le plus d'articles vendus, avec 250 918 articles, soit 16,0 % du total.**\n\nCe jour représente la seule ligne affichée, couvrant 16,0 % du volume global d’articles vendus ; l’ensemble des autres jours de la semaine partage le reste des ventes. Aucun autre chiffre n’est disponible dans les faits calculés.\n\n**Lecture :** La part importante du samedi indique une concentration notable de la demande en fin de semaine, ce qui suggère que le trafic client et les achats sont fortement influencés par le week‑end. Cette dépendance à un jour précis peut impacter la planification des stocks et les actions promotionnelles.\n\nPour aller plus loin : **Quel est le rang et la part des autres jours de la semaine ?**\n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY units DESC LIMIT 1",
+      "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1209.6,
+        "sql_exec_ms": 214.6,
+        "sql_total_ms": 216.4,
+        "ttft_ms": 2200.6,
+        "answer_ms": 1191.8,
+        "total_ms": 2664.9
+      },
+      "client_total_ms": 2692.6,
+      "generated_rows": [
+        [
+          "samedi",
+          250918,
+          16.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "samedi",
+          250918
+        ]
+      ]
+    },
+    {
+      "id": "t10",
+      "question": "Quelle part des articles vendus l'est le week-end, en pourcentage arrondi à 1 décimale ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**28,6 % des articles vendus sont réalisés le week‑end sur la période du 20/09/2018 au 22/09/2020.**\n\nSur l’ensemble de la période étudiée, plus d’un quart des articles vendus (28,6 %) sont écoulés pendant les deux jours du week‑end, ce qui représente la part unique disponible dans les faits calculés.\n\n**Lecture :** Cette proportion montre que le week‑end constitue un créneau important pour le chiffre d’affaires de la catégorie : il faut donc veiller à la disponibilité des stocks et à la visibilité des produits pendant ces jours, car une part significative des ventes dépend de cette période.\n\nPour aller plus loin : **Quelle est la part des articles vendus en semaine sur la même période ?**\n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(CAST(100.0 * COUNT(*) FILTER(WHERE d.is_weekend) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) LIMIT 1",
+      "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE d.is_weekend) / count(*), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key)",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 920.0,
+        "sql_exec_ms": 165.5,
+        "sql_total_ms": 168.2,
+        "ttft_ms": 1923.9,
+        "answer_ms": 1215.1,
+        "total_ms": 2382.5
+      },
+      "client_total_ms": 2401.1,
+      "generated_rows": [
+        [
+          28.6
+        ]
+      ],
+      "reference_rows": [
+        [
+          28.6
+        ]
+      ]
+    },
+    {
+      "id": "t11",
+      "question": "Combien d'unités ont été vendues par saison ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**L’été est la saison la plus vendue avec 461 488 unités.**  \n\nSur l’ensemble de la période du 20/09/2018 au 22/09/2020, les ventes se répartissent ainsi : été 461 488 (29,4 %), printemps 397 398 (25,3 %), automne 376 809 (24,0 %) et hiver 332 561 (21,2 %). Les trois premières saisons cumulent 78,7 % du total, et l’écart entre l’été et le printemps est de 64 090 unités.  \n\n**Lecture :** la répartition est relativement équilibrée ; si l’été domine, les parts des autres saisons restent proches, ce qui indique une dépendance modérée à la saisonnalité et une bonne stabilité du chiffre d’affaires tout au long de l’année.  \n\nPour aller plus loin : « Comment évoluent ces parts d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.season AS season, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.season ORDER BY units DESC LIMIT 50",
+      "reference_sql": "SELECT d.season, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 789.5,
+        "sql_exec_ms": 259.1,
+        "sql_total_ms": 262.1,
+        "ttft_ms": 1820.7,
+        "answer_ms": 1219.5,
+        "total_ms": 2343.4
+      },
+      "client_total_ms": 2373.0,
+      "generated_rows": [
+        [
+          "été",
+          461488,
+          29.4
+        ],
+        [
+          "printemps",
+          397398,
+          25.3
+        ],
+        [
+          "automne",
+          376809,
+          24.0
+        ],
+        [
+          "hiver",
+          332561,
+          21.2
+        ]
+      ],
+      "reference_rows": [
+        [
+          "été",
+          461488
+        ],
+        [
+          "printemps",
+          397398
+        ],
+        [
+          "automne",
+          376809
+        ],
+        [
+          "hiver",
+          332561
+        ]
+      ]
+    },
+    {
+      "id": "t12",
+      "question": "Quels sont les 5 groupes de produits (product_group_name) les plus vendus en unités en 2020 ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le groupe Garment Upper body est le premier avec 194 501 articles vendus, soit 35,8 % du total.**  \n\nLes cinq groupes les plus vendus représentent 89,6 % du volume : Garment Upper body (35,8 %), Garment Lower body (22,2 %), Garment Full body (12,7 %), Swimwear (10,0 %) et Underwear (8,9 %). Le premier groupe dépasse le deuxième de 73 981 articles, soit 1,6 fois plus que Garment Lower body. Les trois premiers cumulent 70,7 % des articles vendus.  \n\n**Lecture :** la répartition montre une forte concentration sur les hauts (Upper body) et les bas (Lower body), qui à eux deux couvrent plus de la moitié du chiffre d’affaires en unités. Cette concentration implique une dépendance importante à ces deux segments, tandis que les autres groupes restent modestes mais contribuent à la diversité de l’offre.  \n\nPour aller plus loin : « Comment évoluent ces parts de marché d’une année à l’autre ? »  \n\nPérimètre : 2020 (du 01/01/2020 au 22/09/2020, données partielles).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_group_name AS product_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY a.product_group_name ORDER BY units DESC LIMIT 5",
+      "reference_sql": "SELECT a.product_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.year = 2020 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1498.2,
+        "sql_exec_ms": 182.4,
+        "sql_total_ms": 185.3,
+        "ttft_ms": 2802.6,
+        "answer_ms": 1782.4,
+        "total_ms": 3528.6
+      },
+      "client_total_ms": 3556.9,
+      "generated_rows": [
+        [
+          "Garment Upper body",
+          194501,
+          35.8
+        ],
+        [
+          "Garment Lower body",
+          120521,
+          22.2
+        ],
+        [
+          "Garment Full body",
+          68917,
+          12.7
+        ],
+        [
+          "Swimwear",
+          54343,
+          10.0
+        ],
+        [
+          "Underwear",
+          48444,
+          8.9
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Garment Upper body",
+          194501
+        ],
+        [
+          "Garment Lower body",
+          120521
+        ],
+        [
+          "Garment Full body",
+          68917
+        ],
+        [
+          "Swimwear",
+          54343
+        ],
+        [
+          "Underwear",
+          48444
+        ]
+      ]
+    },
+    {
+      "id": "t13",
+      "question": "Quel est l'indice de prix moyen par groupe d'index (index_group_name) ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le rayon Sport présente l’indice de prix moyen le plus élevé : 0,029.**  \n\nLes trois premiers rayons sont : Sport (0,029), Ladieswear (0,0288) et Menswear (0,0276). Le rayon Baby/Children se situe à l’autre extrémité avec un indice moyen de 0,0193, et l’écart entre le premier et le deuxième est très faible.  \n\nLecture : la majorité des ventes se concentrent sur des articles dont le prix moyen se situe autour de 0,027‑0,029, ce qui indique une gamme de prix assez homogène pour les rayons les plus performants. Le segment Baby/Children, nettement inférieur, montre une dépendance à des articles à prix plus bas, ce qui peut influencer la stratégie de mix produit et de tarification.  \n\nPour aller plus loin : « Comment évolue cet indice de prix moyen d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(CAST(AVG(f.price) AS DECIMAL), 4) AS prix_moyen FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.index_group_name ORDER BY prix_moyen DESC LIMIT 50",
+      "reference_sql": "SELECT a.index_group_name, round(avg(f.price), 4) AS prix_moyen FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 983.7,
+        "sql_exec_ms": 310.9,
+        "sql_total_ms": 312.7,
+        "ttft_ms": 2317.4,
+        "answer_ms": 1537.3,
+        "total_ms": 2910.9
+      },
+      "client_total_ms": 2936.0,
+      "generated_rows": [
+        [
+          "Sport",
+          0.029
+        ],
+        [
+          "Ladieswear",
+          0.0288
+        ],
+        [
+          "Menswear",
+          0.0276
+        ],
+        [
+          "Divided",
+          0.0264
+        ],
+        [
+          "Baby/Children",
+          0.0193
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Baby/Children",
+          0.0193
+        ],
+        [
+          "Divided",
+          0.0264
+        ],
+        [
+          "Ladieswear",
+          0.0288
+        ],
+        [
+          "Menswear",
+          0.0276
+        ],
+        [
+          "Sport",
+          0.029
+        ]
+      ]
+    },
+    {
+      "id": "t14",
+      "question": "Combien d'articles différents ont été vendus au moins une fois ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**76 863 références différentes ont été vendues au moins une fois.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, le nombre total d’articles distincts commercialisés s’élève à 76 863. Aucun autre chiffre n’est disponible pour comparer un écart ou une évolution, ce qui signifie que ce total représente l’ensemble de la variété proposée pendant ces deux années.\n\nLecture : ce volume de références indique une offre très large, témoignant d’une forte capacité de différenciation et d’une dépendance potentielle à un grand nombre de références pour générer le chiffre d’affaires. La gestion de cet assortiment requiert une attention particulière sur la rotation et la rentabilité de chaque article.\n\nPour aller plus loin : « Quel est le nombre de références vendues chaque année ? »\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(DISTINCT f.article_id) AS references FROM fact_sales AS f LIMIT 1",
+      "reference_sql": "SELECT count(DISTINCT article_id) AS articles FROM fact_sales",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 773.1,
+        "sql_exec_ms": 188.1,
+        "sql_total_ms": 189.1,
+        "ttft_ms": 1603.1,
+        "answer_ms": 1092.7,
+        "total_ms": 2143.6
+      },
+      "client_total_ms": 2149.8,
+      "generated_rows": [
+        [
+          76863
+        ]
+      ],
+      "reference_rows": [
+        [
+          76863
+        ]
+      ]
+    },
+    {
+      "id": "t15",
+      "question": "Combien d'articles ont été vendus chaque mois de l'année 2019 ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic d’articles vendus en 2019 se situe en juin avec 93 633 unités.**  \n\nLes trois mois les plus forts sont juin (93 633), juillet (88 528) et mai (77 183) ; l’écart entre le pic de juin et le deuxième mois, juillet, est de 5 105 articles. Le creux se trouve en décembre avec 54 890 articles, soit une baisse de 12,4 % entre janvier et décembre. La moyenne mensuelle est de 67 353 articles. La hausse la plus marquée d’un mois à l’autre est de +21,3 % en juin par rapport à mai, tandis que la plus forte chute est de −29,8 % en août par rapport à juillet. La seconde moitié de l’année est en baisse de 10,6 % par rapport à la première.  \n\n**Lecture :** la distribution des ventes est très concentrée autour du premier semestre, avec un pic d’été suivi d’une décroissance progressive, ce qui indique une forte saisonnalité et une dépendance aux performances de quelques mois clés.  \n\nPour aller plus loin : « Comment évoluent les ventes par catégorie de produit entre le premier et le second semestre ? »  \n\nPérimètre : année 2019, nombre d’articles vendus (indice de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
+      "reference_sql": "SELECT d.month, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019 GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 822.7,
+        "sql_exec_ms": 137.6,
+        "sql_total_ms": 140.7,
+        "ttft_ms": 2109.1,
+        "answer_ms": 1861.6,
+        "total_ms": 2915.6
+      },
+      "client_total_ms": 2919.7,
+      "generated_rows": [
+        [
+          "2019-01",
+          62656
+        ],
+        [
+          "2019-02",
+          56522
+        ],
+        [
+          "2019-03",
+          63705
+        ],
+        [
+          "2019-04",
+          73024
+        ],
+        [
+          "2019-05",
+          77183
+        ]
+      ],
+      "reference_rows": [
+        [
+          1,
+          62656
+        ],
+        [
+          2,
+          56522
+        ],
+        [
+          3,
+          63705
+        ],
+        [
+          4,
+          73024
+        ],
+        [
+          5,
+          77183
+        ]
+      ]
+    },
+    {
+      "id": "t16",
+      "question": "Combien d'articles ont un stock à zéro la dernière semaine disponible du stock ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Il y a 26 articles dont le stock est à zéro la dernière semaine disponible.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, le tableau indique uniquement ce nombre : 26 articles en rupture de stock à la fin de la période étudiée. Aucun autre chiffre n’est fourni pour comparer ou détailler la répartition par catégorie ou par type de produit.\n\nLecture : ce résultat montre qu’une petite partie du catalogue se retrouve en rupture totale, ce qui peut impacter la disponibilité pour les clients et la capacité à répondre à la demande. Il convient de vérifier si ces ruptures concernent des références stratégiques ou des produits à faible rotation.\n\nPour aller plus loin : « Quel est le taux de rupture de stock par catégorie de produit ? »\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(DISTINCT article_id) AS zero_stock_articles, TRUE AS is_synthetic FROM fact_stock WHERE date_key = (SELECT MAX(date_key) FROM fact_stock) AND stock_units = 0 ORDER BY zero_stock_articles DESC LIMIT 1",
+      "reference_sql": "SELECT count(*) AS ruptures FROM fact_stock WHERE stock_units = 0 AND date_key = (SELECT max(date_key) FROM fact_stock)",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 834.6,
+        "sql_exec_ms": 35.4,
+        "sql_total_ms": 1278.7,
+        "ttft_ms": 2748.2,
+        "answer_ms": 1150.0,
+        "total_ms": 3268.3
+      },
+      "client_total_ms": 3287.0,
+      "generated_rows": [
+        [
+          26,
+          true
+        ]
+      ],
+      "reference_rows": [
+        [
+          26
+        ]
+      ]
+    },
+    {
+      "id": "t17",
+      "question": "Quels sont les 10 articles (article_id) avec le plus faible stock la dernière semaine disponible, avec leur stock (en cas d'égalité, par article_id croissant) ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Les 10 références avec le stock le plus faible sont toutes à 0 unité : 160 442 043, 278 811 006, 399 061 008, 399 256 018, 448 515 001, 470 789 001, 507 909 003, 539 723 001, 562 245 046 et 562 245 050.**  \n\nCes dix articles partagent le même niveau de stock (0 unité) et sont classés par référence croissante, ce qui explique l’absence d’écart entre eux. Aucun autre article n’a un stock inférieur, la série se termine donc à ce niveau nul.  \n\nLecture : la présence de plusieurs références à zéro stock indique une rupture totale pour ces produits à la fin de la période étudiée, ce qui peut entraîner des pertes de ventes et une dépendance accrue aux autres articles du portefeuille. Il conviendra de vérifier les prévisions d’approvisionnement ou la rotation de ces références.  \n\nPour aller plus loin : « Quel est le stock moyen des articles qui ne sont pas en rupture ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, stock exprimé en unités.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "WITH latest_week AS (SELECT MAX(date_key) AS max_date_key FROM fact_stock) SELECT fs.article_id, fs.stock_units, fs.is_synthetic FROM fact_stock AS fs JOIN latest_week AS lw ON fs.date_key = lw.max_date_key ORDER BY fs.stock_units ASC, fs.article_id ASC LIMIT 10",
+      "reference_sql": "SELECT article_id, stock_units FROM fact_stock WHERE date_key = (SELECT max(date_key) FROM fact_stock) ORDER BY stock_units, article_id LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1487.2,
+        "sql_exec_ms": 20.2,
+        "sql_total_ms": 2036.5,
+        "ttft_ms": 12322.6,
+        "answer_ms": 9444.9,
+        "total_ms": 12971.6
+      },
+      "client_total_ms": 12997.4,
+      "generated_rows": [
+        [
+          160442043,
+          0,
+          true
+        ],
+        [
+          278811006,
+          0,
+          true
+        ],
+        [
+          399061008,
+          0,
+          true
+        ],
+        [
+          399256018,
+          0,
+          true
+        ],
+        [
+          448515001,
+          0,
+          true
+        ]
+      ],
+      "reference_rows": [
+        [
+          160442043,
+          0
+        ],
+        [
+          278811006,
+          0
+        ],
+        [
+          399061008,
+          0
+        ],
+        [
+          399256018,
+          0
+        ],
+        [
+          448515001,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "t18",
+      "question": "Combien de clients compte chaque statut de club (club_member_status) ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le statut le plus fréquent est ACTIVE avec 63 603 clients, tandis que le statut le moins fréquent est LEFT CLUB avec seulement 26 clients.**  \n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, les quatre statuts recensent : ACTIVE 63 603, PRE‑CREATE 4 669, inconnu 301 et LEFT CLUB 26. Les trois premiers représentent la quasi‑totalité du portefeuille client, le statut LEFT CLUB étant marginal.  \n\n**Lecture :** la clientèle est fortement concentrée dans le statut ACTIVE, ce qui indique une forte adhésion au programme de fidélité. Les statuts PRE‑CREATE et inconnu restent modestes, et le très faible nombre de LEFT CLUB montre une quasi‑absence de désengagement. Cette répartition suggère que la plupart des achats proviennent de membres actifs, avec peu de risque de perte massive.  \n\nPour aller plus loin : « Quel est le taux de rétention des membres ACTIVE d’une année sur l’autre ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT cu.club_member_status AS club_member_status, COUNT(*) AS clients FROM dim_customer AS cu GROUP BY cu.club_member_status ORDER BY clients DESC LIMIT 50",
+      "reference_sql": "SELECT club_member_status, count(*) AS clients FROM dim_customer GROUP BY 1 ORDER BY 2 DESC",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 898.9,
+        "sql_exec_ms": 31.2,
+        "sql_total_ms": 33.0,
+        "ttft_ms": 1904.9,
+        "answer_ms": 1850.9,
+        "total_ms": 2871.2
+      },
+      "client_total_ms": 2878.3,
+      "generated_rows": [
+        [
+          "ACTIVE",
+          63603
+        ],
+        [
+          "PRE-CREATE",
+          4669
+        ],
+        [
+          "inconnu",
+          301
+        ],
+        [
+          "LEFT CLUB",
+          26
+        ]
+      ],
+      "reference_rows": [
+        [
+          "ACTIVE",
+          63603
+        ],
+        [
+          "PRE-CREATE",
+          4669
+        ],
+        [
+          "inconnu",
+          301
+        ],
+        [
+          "LEFT CLUB",
+          26
+        ]
+      ]
+    },
+    {
+      "id": "t19",
+      "question": "Quelle part des articles vendus passe par le canal 2, en pourcentage arrondi à 1 décimale ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**70,0 % des articles vendus passent par le canal 2.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, la part des articles vendus via le canal 2 s’élève à 70,0 %. Aucun autre chiffre n’est disponible pour comparer avec d’autres canaux ou périodes.\n\n**Lecture :** Cette proportion indique une forte concentration du volume de ventes sur le canal 2, ce qui suggère une dépendance importante de la catégorie à ce canal pour écouler les articles. Une telle concentration peut rendre la performance globale sensible aux variations de ce canal.\n\nPour aller plus loin : comment évolue cette part d’une année à l’autre ?\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indice de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(CAST(100.0 * COUNT(*) FILTER(WHERE f.channel_id = 2) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_pct FROM fact_sales AS f LIMIT 1",
+      "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE channel_id = 2) / count(*), 1) AS part_canal_2_pct FROM fact_sales",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 849.1,
+        "sql_exec_ms": 117.4,
+        "sql_total_ms": 120.2,
+        "ttft_ms": 1786.1,
+        "answer_ms": 1092.3,
+        "total_ms": 2155.8
+      },
+      "client_total_ms": 2185.7,
+      "generated_rows": [
+        [
+          70.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          70.0
+        ]
+      ]
+    },
+    {
+      "id": "t20",
+      "question": "Combien d'articles de couleur Black ont été vendus chaque semaine (week_start_date) depuis le 2020-08-03 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic de ventes est de 5 181 articles la semaine du 24‑08‑2020.**\n\nSur les 8 semaines étudiées, les trois premières affichent 4 582, 4 110 et 4 091 articles vendus. Le nombre d’articles passe de 4 582 le 03‑08‑2020 à 4 349 le 14‑09‑2020 (‑5,1 %). Le pic est de 5 181 (24‑08‑2020) et le creux de 4 091 (17‑08‑2020). La moyenne hebdomadaire est de 4 626 articles. La hausse la plus forte d’une semaine à l’autre est de +26,6 % (24‑08 vs 17‑08) et la baisse la plus forte de ‑13,4 % (14‑09 vs 07‑09). La seconde moitié de la série est en hausse de 12,8 % par rapport à la première.\n\nLecture : les ventes de la couleur Black restent concentrées autour de 4 500‑5 200 articles, avec une légère reprise en fin de période, ce qui indique une dynamique positive mais sensible aux variations hebdomadaires.\n\nPour aller plus loin : « Comment évoluent les ventes de Black d’une semaine à l’autre en excluant la semaine incomplète du 21‑09‑2020 ? »\n\nPérimètre : du 03‑08‑2020 au 21‑09‑2020 (articles vendus en indice de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.week_start_date AS semaine, COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200803 AND 20200922 AND a.colour_group_name = 'Black' GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 5000",
+      "reference_sql": "SELECT d.week_start_date, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.colour_group_name = 'Black' AND d.full_date >= DATE '2020-08-03' GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1003.8,
+        "sql_exec_ms": 76.7,
+        "sql_total_ms": 78.8,
+        "ttft_ms": 2202.5,
+        "answer_ms": 2020.7,
+        "total_ms": 3172.9
+      },
+      "client_total_ms": 3198.3,
+      "generated_rows": [
+        [
+          "2020-08-03",
+          4582
+        ],
+        [
+          "2020-08-10",
+          4110
+        ],
+        [
+          "2020-08-17",
+          4091
+        ],
+        [
+          "2020-08-24",
+          5181
+        ],
+        [
+          "2020-08-31",
+          5050
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-08-03",
+          4582
+        ],
+        [
+          "2020-08-10",
+          4110
+        ],
+        [
+          "2020-08-17",
+          4091
+        ],
+        [
+          "2020-08-24",
+          5181
+        ],
+        [
+          "2020-08-31",
+          5050
+        ]
+      ]
+    },
+    {
+      "id": "t21",
+      "question": "Quelle est la marge brute par couleur ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Le corpus ne permet pas de conclure sur la marge brute par couleur, car le jeu de données ne contient ni coût d'achat ni remise, rendant la marge brute non calculable [2].",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 826.0,
+        "sql_total_ms": 14206.1,
+        "ttft_ms": 20882.6,
+        "answer_ms": 5871.6,
+        "total_ms": 20907.7
+      },
+      "client_total_ms": 20923.2,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t22",
+      "question": "Comment définit-on le panier moyen dans ce projet ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Dans ce projet, le panier moyen est calculé comme le chiffre d'affaires total divisé par le nombre de paniers, un panier étant l’ensemble des ventes d’un même client au cours d’une même journée [1]. Le nombre de paniers est obtenu en comptant les couples distincts client‑date (client, date) [1].",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1017.2,
+        "sql_total_ms": 15839.1,
+        "ttft_ms": 21056.5,
+        "answer_ms": 4272.0,
+        "total_ms": 21129.3
+      },
+      "client_total_ms": 21157.7,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t23",
+      "question": "Quelles catégories de produits rapportent le plus ce mois-ci ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Trousers est la catégorie la plus performante avec 265 de chiffre d'affaires (19,6 % du total).**  \n\nLes trois premiers types – Trousers (265, 19,6 %), Sweater (171, 12,7 %) et Dress (117, 8,7 %) – cumulent 41,0 % du chiffre d'affaires. Trousers réalise 1,5 fois plus que Sweater. Les dix catégories affichées représentent 72,8 % du total, le reste étant réparti sur les autres types de produits.  \n\nLecture : la majeure partie du chiffre d’affaires se concentre sur peu de catégories, notamment les bas (Trousers) et les hauts (Sweater, Dress). Cette concentration suggère une dépendance forte à ces segments et indique où concentrer les actions de promotion ou de stock pour maximiser l’impact.  \n\nPour aller plus loin : « Comment évoluent ces parts de catégorie d’un mois à l’autre ? »  \n\nPérimètre : septembre 2020 (du 01/09/2020 au 22/09/2020), montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 10",
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1006.1,
+        "sql_exec_ms": 128.8,
+        "sql_total_ms": 132.2,
+        "ttft_ms": 9187.3,
+        "answer_ms": 8636.0,
+        "total_ms": 9850.2
+      },
+      "client_total_ms": 9866.7,
+      "generated_rows": [
+        [
+          "Trousers",
+          265.01,
+          19.6
+        ],
+        [
+          "Sweater",
+          171.3,
+          12.7
+        ],
+        [
+          "Dress",
+          117.15,
+          8.7
+        ],
+        [
+          "Jacket",
+          110.06,
+          8.1
+        ],
+        [
+          "Top",
+          67.93,
+          5.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Trousers",
+          265.01
+        ],
+        [
+          "Sweater",
+          171.3
+        ],
+        [
+          "Dress",
+          117.15
+        ],
+        [
+          "Jacket",
+          110.06
+        ],
+        [
+          "Top",
+          67.93
+        ]
+      ]
+    },
+    {
+      "id": "t24",
+      "question": "Top 5 des catégories par chiffre d'affaires sur le dernier mois disponible",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Trousers est en tête avec 265 de chiffre d'affaires, soit 19,6 % du total.**  \n\nLes trois premiers types de produit cumulent 41,0 % du chiffre d'affaires : Sweater arrive deuxième avec 171 (12,7 %) et fait 1,5 fois moins que Trousers, suivi de Dress à 117 (8,7 %). Les cinq lignes affichées représentent 54,1 % du total, le reste étant réparti sur les autres types ; Jacket et Top complètent le top 5 avec 110 (8,1 %) et 67,9 (5,0 %) respectivement.  \n\nLecture : la majeure partie du chiffre d'affaires se concentre sur quelques catégories, notamment Trousers et Sweater, ce qui indique une dépendance forte à ces segments. La répartition assez serrée entre les cinq premiers montre toutefois une diversification limitée au sein du portefeuille.  \n\nPour aller plus loin : « Comment évolue le top 5 d’un mois à l’autre ? »  \n\nPérimètre : septembre 2020 (données du 01/09/2020 au 22/09/2020), montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 5",
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 942.0,
+        "sql_exec_ms": 104.8,
+        "sql_total_ms": 108.5,
+        "ttft_ms": 2028.3,
+        "answer_ms": 1572.1,
+        "total_ms": 2709.1
+      },
+      "client_total_ms": 2731.1,
+      "generated_rows": [
+        [
+          "Trousers",
+          265.01,
+          19.6
+        ],
+        [
+          "Sweater",
+          171.3,
+          12.7
+        ],
+        [
+          "Dress",
+          117.15,
+          8.7
+        ],
+        [
+          "Jacket",
+          110.06,
+          8.1
+        ],
+        [
+          "Top",
+          67.93,
+          5.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Trousers",
+          265.01
+        ],
+        [
+          "Sweater",
+          171.3
+        ],
+        [
+          "Dress",
+          117.15
+        ],
+        [
+          "Jacket",
+          110.06
+        ],
+        [
+          "Top",
+          67.93
+        ]
+      ]
+    },
+    {
+      "id": "t25",
+      "question": "Combien d'articles ont été vendus le mois dernier ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**61 025 articles ont été vendus le mois dernier.**\n\nLe total des articles vendus s’élève à 61 025, ce qui correspond à une moyenne de 1 969 articles vendus chaque jour sur les 31 jours du mois d’août 2020.\n\n**Lecture :** Ce volume montre une activité soutenue sur l’ensemble du mois, avec une répartition quotidienne relativement stable. La moyenne quotidienne indique que la demande est répartie de façon homogène, sans pic ou creux évident dans les données disponibles.\n\nPour aller plus loin : **Quel a été le nombre d’articles vendus le mois précédent (juillet 2020) pour comparer la dynamique ?**\n\nPérimètre : août 2020 (période analysée).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f WHERE f.date_key BETWEEN 20200801 AND 20200831 LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200801 AND 20200831",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 791.2,
+        "sql_exec_ms": 328.4,
+        "sql_total_ms": 329.8,
+        "ttft_ms": 1891.6,
+        "answer_ms": 1290.9,
+        "total_ms": 2473.9
+      },
+      "client_total_ms": 2499.3,
+      "generated_rows": [
+        [
+          61025
+        ]
+      ],
+      "reference_rows": [
+        [
+          61025
+        ]
+      ]
+    },
+    {
+      "id": "t26",
+      "question": "Combien d'articles ont été vendus cette semaine ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**3 309 articles ont été vendus cette semaine**.  \n\nSur la période partielle du 21/09/2020 au 22/09/2020, le total d’articles vendus s’élève à 3 309, soit une moyenne de 1 654 articles par jour sur les deux jours disponibles.  \n\n**Lecture :** ces chiffres reflètent uniquement deux jours de ventes et ne permettent pas de dégager une tendance hebdomadaire complète. La concentration du volume sur une courte période indique que les données sont partielles et qu’une analyse sur une semaine entière serait nécessaire pour évaluer la performance réelle du segment.  \n\nPour aller plus loin : **« Quel est le total d’articles vendus sur la semaine complète précédente ? »**  \n\nPérimètre : du 21/09/2020 au 22/09/2020 (données partielles).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f WHERE f.date_key BETWEEN 20200921 AND 20200922 LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200921 AND 20200922",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 935.1,
+        "sql_exec_ms": 16.5,
+        "sql_total_ms": 17.7,
+        "ttft_ms": 1748.6,
+        "answer_ms": 1123.9,
+        "total_ms": 2149.7
+      },
+      "client_total_ms": 2177.0,
+      "generated_rows": [
+        [
+          3309
+        ]
+      ],
+      "reference_rows": [
+        [
+          3309
+        ]
+      ]
+    },
+    {
+      "id": "t27",
+      "question": "Quelles sont les ventes d'octobre 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Il n'y a aucune vente pour octobre 2020 : les données couvrent du 20/09/2018 au 22/09/2020. Essaie par exemple « ce mois-ci » (= le dernier mois disponible, 09/2020).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 880.6,
+        "ttft_ms": 882.9,
+        "total_ms": 882.9
+      },
+      "client_total_ms": 901.3,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t28",
+      "question": "Quels sont les 3 groupes d'index (index_group_name) qui ont rapporté le plus sur les 4 dernières semaines ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 3,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Ladieswear : 919 (64,7 % du total)**  \n\nLes trois premiers rayons cumulent 92,8 % du chiffre d’affaires : Ladieswear 919 (64,7 %), Divided 323 (22,7 %) et Sport 77,1 (5,4 %). Ladieswear réalise 2,8 fois plus que le deuxième, Divided, et l’écart entre le premier et le second représente 42 points de part.  \n\nLecture : la quasi‑totalité du chiffre d’affaires provient de deux rayons, ce qui indique une forte concentration du volume sur Ladieswear et Divided. Cette dépendance suggère que toute variation de performance sur ces deux segments aura un impact majeur sur le résultat global, tandis que les autres rayons restent marginalement contributifs.  \n\nPour aller plus loin : « Comment évolue le classement d’un mois à l’autre ? »  \n\nPérimètre : sur les 4 dernières semaines disponibles ; montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY a.index_group_name ORDER BY ca DESC LIMIT 3",
+      "reference_sql": "SELECT a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 3",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 901.8,
+        "sql_exec_ms": 82.9,
+        "sql_total_ms": 87.1,
+        "ttft_ms": 2026.0,
+        "answer_ms": 1436.2,
+        "total_ms": 2499.5
+      },
+      "client_total_ms": 2517.4,
+      "generated_rows": [
+        [
+          "Ladieswear",
+          918.59,
+          64.7
+        ],
+        [
+          "Divided",
+          322.83,
+          22.7
+        ],
+        [
+          "Sport",
+          77.11,
+          5.4
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Ladieswear",
+          918.59
+        ],
+        [
+          "Divided",
+          322.83
+        ],
+        [
+          "Sport",
+          77.11
+        ]
+      ]
+    },
+    {
+      "id": "t29",
+      "question": "Compare les ventes en unités entre septembre 2020 et août 2020",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 2,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Les ventes en unités ont chuté de 34,2 % entre août 2020 (61 025) et septembre 2020 (40 147).**  \n\nEn moyenne, le nombre d’articles vendus par jour est passé de 1 969 (31 jours) à 1 825 (22 jours), soit une baisse de 7,3 %. L’écart brut entre les deux mois est de 20 878 unités. La diminution plus forte du total s’explique en partie par la différence de durée de la période observée, alors que la baisse quotidienne reste plus modérée.  \n\n**Lecture :** la forte réduction du chiffre d’affaires en unités reflète une contraction du volume global, mais la variation quotidienne indique que la demande quotidienne a légèrement diminué, suggérant une légère perte d’élan au cours du mois de septembre.  \n\nPour aller plus loin : **et d’une semaine à l’autre ?**  \n\nPérimètre : août 2020 comparé à septembre 2020 (partiel : données du 01/09/2020 au 22/09/2020).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, COUNT(*) AS units, COUNT(DISTINCT f.date_key) AS nb_jours FROM fact_sales AS f WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY 1 ORDER BY 1 LIMIT 2",
+      "reference_sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, count(*) AS units, count(DISTINCT f.date_key) AS nb_jours FROM fact_sales f WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 1",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 902.1,
+        "sql_exec_ms": 111.9,
+        "sql_total_ms": 114.2,
+        "ttft_ms": 1772.7,
+        "answer_ms": 1245.2,
+        "total_ms": 2346.4
+      },
+      "client_total_ms": 2376.1,
+      "generated_rows": [
+        [
+          "P1 août 2020",
+          61025,
+          31
+        ],
+        [
+          "P2 septembre 2020",
+          40147,
+          22
+        ]
+      ],
+      "reference_rows": [
+        [
+          "P1 août 2020",
+          61025,
+          31
+        ],
+        [
+          "P2 septembre 2020",
+          40147,
+          22
+        ]
+      ]
+    },
+    {
+      "id": "t30",
+      "question": "Analyse ces résultats",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Constat**  \nLes ventes en articles sont passées de 60 520 en août 2020 à 39 645 en septembre 2020, soit une baisse de 34,5 % ; en moyenne par jour, le volume est passé de 1 952 à 1 802, soit –7,7 %.\n\n**Ce qui explique l'écart**  \n• Garment Full body : –61,4 % (25,0 % de l’écart total)  \n• Swimwear : –87,4 % (24,2 % de l’écart total)  \n• Garment Lower body : –27,9 % (17,2 % de l’écart total)  \n• Underwear : –42,5 % (part non précisée mais contribution notable)  \n\n**Points d'attention**  \n- La comparaison porte sur une période partielle en septembre (du 01/09 au 22/09) ; il faut garder à l’esprit que les jours de vente diffèrent.  \n- Aucun ajustement de prix n’est appliqué ; les chiffres sont en indice de prix, pas en euros.  \n\n**À creuser**  \n1. Quels sont les facteurs internes (stock, assortiment) qui ont pu limiter les ventes de Garment Full body et Swimwear en septembre ?  \n2. Le segment Garment Lower body montre une décroissance moindre ; faut‑il approfondir l’évolution de son assortiment ou de ses niveaux de stock ?",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_group_name AS product_group_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY a.product_group_name ORDER BY ABS(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) DESC LIMIT 10",
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1871.5,
+        "sql_exec_ms": 70.7,
+        "sql_total_ms": 81.6,
+        "ttft_ms": 3008.1,
+        "answer_ms": 1901.9,
+        "total_ms": 3868.7
+      },
+      "client_total_ms": 3873.0,
+      "generated_rows": [
+        [
+          "Garment Full body",
+          8490,
+          3279,
+          -61.4
+        ],
+        [
+          "Swimwear",
+          5785,
+          731,
+          -87.4
+        ],
+        [
+          "Garment Lower body",
+          12895,
+          9298,
+          -27.9
+        ],
+        [
+          "Garment Upper body",
+          21877,
+          19041,
+          -13.0
+        ],
+        [
+          "Underwear",
+          5349,
+          3074,
+          -42.5
+        ]
+      ],
+      "reference_rows": []
+    },
+    {
+      "id": "t31",
+      "question": "Et le mois dernier ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Trousers est en tête avec 258, soit 15,8 % du chiffre d’affaires**.  \n\nLes trois premiers types – Trousers (15,8 %), Dress (15,3 %) et Sweater (5,4 %) – cumulent 36,5 % du total. Trousers devance Dress de 3,2 points de part. Les dix lignes affichées représentent 64,1 % du chiffre d’affaires, le reste étant réparti sur les autres types de produits.  \n\nLecture : le chiffre d’affaires est fortement concentré sur quelques catégories ; les deux premiers types couvrent près d’un tiers du total, tandis que les dix premiers en saisissent les deux tiers, ce qui indique une dépendance notable à ces segments.  \n\nPour aller plus loin : « Comment le classement évolue‑t‑il par rapport à juillet 2020 ? »  \n\nPérimètre : août 2020 ; montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 10",
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1363.4,
+        "sql_exec_ms": 589.8,
+        "sql_total_ms": 593.9,
+        "ttft_ms": 5379.9,
+        "answer_ms": 3715.1,
+        "total_ms": 5755.6
+      },
+      "client_total_ms": 5760.6,
+      "generated_rows": [
+        [
+          "Trousers",
+          258.36,
+          15.8
+        ],
+        [
+          "Dress",
+          250.26,
+          15.3
+        ],
+        [
+          "Sweater",
+          88.58,
+          5.4
+        ],
+        [
+          "T-shirt",
+          70.78,
+          4.3
+        ],
+        [
+          "Bra",
+          69.35,
+          4.3
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Trousers",
+          258.36
+        ],
+        [
+          "Dress",
+          250.26
+        ],
+        [
+          "Sweater",
+          88.58
+        ],
+        [
+          "T-shirt",
+          70.78
+        ],
+        [
+          "Bra",
+          69.35
+        ]
+      ]
+    },
+    {
+      "id": "t32",
+      "question": "Comment évoluent les ventes d'un mois à l'autre en 2019 ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Les ventes d’articles ont reculé de 12,4 % sur 2019, passant de 62 656 en janvier à 54 890 en décembre.**  \n\nLe pic s’est atteint en juin avec 93 633 articles vendus (+21,3 % vs mai), tandis que le creux est en décembre à 54 890. La moyenne mensuelle est de 67 353 articles. La plus forte hausse mensuelle est de +21,3 % en juin, et la plus forte baisse de –29,8 % en août. La seconde moitié de l’année est en baisse de 10,6 % par rapport à la première.\n\n**Lecture :** La série montre une forte saisonnalité, avec un pic été et un glissement marqué à l’automne, indiquant une dépendance aux achats estivaux. La baisse globale et la forte chute d’août suggèrent une concentration des ventes sur quelques mois clés.\n\nPour aller plus loin : **Comment se comportent les ventes par catégorie de produit sur la même période ?**  \n\nPérimètre : année 2019, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.year, d.month)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.year, d.month), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
+      "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 963.4,
+        "sql_exec_ms": 101.9,
+        "sql_total_ms": 108.9,
+        "ttft_ms": 4667.4,
+        "answer_ms": 3931.1,
+        "total_ms": 5156.0
+      },
+      "client_total_ms": 5170.1,
+      "generated_rows": [
+        [
+          "2019-01",
+          62656,
+          null
+        ],
+        [
+          "2019-02",
+          56522,
+          -9.8
+        ],
+        [
+          "2019-03",
+          63705,
+          12.7
+        ],
+        [
+          "2019-04",
+          73024,
+          14.6
+        ],
+        [
+          "2019-05",
+          77183,
+          5.7
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-01",
+          62656
+        ],
+        [
+          "2019-02",
+          56522
+        ],
+        [
+          "2019-03",
+          63705
+        ],
+        [
+          "2019-04",
+          73024
+        ],
+        [
+          "2019-05",
+          77183
+        ]
+      ]
+    },
+    {
+      "id": "t33",
+      "question": "Combien d'articles ont été vendus chaque jour sur les 7 derniers jours ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic d’articles vendus est de 2 006 le 17 septembre**.  \n\nSur les 7 jours, le nombre d’articles vendus passe de 1 470 le 16 septembre à 1 727 le 22 septembre, soit une hausse globale de +17,5 %. Le pic de 2 006 (17 septembre) contraste avec le creux de 1 470 (16 septembre). La moyenne quotidienne est de 1 760 articles. La plus forte hausse d’un jour à l’autre est de +36,5 % le 17 septembre, tandis que la plus forte baisse est de −18,6 % le 20 septembre. La seconde moitié de la série est en baisse de −9,8 % par rapport à la première.  \n\n**Lecture :** la semaine montre une forte concentration des ventes autour du 17 septembre, suivie d’une légère décélération puis d’un rebond le 22 septembre. Cette volatilité indique une sensibilité quotidienne importante, à surveiller pour anticiper les besoins de stock.  \n\nPour aller plus loin : « Comment évoluent les ventes jour / jour sur le mois précédent ? »  \n\nPérimètre : les 7 derniers jours disponibles, du 16 09 2020 au 22 09 2020, avec des montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.full_date AS jour, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.full_date)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.full_date), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date LIMIT 5000",
+      "reference_sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 862.9,
+        "sql_exec_ms": 21.0,
+        "sql_total_ms": 26.2,
+        "ttft_ms": 5134.9,
+        "answer_ms": 5376.9,
+        "total_ms": 6343.0
+      },
+      "client_total_ms": 6366.9,
+      "generated_rows": [
+        [
+          "2020-09-16",
+          1470,
+          null
+        ],
+        [
+          "2020-09-17",
+          2006,
+          36.5
+        ],
+        [
+          "2020-09-18",
+          1967,
+          -1.9
+        ],
+        [
+          "2020-09-19",
+          1967,
+          0.0
+        ],
+        [
+          "2020-09-20",
+          1602,
+          -18.6
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-09-16",
+          1470
+        ],
+        [
+          "2020-09-17",
+          2006
+        ],
+        [
+          "2020-09-18",
+          1967
+        ],
+        [
+          "2020-09-19",
+          1967
+        ],
+        [
+          "2020-09-20",
+          1602
+        ]
+      ]
+    },
+    {
+      "id": "t34",
+      "question": "Quel est le chiffre d'affaires par trimestre ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le chiffre d'affaires le plus élevé est 6 658 au deuxième trimestre 2019.**  \n\nLe pic de la série est donc 6 658 (2019‑T2), suivi de 5 828 (2020‑T2) et de 5 551 (2018‑T4). Le creux est 4 317 (2020‑T1). La moyenne sur les neuf trimestres s’établit à 5 448. La plus forte hausse d’un trimestre à l’autre est de +35,0 % (2020‑T2 vs 2020‑T1) et la plus forte baisse de –18,2 % (2020‑T1 vs 2019‑T4).  \n\n**Lecture :** La performance est concentrée autour d’un pic en 2019‑T2, mais la seconde moitié de la série montre une tendance globale à la baisse de 10,6 % par rapport à la première moitié, indiquant une dynamique de diminution du chiffre d'affaires malgré des rebonds ponctuels.  \n\nPour aller plus loin : « Comment évolue le chiffre d'affaires d’un trimestre à l’autre sur la même année ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.year || '-T' || d.quarter AS trimestre, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter LIMIT 5000",
+      "reference_sql": "SELECT d.year || '-T' || d.quarter AS trimestre, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1479.4,
+        "sql_exec_ms": 292.1,
+        "sql_total_ms": 295.7,
+        "ttft_ms": 3909.5,
+        "answer_ms": 2751.3,
+        "total_ms": 4616.2
+      },
+      "client_total_ms": 4645.3,
+      "generated_rows": [
+        [
+          "2018-T3",
+          889.12
+        ],
+        [
+          "2018-T4",
+          5551.48
+        ],
+        [
+          "2019-T1",
+          5044.59
+        ],
+        [
+          "2019-T2",
+          6657.87
+        ],
+        [
+          "2019-T3",
+          5459.75
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2018-T3",
+          889.12
+        ],
+        [
+          "2018-T4",
+          5551.48
+        ],
+        [
+          "2019-T1",
+          5044.59
+        ],
+        [
+          "2019-T2",
+          6657.87
+        ],
+        [
+          "2019-T3",
+          5459.75
+        ]
+      ]
+    },
+    {
+      "id": "t35",
+      "question": "Évolution hebdomadaire du nombre de clients différents en août 2020",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic d’agglomération de clients différents en août 2020 est atteint le 24 08 avec 4 032 clients.**  \n\nLes trois semaines les plus fréquentées sont le 24 08 (4 032), le 03 08 (4 014) et le 10 08 (3 585). L’écart entre le premier et le deuxième rang est de 18 clients. La moyenne hebdomadaire s’établit à 3 766 clients. La hausse la plus forte d’une semaine à l’autre est de +17,4 % le 24 08 par rapport au 17 08, tandis que la plus forte baisse est de −10,7 % le 10 08 par rapport au 03 08. La seconde moitié de la série montre une légère baisse globale de 1,8 % par rapport à la première moitié.  \n\nLecture : la fréquentation est concentrée autour de deux semaines très actives, avec une forte variabilité d’une semaine à l’autre, ce qui indique une sensibilité importante aux facteurs hebdomadaires (promotions, événements).  \n\nPour aller plus loin : « Comment évolue le nombre de clients différents d’une semaine à l’autre en comparant avec juillet 2020 ? »  \n\nPérimètre : août 2020 (indice de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.week_start_date AS semaine, COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 5000",
+      "reference_sql": "SELECT d.week_start_date AS semaine, count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1589.9,
+        "sql_exec_ms": 124.8,
+        "sql_total_ms": 127.4,
+        "ttft_ms": 4690.0,
+        "answer_ms": 3687.5,
+        "total_ms": 5493.3
+      },
+      "client_total_ms": 5516.6,
+      "generated_rows": [
+        [
+          "2020-07-27",
+          1143
+        ],
+        [
+          "2020-08-03",
+          4014
+        ],
+        [
+          "2020-08-10",
+          3585
+        ],
+        [
+          "2020-08-17",
+          3434
+        ],
+        [
+          "2020-08-24",
+          4032
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-07-27",
+          1143
+        ],
+        [
+          "2020-08-03",
+          4014
+        ],
+        [
+          "2020-08-10",
+          3585
+        ],
+        [
+          "2020-08-17",
+          3434
+        ],
+        [
+          "2020-08-24",
+          4032
+        ]
+      ]
+    },
+    {
+      "id": "t36",
+      "question": "comment évoluent ces parts de couleur d'une année à l'autre ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Black reste la couleur dominante sur les trois années, mais sa part passe de 39,6 % en 2018 à 32,9 % en 2020, soit une baisse de 6,7 points**.  \n\nEn 2020, les parts sont : Autres 42,0 %, Black 32,9 %, White 11,8 %, Light Beige 4,7 %, Blue 3,8 % et Dark Blue 4,8 %. L’écart entre Black et la deuxième couleur (White) est de 21,1 points. La progression la plus forte est celle du White (+4,6 points) et le recul le plus marqué celui du Black (‑6,7 points).  \n\nLecture : la palette reste largement concentrée autour de Black, mais la part croissante du White montre un glissement de préférence vers les teintes claires. La catégorie « Autres » gagne également en poids, ce qui indique une diversification des goûts ou l’émergence de nouvelles teintes.  \n\nPour aller plus loin : « Comment évoluent les parts de couleur d’une année à l’autre, par trimestre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, parts en pourcentage d’articles vendus.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY COUNT(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY d.year) AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC LIMIT 5000",
+      "reference_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 975.5,
+        "sql_exec_ms": 1048.3,
+        "sql_total_ms": 1054.9,
+        "ttft_ms": 12027.9,
+        "answer_ms": 11066.1,
+        "total_ms": 13179.5
+      },
+      "client_total_ms": 13185.5,
+      "generated_rows": [
+        [
+          2018,
+          "Black",
+          85895,
+          39.6
+        ],
+        [
+          2018,
+          "Autres",
+          84458,
+          38.9
+        ],
+        [
+          2018,
+          "Dark Blue",
+          20027,
+          9.2
+        ],
+        [
+          2018,
+          "White",
+          15646,
+          7.2
+        ],
+        [
+          2018,
+          "Blue",
+          6129,
+          2.8
+        ]
+      ],
+      "reference_rows": [
+        [
+          2018,
+          "Black",
+          85895,
+          39.6
+        ],
+        [
+          2018,
+          "Autres",
+          84458,
+          38.9
+        ],
+        [
+          2018,
+          "Dark Blue",
+          20027,
+          9.2
+        ],
+        [
+          2018,
+          "White",
+          15646,
+          7.2
+        ],
+        [
+          2018,
+          "Blue",
+          6129,
+          2.8
+        ]
+      ]
+    },
+    {
+      "id": "t37",
+      "question": "alors d'un mois a lautre",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**La couleur qui a le plus progressé d’un mois à l’autre est Light Beige, avec une hausse de +2,9 points de part de marché.**  \n\nSur l’ensemble des 25 mois, Black reste en tête avec 544 000 articles vendus (34,7 % du total) et a vu sa part passer de 35,4 % en septembre 2018 à 37,1 % en septembre 2020. White a légèrement progressé (+0,6 pt), tandis que Dark Blue a reculé de 5,7 points, passant de 9,8 % à 4,1 %. Light Beige, parti de 2,0 % à 4,9 %, enregistre la plus forte progression, et les « Autres » restent majoritaires (≈ 41 %).  \n\n**Lecture :** la gamme reste fortement concentrée autour de Black et des « Autres », mais on observe un recentrage vers les teintes claires (Light Beige) et une perte d’attractivité pour le Dark Blue. Cette évolution suggère une possible évolution des préférences saisonnières ou de la mode, sans que l’on puisse identifier la cause exacte.  \n\nPour aller plus loin : **« Quel est l’impact mensuel moyen par couleur ? »**  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY COUNT(*) DESC LIMIT 5) SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY d.year, d.month) AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month, 2 ORDER BY d.year, d.month, units DESC LIMIT 5000",
+      "reference_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year, d.month), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, d.month, 2 ORDER BY d.year, d.month, units DESC",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 702.5,
+        "sql_exec_ms": 1052.1,
+        "sql_total_ms": 1062.4,
+        "ttft_ms": 7073.4,
+        "answer_ms": 7311.3,
+        "total_ms": 9170.6
+      },
+      "client_total_ms": 9203.5,
+      "generated_rows": [
+        [
+          "2018-09",
+          "Autres",
+          12407,
+          41.3
+        ],
+        [
+          "2018-09",
+          "Black",
+          10641,
+          35.4
+        ],
+        [
+          "2018-09",
+          "Dark Blue",
+          2945,
+          9.8
+        ],
+        [
+          "2018-09",
+          "White",
+          2378,
+          7.9
+        ],
+        [
+          "2018-09",
+          "Blue",
+          1095,
+          3.6
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2018-09",
+          "Autres",
+          12407,
+          41.3
+        ],
+        [
+          "2018-09",
+          "Black",
+          10641,
+          35.4
+        ],
+        [
+          "2018-09",
+          "Dark Blue",
+          2945,
+          9.8
+        ],
+        [
+          "2018-09",
+          "White",
+          2378,
+          7.9
+        ],
+        [
+          "2018-09",
+          "Blue",
+          1095,
+          3.6
+        ]
+      ]
+    },
+    {
+      "id": "t38",
+      "question": "Et en chiffre d'affaires ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic de chiffre d'affaires est 2 383 en juin 2019.**  \n\nLe chiffre d'affaires moyen mensuel est de 1 870. Les trois mois les plus élevés sont juin (2 383), mai (2 156) et avril (2 119), le premier dépassant le second de 227. Le chiffre d'affaires débute l'année à 1 649 et se termine à 1 538, soit une baisse globale de 6,8 %. La plus forte hausse d’un mois à l’autre est observée en septembre (+31,2 % par rapport à août) et la plus forte baisse en août (‑24,0 % par rapport à juillet). La dernière variation montre décembre en baisse de 19,7 % par rapport à novembre, et la seconde moitié de l'année est inférieure de 8,2 % à la première.  \n\nLecture : le chiffre d'affaires est fortement concentré autour du premier semestre, avec un pic d’été suivi d’une nette décélération, ce qui indique une saisonnalité marquée et une dépendance aux ventes estivales.  \n\nPour aller plus loin : « Comment évolue le chiffre d'affaires semaine à semaine sur 2019 ? »  \n\nPérimètre : année 2019, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
+      "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1332.3,
+        "sql_exec_ms": 198.1,
+        "sql_total_ms": 201.5,
+        "ttft_ms": 2742.0,
+        "answer_ms": 3128.1,
+        "total_ms": 4758.4
+      },
+      "client_total_ms": 4762.6,
+      "generated_rows": [
+        [
+          "2019-01",
+          1649.42
+        ],
+        [
+          "2019-02",
+          1548.72
+        ],
+        [
+          "2019-03",
+          1846.45
+        ],
+        [
+          "2019-04",
+          2118.67
+        ],
+        [
+          "2019-05",
+          2156.11
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-01",
+          1649.42
+        ],
+        [
+          "2019-02",
+          1548.72
+        ],
+        [
+          "2019-03",
+          1846.45
+        ],
+        [
+          "2019-04",
+          2118.67
+        ],
+        [
+          "2019-05",
+          2156.11
+        ]
+      ]
+    },
+    {
+      "id": "t39",
+      "question": "Quels sont les 5 types de produits en hausse sur les 4 dernières semaines ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le Sweater est le type de produit le plus en hausse, avec +125,4 % d’articles vendus.**  \n\nLes cinq catégories qui ont progressé le plus entre les 23 jours précédents et les 4 dernières semaines sont : Sweater (2 293 → 5 169, +125,4 %), Boots (206 → 440, +113,6 %), Underwear Tights (136 → 284, +108,8 %), Coat (37 → 69, +86,5 %) et Pyjama set (140 → 259, +85,0 %). L’écart entre le premier (Sweater) et le deuxième (Boots) est de 11,8 points de pourcentage. Tous ces segments dépassaient 30 articles vendus au départ.  \n\n**Lecture :** la hausse se concentre sur un petit nombre de types de produits, ce qui indique une dynamique forte mais focalisée. Cette concentration suggère que les ventes récentes sont largement tirées par quelques catégories clés, à surveiller pour anticiper d’éventuels effets de saturation ou de saisonnalité.  \n\nPour aller plus loin : « Comment évoluent ces mêmes types de produits sur la période précédente ? »  \n\nPérimètre : comparaison entre les 23 jours précédents et les 4 dernières semaines disponibles, articles vendus en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200831 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200808 AND 20200830 OR f.date_key BETWEEN 20200831 AND 20200922) GROUP BY a.product_type_name HAVING COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
+      "reference_sql": "SELECT a.product_type_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200808 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1214.8,
+        "sql_exec_ms": 71.7,
+        "sql_total_ms": 79.8,
+        "ttft_ms": 2613.3,
+        "answer_ms": 3085.0,
+        "total_ms": 4470.0
+      },
+      "client_total_ms": 4476.2,
+      "generated_rows": [
+        [
+          "Sweater",
+          2293,
+          5169,
+          125.4
+        ],
+        [
+          "Boots",
+          206,
+          440,
+          113.6
+        ],
+        [
+          "Underwear Tights",
+          136,
+          284,
+          108.8
+        ],
+        [
+          "Coat",
+          37,
+          69,
+          86.5
+        ],
+        [
+          "Pyjama set",
+          140,
+          259,
+          85.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Sweater",
+          2293,
+          5169,
+          125.4
+        ],
+        [
+          "Boots",
+          206,
+          440,
+          113.6
+        ],
+        [
+          "Underwear Tights",
+          136,
+          284,
+          108.8
+        ],
+        [
+          "Coat",
+          37,
+          69,
+          86.5
+        ],
+        [
+          "Pyjama set",
+          140,
+          259,
+          85.0
+        ]
+      ]
+    },
+    {
+      "id": "t40",
+      "question": "Quelle part du chiffre d'affaires est réalisée le week-end en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**28,3 % du chiffre d'affaires sont réalisés le week‑end en 2019.**\n\nCette part représente plus d’un quart du chiffre d’affaires total de l’année, soit 28,3 % des ventes réalisées pendant les deux jours du week‑end. Aucun autre chiffre n’est disponible pour comparer avec d’autres périodes ou segments.\n\n**Lecture :** La proportion élevée du chiffre d’affaires le week‑end montre une forte dépendance aux ventes de fin de semaine. Cela suggère que les campagnes promotionnelles, le staffing et la gestion des stocks doivent être optimisés pour ces jours afin de soutenir la performance globale de la catégorie.\n\nPour aller plus loin : **Quel est le chiffre d’affaires moyen par jour ouvré versus le week‑end ?**\n\nPérimètre : année 2019, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(100.0 * SUM(f.price) FILTER(WHERE d.is_weekend) / NULLIF(SUM(f.price), 0), 1) AS part_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
+      "reference_sql": "SELECT round(100.0 * sum(f.price) FILTER (WHERE d.is_weekend) / sum(f.price), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231",
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 1240.8,
+        "sql_exec_ms": 139.0,
+        "sql_total_ms": 143.0,
+        "ttft_ms": 2411.2,
+        "answer_ms": 1687.5,
+        "total_ms": 3158.3
+      },
+      "client_total_ms": 3190.7,
+      "generated_rows": [
+        [
+          28.3
+        ]
+      ],
+      "reference_rows": [
+        [
+          28.3
+        ]
+      ]
+    },
+    {
+      "id": "t41",
+      "question": "Compare le chiffre d'affaires de 2019 et 2020 par rayon",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, ROUND(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2, ROUND(100.0 * (SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922) - SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231)) / NULLIF(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231), 0), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922) GROUP BY a.index_group_name ORDER BY ABS(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922) - SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
+      "reference_sql": "SELECT a.index_group_name, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2 FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1 ORDER BY abs(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922) - sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2285.9,
+      "generated_rows": [
+        [
+          "Ladieswear",
+          15073.13,
+          9993.89,
+          -33.7
+        ],
+        [
+          "Divided",
+          4755.81,
+          3093.77,
+          -34.9
+        ],
+        [
+          "Menswear",
+          1221.62,
+          746.87,
+          -38.9
+        ],
+        [
+          "Baby/Children",
+          557.9,
+          193.58,
+          -65.3
+        ],
+        [
+          "Sport",
+          832.8,
+          701.03,
+          -15.8
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Ladieswear",
+          15073.13,
+          9993.89
+        ],
+        [
+          "Divided",
+          4755.81,
+          3093.77
+        ],
+        [
+          "Menswear",
+          1221.62,
+          746.87
+        ],
+        [
+          "Baby/Children",
+          557.9,
+          193.58
+        ],
+        [
+          "Sport",
+          832.8,
+          701.03
+        ]
+      ]
+    },
+    {
+      "id": "t42",
+      "question": "Quel mois a le plus vendu ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
+      "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2089.2,
+      "generated_rows": [
+        [
+          "2019-06",
+          93633
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-06",
+          93633
+        ]
+      ]
+    },
+    {
+      "id": "t43",
+      "question": "Panier moyen par tranche d'âge",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT cu.age_band AS age_band, ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
+      "reference_sql": "SELECT cu.age_band, round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_customer cu USING (customer_key) GROUP BY 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 9819.9,
+      "generated_rows": [
+        [
+          "20-29",
+          0.0945
+        ],
+        [
+          "30-39",
+          0.1149
+        ],
+        [
+          "40-49",
+          0.0984
+        ],
+        [
+          "50-59",
+          0.0935
+        ],
+        [
+          "60+",
+          0.0803
+        ]
+      ],
+      "reference_rows": [
+        [
+          "20-29",
+          0.0945
+        ],
+        [
+          "30-39",
+          0.1149
+        ],
+        [
+          "40-49",
+          0.0984
+        ],
+        [
+          "50-59",
+          0.0935
+        ],
+        [
+          "60+",
+          0.0803
+        ]
+      ]
+    },
+    {
+      "id": "t44",
+      "question": "Combien de robes noires ont été vendues en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.colour_group_name = 'Black' AND a.product_type_name = 'Dress' LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.product_type_name = 'Dress' AND a.colour_group_name = 'Black'",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2089.4,
+      "generated_rows": [
+        [
+          30687
+        ]
+      ],
+      "reference_rows": [
+        [
+          30687
+        ]
+      ]
+    },
+    {
+      "id": "t45",
+      "question": "Ventes par jour de la semaine",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week LIMIT 50",
+      "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2748.1,
+      "generated_rows": [
+        [
+          "lundi",
+          200419,
+          12.8
+        ],
+        [
+          "mardi",
+          206384,
+          13.2
+        ],
+        [
+          "mercredi",
+          237929,
+          15.2
+        ],
+        [
+          "jeudi",
+          241116,
+          15.4
+        ],
+        [
+          "vendredi",
+          234027,
+          14.9
+        ]
+      ],
+      "reference_rows": [
+        [
+          "lundi",
+          200419
+        ],
+        [
+          "mardi",
+          206384
+        ],
+        [
+          "mercredi",
+          237929
+        ],
+        [
+          "jeudi",
+          241116
+        ],
+        [
+          "vendredi",
+          234027
+        ]
+      ]
+    },
+    {
+      "id": "t46",
+      "question": "Quel a été le chiffre d'affaires du 15 mars 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f WHERE f.date_key BETWEEN 20200315 AND 20200315 LIMIT 1",
+      "reference_sql": "SELECT round(sum(f.price), 2) AS ca FROM fact_sales f WHERE f.date_key = 20200315",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2083.7,
+      "generated_rows": [
+        [
+          33.41
+        ]
+      ],
+      "reference_rows": [
+        [
+          33.41
+        ]
+      ]
+    },
+    {
+      "id": "t47",
+      "question": "Combien de paniers par jour la semaine dernière ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.full_date AS jour, COUNT(DISTINCT (f.customer_key, f.date_key)) AS paniers, ROUND(CAST(100.0 * (COUNT(DISTINCT (f.customer_key, f.date_key)) - LAG(COUNT(DISTINCT (f.customer_key, f.date_key))) OVER (ORDER BY d.full_date)) / NULLIF(LAG(COUNT(DISTINCT (f.customer_key, f.date_key))) OVER (ORDER BY d.full_date), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date LIMIT 5000",
+      "reference_sql": "SELECT d.full_date AS jour, count(DISTINCT (f.customer_key, f.date_key)) AS paniers FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1937.0,
+      "generated_rows": [
+        [
+          "2020-09-14",
+          443,
+          null
+        ],
+        [
+          "2020-09-15",
+          395,
+          -10.8
+        ],
+        [
+          "2020-09-16",
+          474,
+          20.0
+        ],
+        [
+          "2020-09-17",
+          659,
+          39.0
+        ],
+        [
+          "2020-09-18",
+          651,
+          -1.2
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-09-14",
+          443
+        ],
+        [
+          "2020-09-15",
+          395
+        ],
+        [
+          "2020-09-16",
+          474
+        ],
+        [
+          "2020-09-17",
+          659
+        ],
+        [
+          "2020-09-18",
+          651
+        ]
+      ]
+    },
+    {
+      "id": "t48",
+      "question": "Top 3 des familles de vêtements en chiffre d'affaires au T2 2020",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 3,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.garment_group_name AS garment_group_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY a.garment_group_name ORDER BY ca DESC LIMIT 3",
+      "reference_sql": "SELECT a.garment_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY 1 ORDER BY ca DESC LIMIT 3",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2072.3,
+      "generated_rows": [
+        [
+          "Jersey Fancy",
+          850.46,
+          14.6
+        ],
+        [
+          "Swimwear",
+          675.69,
+          11.6
+        ],
+        [
+          "Trousers",
+          659.85,
+          11.3
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Jersey Fancy",
+          850.46
+        ],
+        [
+          "Swimwear",
+          675.69
+        ],
+        [
+          "Trousers",
+          659.85
+        ]
+      ]
+    },
+    {
+      "id": "t49",
+      "question": "Comment évolue le chiffre d'affaires des 3 rayons principaux d'un trimestre à l'autre ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.index_group_name ORDER BY SUM(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name AS index_group_name, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC LIMIT 5000",
+      "reference_sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY sum(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 3743.3,
+      "generated_rows": [
+        [
+          "2018-T3",
+          "Ladieswear",
+          533.64
+        ],
+        [
+          "2018-T3",
+          "Divided",
+          194.19
+        ],
+        [
+          "2018-T3",
+          "Menswear",
+          58.5
+        ],
+        [
+          "2018-T4",
+          "Ladieswear",
+          3392.83
+        ],
+        [
+          "2018-T4",
+          "Divided",
+          1203.42
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2018-T3",
+          "Ladieswear",
+          533.64
+        ],
+        [
+          "2018-T3",
+          "Divided",
+          194.19
+        ],
+        [
+          "2018-T3",
+          "Menswear",
+          58.5
+        ],
+        [
+          "2018-T4",
+          "Ladieswear",
+          3392.83
+        ],
+        [
+          "2018-T4",
+          "Divided",
+          1203.42
+        ]
+      ]
+    },
+    {
+      "id": "t50",
+      "question": "Quels sont les 10 jours où l'on a le plus vendu ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.full_date AS jour, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
+      "reference_sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2573.4,
+      "generated_rows": [
+        [
+          "2019-09-28",
+          9885
+        ],
+        [
+          "2020-04-11",
+          8301
+        ],
+        [
+          "2019-11-29",
+          7423
+        ],
+        [
+          "2018-09-29",
+          7314
+        ],
+        [
+          "2018-11-23",
+          6901
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-09-28",
+          9885
+        ],
+        [
+          "2020-04-11",
+          8301
+        ],
+        [
+          "2019-11-29",
+          7423
+        ],
+        [
+          "2018-09-29",
+          7314
+        ],
+        [
+          "2018-11-23",
+          6901
+        ]
+      ]
+    },
+    {
+      "id": "t51",
+      "question": "Quelles couleurs reculent le plus ce mois-ci par rapport au mois dernier ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY a.colour_group_name HAVING COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC LIMIT 10",
+      "reference_sql": "SELECT a.colour_group_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC NULLS LAST LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2470.0,
+      "generated_rows": [
+        [
+          "Other Yellow",
+          126,
+          15,
+          -88.1
+        ],
+        [
+          "Other Orange",
+          116,
+          25,
+          -78.4
+        ],
+        [
+          "Other Pink",
+          166,
+          36,
+          -78.3
+        ],
+        [
+          "Light Yellow",
+          472,
+          115,
+          -75.6
+        ],
+        [
+          "Other Green",
+          45,
+          11,
+          -75.6
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Other Yellow",
+          126,
+          15,
+          -88.1
+        ],
+        [
+          "Other Orange",
+          116,
+          25,
+          -78.4
+        ],
+        [
+          "Other Pink",
+          166,
+          36,
+          -78.3
+        ],
+        [
+          "Light Yellow",
+          472,
+          115,
+          -75.6
+        ],
+        [
+          "Other Green",
+          45,
+          11,
+          -75.6
+        ]
+      ]
+    },
+    {
+      "id": "t52",
+      "question": "Quelle est la répartition du chiffre d'affaires par canal en 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
+      "reference_sql": "SELECT ch.channel_label, round(sum(f.price), 2) AS ca, round(100.0 * sum(f.price) / sum(sum(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales f JOIN dim_channel ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2154.6,
+      "generated_rows": [
+        [
+          "Canal 1",
+          3232.37,
+          21.9
+        ],
+        [
+          "Canal 2",
+          11496.77,
+          78.1
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Canal 1",
+          3232.37,
+          21.9
+        ],
+        [
+          "Canal 2",
+          11496.77,
+          78.1
+        ]
+      ]
+    }
+  ]
+}

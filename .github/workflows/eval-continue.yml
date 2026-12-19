@@ -1,0 +1,25 @@
+# Évaluation continue (US-11) : contrôle de la dernière mesure Ragas / execution accuracy consignée dans le dépôt.
+# La CI ne peut joindre ni la base ni le LLM : les mesures sont faites sur le PC de l'équipe (tâche planifiée,
+# scripts/eval_continu.py --run-all) puis commitées. Ce job échoue si la dernière mesure est sous les seuils,
+# en régression, ou plus vieille que 14 jours. Aucun appel réseau, aucune clé.
+name: eval-continue
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # chaque lundi à 6 h UTC : rappelle si la mesure hebdomadaire n'a pas été faite
+  workflow_dispatch:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Seuils et fraîcheur de la dernière évaluation
+        run: python scripts/eval_continu.py --gate
