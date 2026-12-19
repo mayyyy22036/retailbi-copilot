@@ -95,14 +95,26 @@ def main() -> int:
                 ref.raise_for_status()
                 ref_rows = ref.json()["rows"]
                 correct = got["rows"] is not None and same_result(got["rows"], ref_rows)
-            results.append({"id": item["id"], "question": item["question"], "correct": correct,
-                            "generated_sql": got["sql"], "reference_sql": item["sql"], "error": got["error"],
-                            "rejections": got["rejections"], "timings": got["timings"],
-                            "client_total_ms": got.get("client_total_ms"),
-                            "generated_rows": (got["rows"] or [])[:5], "reference_rows": (ref_rows or [])[:5]})
+            results.append(
+                {
+                    "id": item["id"],
+                    "question": item["question"],
+                    "correct": correct,
+                    "generated_sql": got["sql"],
+                    "reference_sql": item["sql"],
+                    "error": got["error"],
+                    "rejections": got["rejections"],
+                    "timings": got["timings"],
+                    "client_total_ms": got.get("client_total_ms"),
+                    "generated_rows": (got["rows"] or [])[:5],
+                    "reference_rows": (ref_rows or [])[:5],
+                }
+            )
             mark = "OK  " if correct else "FAUX"
-            print(f"{mark} {item['id']}  {item['question'][:70]}" + (f"  [{got['error']}]" if got["error"] else ""),
-                  flush=True)
+            print(
+                f"{mark} {item['id']}  {item['question'][:70]}" + (f"  [{got['error']}]" if got["error"] else ""),
+                flush=True,
+            )
 
     n = len(results)
     n_ok = sum(r["correct"] for r in results)
@@ -115,11 +127,14 @@ def main() -> int:
         "ttft_ms_median": round(statistics.median(ttfts), 1) if ttfts else None,
         "total_ms_median": round(statistics.median(totals), 1) if totals else None,
         "total_ms_p95": round(statistics.quantiles(totals, n=20)[18], 1) if len(totals) >= 2 else None,
-        "golden_validated_by_human": json.loads(Path(args.golden).read_text(encoding="utf-8")).get("validated_by_human"),
+        "golden_validated_by_human": json.loads(Path(args.golden).read_text(encoding="utf-8")).get(
+            "validated_by_human"
+        ),
     }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(json.dumps({"summary": summary, "results": results}, ensure_ascii=False, indent=2),
-                              encoding="utf-8")
+    Path(args.out).write_text(
+        json.dumps({"summary": summary, "results": results}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print("\nRésumé :", json.dumps(summary, ensure_ascii=False))
     print(f"Détail : {args.out}")
     return 0

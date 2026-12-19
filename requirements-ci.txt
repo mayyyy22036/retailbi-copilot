@@ -1,0 +1,20 @@
+# Dépendances LÉGÈRES de la CI (séance 6) : ni torch, ni sentence-transformers, ni LLM.
+# Les tests remplacent Qdrant, bge-m3, le reranker, le LLM et PostgreSQL par des doublures.
+# Outils épinglés (versions testées) : mêmes résultats ruff/mypy/pytest en local et dans la CI.
+fastapi>=0.115
+sse-starlette>=2.1
+pydantic>=2.7
+httpx>=0.27
+sqlglot>=25
+qdrant-client==1.9.2
+pyyaml>=6.0
+numpy>=1.26
+pandas>=2.1
+asyncpg>=0.29
+sqlalchemy[asyncio]>=2.0,<2.2
+python-dotenv>=1.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+ruff==0.17.7
+mypy==2.5.0

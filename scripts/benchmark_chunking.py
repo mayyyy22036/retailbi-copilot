@@ -82,7 +82,9 @@ def parse_config(spec: str) -> Config:
             return Config("recursive", size, size, overlap)
     except (IndexError, ValueError):
         pass
-    raise argparse.ArgumentTypeError(f"configuration invalide : '{spec}' (ex. parent:128:1024, recursive:256, row ou hybrid:128:1024)")
+    raise argparse.ArgumentTypeError(
+        f"configuration invalide : '{spec}' (ex. parent:128:1024, recursive:256, row ou hybrid:128:1024)"
+    )
 
 
 def load_questions(path: Path) -> list[dict]:
@@ -206,7 +208,9 @@ def main() -> int:
     questions = load_questions(args.questions)
     embedder = load_embedder(args.embedder)
     if embedder.name.startswith("hash"):
-        print("ATTENTION : embedder 'hash' = test de plomberie. Ces chiffres ne mesurent pas la qualité du retrieval.\n")
+        print(
+            "ATTENTION : embedder 'hash' = test de plomberie. Ces chiffres ne mesurent pas la qualité du retrieval.\n"
+        )
 
     results = []
     for config in args.configs:

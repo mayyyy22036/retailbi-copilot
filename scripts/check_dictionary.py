@@ -62,8 +62,8 @@ def main() -> int:
         with path.open(encoding="utf-8", newline="") as handle:
             actual = next(csv.reader(handle))
         docs = documented.get(section, [])
-        missing = [c for c in actual if c not in docs]     # dans le fichier, pas dans le dictionnaire
-        extra = [c for c in docs if c not in actual]       # dans le dictionnaire, pas dans le fichier
+        missing = [c for c in actual if c not in docs]  # dans le fichier, pas dans le dictionnaire
+        extra = [c for c in docs if c not in actual]  # dans le dictionnaire, pas dans le fichier
         if missing or extra:
             problems += 1
             print(f"[ÉCART]   {filename}")

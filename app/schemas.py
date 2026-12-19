@@ -10,7 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    question: str = Field(min_length=3, max_length=500, examples=["Quelles couleurs se vendent le plus depuis 8 semaines ?"])
+    question: str = Field(
+        min_length=3, max_length=500, examples=["Quelles couleurs se vendent le plus depuis 8 semaines ?"]
+    )
     mode: Literal["auto", "sql", "doc"] = Field(
         default="auto",
         description="auto : le LLM choisit SQL ou documentation ; sql : chiffres seulement ; doc : RAG seul",
@@ -100,8 +102,13 @@ class ErrorEvent(BaseModel):
 
 
 EVENT_MODELS: dict[str, type[BaseModel]] = {
-    "retrieval": RetrievalEvent, "sql": SQLEvent, "sql_rejected": SQLRejectedEvent, "rows": RowsEvent,
-    "token": TokenEvent, "done": DoneEvent, "error": ErrorEvent,
+    "retrieval": RetrievalEvent,
+    "sql": SQLEvent,
+    "sql_rejected": SQLRejectedEvent,
+    "rows": RowsEvent,
+    "token": TokenEvent,
+    "done": DoneEvent,
+    "error": ErrorEvent,
 }
 
 

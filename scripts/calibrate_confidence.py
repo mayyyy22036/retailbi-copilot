@@ -66,12 +66,15 @@ def collect_pairs(engine, items: list[dict]) -> tuple[list[float], list[int], li
             scores.append(float(s))
             labels.append(1 if is_relevant(c.chunk_id, c.parent_id, gold_ids) else 0)
         top_s, top_c = ranked[0] if ranked else (float("nan"), None)
-        per_question.append({
-            "id": item.get("id"), "type": item.get("type"),
-            "top1": top_c.chunk_id if top_c else None,
-            "top1_pertinent": bool(top_c and is_relevant(top_c.chunk_id, top_c.parent_id, gold_ids)),
-            "top1_raw": float(top_s),
-        })
+        per_question.append(
+            {
+                "id": item.get("id"),
+                "type": item.get("type"),
+                "top1": top_c.chunk_id if top_c else None,
+                "top1_pertinent": bool(top_c and is_relevant(top_c.chunk_id, top_c.parent_id, gold_ids)),
+                "top1_raw": float(top_s),
+            }
+        )
     return scores, labels, per_question
 
 
@@ -109,7 +112,9 @@ def main() -> int:
         "reranker": getattr(engine.reranker, "name", "?"),
         "golden": args.golden.name,
         "date": dt.date.today().isoformat(),
-        "n_pairs": len(labels), "n_pos": n_pos, "n_neg": n_neg,
+        "n_pairs": len(labels),
+        "n_pos": n_pos,
+        "n_neg": n_neg,
         "auc_raw": round(auc(scores, labels), 4),
         "median_raw_pertinent": round(statistics.median(pos_raw), 4),
         "median_raw_non_pertinent": round(statistics.median(neg_raw), 4),
@@ -118,16 +123,20 @@ def main() -> int:
         "pertinents_au_dessus_0_70": round(sum(p >= 0.70 for p in pos_cal) / n_pos, 4),
         "non_pertinents_au_dessus_0_70": round(sum(p >= 0.70 for p in neg_cal) / n_neg, 4),
         "top1_pertinent": f"{sum(q['top1_pertinent'] for q in per_q if q['type'] != 'hors_corpus')}"
-                          f"/{sum(q['type'] != 'hors_corpus' for q in per_q)}",
+        f"/{sum(q['type'] != 'hors_corpus' for q in per_q)}",
         "note": "Platt sur logit(score brut). Labels : chunk exact pour les lignes de tableau, section parente pour la prose. Golden rédigé par l'assistant,"
-                " à relire (validated_by_human). Petit échantillon : calibration indicative.",
+        " à relire (validated_by_human). Petit échantillon : calibration indicative.",
     }
 
     print()
     print(f"AUC du reranker (brut)            : {report['auc_raw']}")
-    print(f"Médiane brute     pertinent / non : {report['median_raw_pertinent']} / {report['median_raw_non_pertinent']}")
-    print(f"Médiane calibrée  pertinent / non : {report['median_calibre_pertinent']} / "
-          f"{report['median_calibre_non_pertinent']}")
+    print(
+        f"Médiane brute     pertinent / non : {report['median_raw_pertinent']} / {report['median_raw_non_pertinent']}"
+    )
+    print(
+        f"Médiane calibrée  pertinent / non : {report['median_calibre_pertinent']} / "
+        f"{report['median_calibre_non_pertinent']}"
+    )
     print(f"Pertinents >= 0,70 après calibration     : {report['pertinents_au_dessus_0_70']:.0%}")
     print(f"Non pertinents >= 0,70 après calibration : {report['non_pertinents_au_dessus_0_70']:.0%}")
     print(f"Top-1 pertinent (hors questions hors corpus) : {report['top1_pertinent']}")
@@ -135,8 +144,10 @@ def main() -> int:
     print()
     print(f"{'question':8} {'top-1':38} {'pertinent':9} {'brut':>7} {'calibré':>8}")
     for q in per_q:
-        print(f"{q['id']:8} {str(q['top1'])[:38]:38} {'oui' if q['top1_pertinent'] else 'non':9} "
-              f"{q['top1_raw']:7.4f} {calibrate(q['top1_raw'], cal):8.2%}")
+        print(
+            f"{q['id']:8} {str(q['top1'])[:38]:38} {'oui' if q['top1_pertinent'] else 'non':9} "
+            f"{q['top1_raw']:7.4f} {calibrate(q['top1_raw'], cal):8.2%}"
+        )
     report["questions"] = per_q
 
     if args.dry_run:

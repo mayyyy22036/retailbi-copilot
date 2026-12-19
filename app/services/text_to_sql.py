@@ -100,29 +100,39 @@ def format_extracts(contexts: Sequence[str]) -> str:
     return "\n\n".join(f"[{i}] {c}" for i, c in enumerate(contexts, start=1)) or "(aucun extrait)"
 
 
-def build_sql_messages(question: str, contexts: Sequence[str], previous: str | None = None,
-                       error: str | None = None) -> list[dict]:
+def build_sql_messages(
+    question: str, contexts: Sequence[str], previous: str | None = None, error: str | None = None
+) -> list[dict]:
     user = f"Extraits du corpus (définitions de KPI) :\n\n{format_extracts(contexts)}\n\nQuestion : {question}"
     messages = [{"role": "system", "content": SQL_SYSTEM_PROMPT}, {"role": "user", "content": user}]
     if previous is not None:
         messages.append({"role": "assistant", "content": f"```sql\n{previous}\n```"})
-        messages.append({"role": "user", "content": f"Cette requête a été refusée : {error}\n"
-                                                    "Corrige-la en respectant les consignes."})
+        messages.append(
+            {
+                "role": "user",
+                "content": f"Cette requête a été refusée : {error}\nCorrige-la en respectant les consignes.",
+            }
+        )
     return messages
 
 
-def build_answer_messages(question: str, sql: str, columns: Sequence[str], rows: Sequence[Sequence[Any]],
-                          total_rows: int) -> list[dict]:
+def build_answer_messages(
+    question: str, sql: str, columns: Sequence[str], rows: Sequence[Sequence[Any]], total_rows: int
+) -> list[dict]:
     shown = [dict(zip(columns, r)) for r in rows[:MAX_ROWS_TO_LLM]]
     note = f" (les {MAX_ROWS_TO_LLM} premières sur {total_rows})" if total_rows > MAX_ROWS_TO_LLM else ""
-    user = (f"Question : {question}\n\nRequête exécutée :\n{sql}\n\n"
-            f"Résultat{note} :\n{json.dumps(shown, ensure_ascii=False, default=str)}")
+    user = (
+        f"Question : {question}\n\nRequête exécutée :\n{sql}\n\n"
+        f"Résultat{note} :\n{json.dumps(shown, ensure_ascii=False, default=str)}"
+    )
     return [{"role": "system", "content": ANSWER_SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 
 def build_doc_messages(question: str, contexts: Sequence[str]) -> list[dict]:
-    return [{"role": "system", "content": DOC_SYSTEM_PROMPT},
-            {"role": "user", "content": f"Extraits du corpus :\n\n{format_extracts(contexts)}\n\nQuestion : {question}"}]
+    return [
+        {"role": "system", "content": DOC_SYSTEM_PROMPT},
+        {"role": "user", "content": f"Extraits du corpus :\n\n{format_extracts(contexts)}\n\nQuestion : {question}"},
+    ]
 
 
 async def collect(llm: LLM, messages: list[dict]) -> str:
@@ -155,8 +165,9 @@ class ReaderExecutor:
 # Service
 # --------------------------------------------------------------------------- #
 class CopilotService:
-    def __init__(self, retrieve: RetrieveFn, llm: LLM, executor: SQLExecutor, *,
-                 max_rows: int = DEFAULT_MAX_ROWS) -> None:
+    def __init__(
+        self, retrieve: RetrieveFn, llm: LLM, executor: SQLExecutor, *, max_rows: int = DEFAULT_MAX_ROWS
+    ) -> None:
         self.retrieve, self.llm, self.executor, self.max_rows = retrieve, llm, executor, max_rows
 
     async def stream(self, question: str, mode: str = "auto") -> AsyncIterator[dict]:
@@ -175,8 +186,12 @@ class CopilotService:
             return
         lap("retrieval_ms", t0)
         contexts = list(retrieval.get("contexts", []))
-        yield {"type": "retrieval", "chunks": retrieval.get("chunks", []), "contexts": contexts,
-               "timings": retrieval.get("timings", {})}
+        yield {
+            "type": "retrieval",
+            "chunks": retrieval.get("chunks", []),
+            "contexts": contexts,
+            "timings": retrieval.get("timings", {}),
+        }
 
         # 2. Génération + validation du SQL (une correction autorisée)
         validated: ValidatedSQL | None = None
@@ -209,31 +224,50 @@ class CopilotService:
                 except Exception as exc:  # noqa: BLE001
                     root = getattr(exc, "orig", None) or exc.__cause__ or exc
                     if isinstance(exc, (OSError, asyncio.TimeoutError)) or isinstance(root, OSError):
-                        yield {"type": "error", "stage": "database",
-                               "message": f"Base PostgreSQL injoignable : {type(root).__name__}"}
+                        yield {
+                            "type": "error",
+                            "stage": "database",
+                            "message": f"Base PostgreSQL injoignable : {type(root).__name__}",
+                        }
                         return
                     reason = (str(root).splitlines() or [""])[0][:300]
-                    yield {"type": "sql_rejected", "attempt": attempt, "sql": validated.sql,
-                           "reason": f"Erreur PostgreSQL : {reason}"}
+                    yield {
+                        "type": "sql_rejected",
+                        "attempt": attempt,
+                        "sql": validated.sql,
+                        "reason": f"Erreur PostgreSQL : {reason}",
+                    }
                     previous, error, validated = validated.sql, f"Erreur PostgreSQL : {reason}", None
                     continue
                 lap("sql_exec_ms", t1)
                 break
             lap("sql_total_ms", t0)
             if validated is None and previous is not None and not no_sql:
-                yield {"type": "error", "stage": "sql",
-                       "message": f"Impossible d'écrire une requête valide : {error}"}
+                yield {"type": "error", "stage": "sql", "message": f"Impossible d'écrire une requête valide : {error}"}
                 return
             if mode == "sql" and validated is None:
-                yield {"type": "error", "stage": "sql",
-                       "message": "Cette question ne demande pas de chiffre tiré des données."}
+                yield {
+                    "type": "error",
+                    "stage": "sql",
+                    "message": "Cette question ne demande pas de chiffre tiré des données.",
+                }
                 return
 
         if validated is not None:
-            yield {"type": "sql", "sql": validated.sql, "tables": validated.tables,
-                   "limit": validated.limit, "limit_added": validated.limit_added}
-            yield {"type": "rows", "columns": columns, "rows": rows, "row_count": len(rows),
-                   "synthetic": "fact_stock" in validated.tables}
+            yield {
+                "type": "sql",
+                "sql": validated.sql,
+                "tables": validated.tables,
+                "limit": validated.limit,
+                "limit_added": validated.limit_added,
+            }
+            yield {
+                "type": "rows",
+                "columns": columns,
+                "rows": rows,
+                "row_count": len(rows),
+                "synthetic": "fact_stock" in validated.tables,
+            }
             messages = build_answer_messages(question, validated.sql, columns, rows, len(rows))
         else:
             messages = build_doc_messages(question, contexts)
@@ -252,8 +286,13 @@ class CopilotService:
             return
         lap("answer_ms", t0)
         timings["total_ms"] = round((time.perf_counter() - started) * 1000, 1)
-        yield {"type": "done", "answer": "".join(parts).strip(), "kind": "sql" if validated else "doc",
-               "sql": validated.sql if validated else None, "timings": timings}
+        yield {
+            "type": "done",
+            "answer": "".join(parts).strip(),
+            "kind": "sql" if validated else "doc",
+            "sql": validated.sql if validated else None,
+            "timings": timings,
+        }
 
 
 def make_rag_retrieve(engine: Any) -> RetrieveFn:
@@ -262,10 +301,17 @@ def make_rag_retrieve(engine: Any) -> RetrieveFn:
     async def retrieve(question: str) -> dict:
         result = await asyncio.to_thread(engine.retrieve, question)
         return {
-            "chunks": [{"chunk_id": c.chunk_id, "doc_id": c.doc_id, "section": c.section,
-                        "parent_id": getattr(c, "parent_id", None),
-                        "content": c.content, "scores": {k: round(v, 4) for k, v in c.scores.items()}}
-                       for c in result.reranked],
+            "chunks": [
+                {
+                    "chunk_id": c.chunk_id,
+                    "doc_id": c.doc_id,
+                    "section": c.section,
+                    "parent_id": getattr(c, "parent_id", None),
+                    "content": c.content,
+                    "scores": {k: round(v, 4) for k, v in c.scores.items()},
+                }
+                for c in result.reranked
+            ],
             "contexts": engine.build_contexts(result.reranked),
             "timings": {k: round(v, 1) for k, v in result.timings.items()},
         }

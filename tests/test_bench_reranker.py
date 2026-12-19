@@ -33,12 +33,16 @@ def cand(cid, parent, text):
 def test_evaluate_computes_quality_and_latency():
     bench, cal = load("bench_reranker"), load("calibrate_confidence")
     cases = [
-        {"id": "g09", "question": "q", "gold": {"g-s06-c01"},
-         "cands": [cand("x-s01-c00", "x-s01", "autre"), cand("g-s06-c01", "g-s06", "bon")]},
+        {
+            "id": "g09",
+            "question": "q",
+            "gold": {"g-s06-c01"},
+            "cands": [cand("x-s01-c00", "x-s01", "autre"), cand("g-s06-c01", "g-s06", "bon")],
+        },
         {"id": "g06", "question": "q", "gold": set(), "cands": [cand("x-s02-c00", "x-s02", "autre")]},
     ]
     out = bench.evaluate(FakeVariant(), cases, 2, cal.is_relevant, auc)
-    assert out["hit_at_1"] == 1.0 and out["mrr_at_5"] == 1.0      # hors corpus exclu de Hit@1 / MRR
+    assert out["hit_at_1"] == 1.0 and out["mrr_at_5"] == 1.0  # hors corpus exclu de Hit@1 / MRR
     assert out["auc"] == 1.0
     assert out["top1"] == {"g09": "g-s06-c01", "g06": "x-s02-c00"}
     assert out["latence_mediane_ms"] >= 0

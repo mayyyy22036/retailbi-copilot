@@ -60,3 +60,5 @@ postgres_data/
 .vscode/
 .DS_Store
 Thumbs.db
+
+.venv-ci/

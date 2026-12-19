@@ -46,7 +46,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--type-objet", help="filtre : kpi | colonne | regle")
     parser.add_argument("--table", help="filtre sur la table concernée")
     parser.add_argument("--doc-id", help="filtre sur un document")
-    parser.add_argument("--parent", action="store_true", help="affiche le parent (section complète) au lieu de l'extrait")
+    parser.add_argument(
+        "--parent", action="store_true", help="affiche le parent (section complète) au lieu de l'extrait"
+    )
     return parser.parse_args()
 
 
@@ -59,7 +61,8 @@ def main() -> int:
     if args.collection not in names:
         logger.error(
             "Collection '%s' introuvable. Lance d'abord : python scripts/ingest.py (collections présentes : %s)",
-            args.collection, sorted(names) or "aucune",
+            args.collection,
+            sorted(names) or "aucune",
         )
         return 2
     total = client.count(args.collection, exact=True).count
@@ -79,8 +82,16 @@ def main() -> int:
     )
     latency_ms = (time.perf_counter() - started) * 1000
 
-    active = {k: v for k, v in (("category", args.category), ("type_objet", args.type_objet),
-                                ("table", args.table), ("doc_id", args.doc_id)) if v}
+    active = {
+        k: v
+        for k, v in (
+            ("category", args.category),
+            ("type_objet", args.type_objet),
+            ("table", args.table),
+            ("doc_id", args.doc_id),
+        )
+        if v
+    }
     print("\n" + "=" * 80)
     print(f"Question : {args.query}")
     print(f"Collection : {args.collection} ({total} points) | Modèle : {embedder.name}")
@@ -93,17 +104,26 @@ def main() -> int:
 
     stored = results[0].payload.get("embedder")
     if stored and stored != embedder.name:
-        logger.warning("Les chunks ont été vectorisés avec '%s' mais la requête utilise '%s' : scores sans valeur.",
-                       stored, embedder.name)
+        logger.warning(
+            "Les chunks ont été vectorisés avec '%s' mais la requête utilise '%s' : scores sans valeur.",
+            stored,
+            embedder.name,
+        )
 
     for rank, hit in enumerate(results, start=1):
         p = hit.payload or {}
         print(f"\n[Rang {rank}] Score cosinus : {hit.score:.4f}")
-        print(f"  Source : {p.get('source')} | doc_id : {p.get('doc_id')} | page : {p.get('page')} | catégorie : {p.get('category')}")
+        print(
+            f"  Source : {p.get('source')} | doc_id : {p.get('doc_id')} | page : {p.get('page')} | catégorie : {p.get('category')}"
+        )
         print(f"  Section : {p.get('section')} | chunk_id : {p.get('chunk_id')}")
         text = p.get("parent_content") if args.parent else p.get("content", "")
         text = (text or "").strip()
-        print("  " + ("Parent : " if args.parent else "Extrait : ") + (text if args.parent else text[:250].replace("\n", " ") + ("..." if len(text) > 250 else "")))
+        print(
+            "  "
+            + ("Parent : " if args.parent else "Extrait : ")
+            + (text if args.parent else text[:250].replace("\n", " ") + ("..." if len(text) > 250 else ""))
+        )
     print("\n" + "=" * 80 + "\n")
     return 0
 

@@ -46,9 +46,9 @@ def test_fit_platt_lifts_well_ranked_but_low_scores():
     cal = {"method": "platt", "a": a, "b": b}
     pos = sorted(conf.calibrate(s, cal) for s, y in zip(scores, labels) if y)
     neg = sorted(conf.calibrate(s, cal) for s, y in zip(scores, labels) if not y)
-    assert a > 0                                   # fonction croissante : l'ordre est conservé
-    assert pos[len(pos) // 2] > 0.7                # un bon extrait typique passe au-dessus de 0,70
-    assert neg[len(neg) // 2] < 0.05               # un mauvais extrait typique reste très bas
+    assert a > 0  # fonction croissante : l'ordre est conservé
+    assert pos[len(pos) // 2] > 0.7  # un bon extrait typique passe au-dessus de 0,70
+    assert neg[len(neg) // 2] < 0.05  # un mauvais extrait typique reste très bas
 
 
 def test_calibration_keeps_order():
@@ -84,12 +84,22 @@ def test_load_calibration_reads_file(tmp_path, monkeypatch):
 
 
 def test_citations_use_calibration_when_present(monkeypatch):
-    chunks = [{"chunk_id": "g-s18-c01", "doc_id": "glossaire_kpi", "section": "Marge brute — non calculable",
-               "parent_id": "g-s18", "content": "La marge brute ne peut pas être calculée.", "scores": {"cross": 0.06}}]
+    chunks = [
+        {
+            "chunk_id": "g-s18-c01",
+            "doc_id": "glossaire_kpi",
+            "section": "Marge brute — non calculable",
+            "parent_id": "g-s18",
+            "content": "La marge brute ne peut pas être calculée.",
+            "scores": {"cross": 0.06},
+        }
+    ]
     monkeypatch.setattr(chat_v1, "load_calibration", lambda: {"method": "platt", "a": 1.0, "b": 4.0})
-    cit = chat_v1.build_citations(chunks, ["## Marge brute — non calculable\n\nLa marge brute ne peut pas être calculée."])
+    cit = chat_v1.build_citations(
+        chunks, ["## Marge brute — non calculable\n\nLa marge brute ne peut pas être calculée."]
+    )
     assert cit[0]["metadata"]["score_kind"] == "cross-encoder-calibre"
-    assert cit[0]["metadata"]["raw_scores"]["cross"] == 0.06          # le score brut reste visible
+    assert cit[0]["metadata"]["raw_scores"]["cross"] == 0.06  # le score brut reste visible
     assert cit[0]["score"] == pytest.approx(conf.sigmoid(conf.logit(0.06) + 4.0), abs=1e-4)
     monkeypatch.setattr(chat_v1, "load_calibration", lambda: None)
     cit = chat_v1.build_citations(chunks, ["## Marge brute — non calculable\n\nx"])
@@ -109,11 +119,13 @@ def test_collect_pairs_labels_by_parent_section():
         retrieve=lambda q: SimpleNamespace(fused=fused),
         reranker=SimpleNamespace(predict=lambda pairs: [0.2 if "glossaire" in p[1] else 0.01 for p in pairs]),
     )
-    items = [{"id": "g09", "type": "factuel", "question": "panier ?", "ground_truth_contexts": ["glossaire_kpi-s06-c01"]},
-             {"id": "g06", "type": "hors_corpus", "question": "magasins ?", "ground_truth_contexts": []}]
+    items = [
+        {"id": "g09", "type": "factuel", "question": "panier ?", "ground_truth_contexts": ["glossaire_kpi-s06-c01"]},
+        {"id": "g06", "type": "hors_corpus", "question": "magasins ?", "ground_truth_contexts": []},
+    ]
     scores, labels, per_q = script.collect_pairs(engine, items)
     assert scores == [0.2, 0.01, 0.2, 0.01]
-    assert labels == [1, 0, 0, 0]          # c00 compte : même section parente que la référence c01
+    assert labels == [1, 0, 0, 0]  # c00 compte : même section parente que la référence c01
     assert per_q[0]["top1_pertinent"] is True and per_q[1]["top1_pertinent"] is False
 
 
@@ -139,7 +151,7 @@ def test_fit_platt_does_not_diverge_on_very_low_overlapping_scores():
     cal = {"method": "platt", "a": a, "b": b}
     out = [conf.calibrate(s, cal) for s in sorted(scores)]
     assert out == sorted(out)
-    assert len({round(v, 2) for v in out}) > 20          # une vraie échelle, pas deux marches
+    assert len({round(v, 2) for v in out}) > 20  # une vraie échelle, pas deux marches
     mean_pos = sum(conf.calibrate(s, cal) for s in pos) / len(pos)
     assert 0.3 < mean_pos < 0.9
 

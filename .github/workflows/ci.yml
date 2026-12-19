@@ -1,0 +1,108 @@
+# Porte de qualité RetailBI-Copilot (séance 6) : Lint -> Typecheck -> Tests (+ hygiène, frontend).
+# Bloque la fusion sur main si une étape échoue (règle de protection de branche sur GitHub).
+name: CI - Qualité RetailBI-Copilot
+
+on:
+  push:
+    branches: ["main", "develop", "feat/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.11"
+  PRELOAD_RAG: "0"
+  PYTHONUTF8: "1"
+
+jobs:
+  lint:
+    name: 1. Lint et format (Ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer Ruff (même version qu'en local)
+        run: pip install "$(grep -E '^ruff==' requirements-ci.txt)"
+      - name: ruff check .
+        run: ruff check . --output-format=github
+      - name: ruff format --check .
+        run: ruff format --check .
+
+  typecheck:
+    name: 2. Typage statique (Mypy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - run: pip install -r requirements-ci.txt
+      - name: mypy app/
+        run: mypy app
+
+  hygiene:
+    name: 3. Aucun secret commité
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Secrets et données de test
+        run: python scripts/check_repo.py
+
+  tests:
+    name: 4. Pytest async + couverture >= 80 %
+    needs: [lint, typecheck, hygiene]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - run: pip install -r requirements-ci.txt
+      - name: pytest (aucun réseau, aucun vrai LLM)
+        run: >-
+          pytest -v --durations=5
+          --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+      - name: Rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  frontend:
+    name: 5. Frontend (ESLint, TypeScript, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000

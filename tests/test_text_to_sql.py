@@ -21,8 +21,10 @@ from app.services.text_to_sql import (
     to_jsonable,
 )
 
-GOOD_SQL = "```sql\nSELECT a.colour_group_name, count(*) AS units FROM fact_sales f " \
-           "JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 3\n```"
+GOOD_SQL = (
+    "```sql\nSELECT a.colour_group_name, count(*) AS units FROM fact_sales f "
+    "JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 3\n```"
+)
 
 
 def make_executor(columns=("colour_group_name", "units"), rows=(["Black", 120], ["White", 80])):
@@ -119,8 +121,10 @@ async def test_two_rejections_end_with_an_error_event():
 async def test_postgres_error_triggers_a_correction():
     llm = ScriptedLLM(GOOD_SQL, GOOD_SQL, "Réponse.")
     executor = make_executor()
-    executor.run.side_effect = [RuntimeError("column reference \"article_id\" is ambiguous"),
-                                (["colour_group_name", "units"], [["Black", 1]])]
+    executor.run.side_effect = [
+        RuntimeError('column reference "article_id" is ambiguous'),
+        (["colour_group_name", "units"], [["Black", 1]]),
+    ]
     events = await run(CopilotService(fake_retrieve, llm, executor))
     assert types(events) == ["retrieval", "sql_rejected", "sql", "rows", "token", "done"]
     assert "ambiguous" in events[1]["reason"]
@@ -206,8 +210,7 @@ def test_rag_adapter_formats_engine_output():
 
     from app.services.text_to_sql import make_rag_retrieve
 
-    chunk = SimpleNamespace(chunk_id="c1", doc_id="d1", section="Panier", content="txt",
-                            scores={"cross": 0.912345})
+    chunk = SimpleNamespace(chunk_id="c1", doc_id="d1", section="Panier", content="txt", scores={"cross": 0.912345})
     engine = SimpleNamespace(
         retrieve=lambda q: SimpleNamespace(reranked=[chunk], timings={"retrieval_ms": 10.04}),
         build_contexts=lambda chunks: ["## Panier\n\ntxt"],
