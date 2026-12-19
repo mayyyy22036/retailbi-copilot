@@ -48,7 +48,7 @@ def main() -> None:
     args = parser.parse_args()
 
     paths = {name: args.raw_dir / name for name in (TRANSACTIONS, ARTICLES, CUSTOMERS)}
-    for name, path in paths.items():
+    for _name, path in paths.items():
         if not path.exists():
             fail(f"fichier introuvable : {path}. Télécharge-le depuis Kaggle (voir data/raw/README.md).")
 

@@ -102,8 +102,9 @@ def test_catalog_matches_sql_schema():
     for table, cols in TABLES.items():
         block = re.search(rf"create table retail\.{table} \((.*?)\n\);", sql, re.DOTALL)
         assert block, table
-        declared = re.findall(r"^\s+([a-z_]+)\s+(?:integer|bigint|smallint|text|date|boolean|numeric)",
-                              block.group(1), re.MULTILINE)
+        declared = re.findall(
+            r"^\s+([a-z_]+)\s+(?:integer|bigint|smallint|text|date|boolean|numeric)", block.group(1), re.MULTILINE
+        )
         assert declared == [c for c, _, _ in cols], table
 
 

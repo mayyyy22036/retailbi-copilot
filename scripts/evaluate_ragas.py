@@ -27,8 +27,8 @@ import hashlib
 import json
 import logging
 import math
-import statistics
 import os
+import statistics
 import sys
 import warnings
 from pathlib import Path
@@ -48,7 +48,7 @@ from app.services.rag_engine import (  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING, format="%(asctime)s [%(levelname)s] %(message)s")
 warnings.filterwarnings("ignore", category=DeprecationWarning)
-os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")   # pas de télémétrie Ragas
+os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")  # pas de télémétrie Ragas
 
 METRICS = ("faithfulness", "answer_relevancy", "context_recall")
 
@@ -63,8 +63,9 @@ def is_refusal(answer: str) -> bool:
 PROMPT_VERSION = hashlib.sha1(SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:8]
 
 
-async def generate_answers(engine: RAGEngine, items: list[dict], pause: float, path: Path,
-                           previous: list[dict]) -> list[dict]:
+async def generate_answers(
+    engine: RAGEngine, items: list[dict], pause: float, path: Path, previous: list[dict]
+) -> list[dict]:
     """Génère les réponses manquantes et sauvegarde après CHAQUE question.
 
     Si le quota du LLM est atteint, les réponses déjà obtenues restent dans ``path`` :
@@ -77,24 +78,34 @@ async def generate_answers(engine: RAGEngine, items: list[dict], pause: float, p
         print(f"Reprise : {len(rows)} réponse(s) déjà faites avec ce prompt, {len(todo)} à générer.")
     if not todo:
         return rows
-    engine.retrieve("échauffement")   # chargement des modèles, hors chronométrage
+    engine.retrieve("échauffement")  # chargement des modèles, hors chronométrage
     path.parent.mkdir(parents=True, exist_ok=True)
     for n, item in enumerate(todo):
         if n and pause:
-            await asyncio.sleep(pause)   # évite les 429 du plan gratuit, qui faussent la latence mesurée
+            await asyncio.sleep(pause)  # évite les 429 du plan gratuit, qui faussent la latence mesurée
         print(f"-> {item['id']} : {item['question']}")
         try:
             done = await engine.answer(item["question"])
         except QuotaExceededError as exc:
             print(f"\nARRÊT : {exc}")
-            print(f"{len(rows)} réponse(s) sauvegardée(s) dans {path}. Relance la même commande plus tard : "
-                  "le script reprendra à la question suivante.")
+            print(
+                f"{len(rows)} réponse(s) sauvegardée(s) dans {path}. Relance la même commande plus tard : "
+                "le script reprendra à la question suivante."
+            )
             sys.exit(3)
-        rows.append({
-            "id": item["id"], "type": item["type"], "question": item["question"],
-            "answer": done["answer"], "contexts": done["contexts"], "chunks": done["chunks"],
-            "reference": item["ground_truth"], "timings": done["timings"], "prompt_version": PROMPT_VERSION,
-        })
+        rows.append(
+            {
+                "id": item["id"],
+                "type": item["type"],
+                "question": item["question"],
+                "answer": done["answer"],
+                "contexts": done["contexts"],
+                "chunks": done["chunks"],
+                "reference": item["ground_truth"],
+                "timings": done["timings"],
+                "prompt_version": PROMPT_VERSION,
+            }
+        )
         order = {i["id"]: k for k, i in enumerate(items)}
         rows.sort(key=lambda r: order[r["id"]])
         path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -113,9 +124,14 @@ def judge_components(embedder_spec: str | None):
     provider = (os.getenv("LLM_PROVIDER") or "mistral").lower()
     base_url, key_var, default_model = PROVIDERS[provider]
     model = os.getenv("JUDGE_MODEL") or os.getenv("LLM_MODEL") or default_model
-    llm = ChatOpenAI(model=model, base_url=os.getenv("LLM_BASE_URL") or base_url,
-                     api_key=os.getenv(key_var, "") if key_var else "ollama",
-                     temperature=0, max_retries=6, timeout=120)
+    llm = ChatOpenAI(
+        model=model,
+        base_url=os.getenv("LLM_BASE_URL") or base_url,
+        api_key=os.getenv(key_var, "") if key_var else "ollama",
+        temperature=0,
+        max_retries=6,
+        timeout=120,
+    )
 
     embedder = load_embedder(embedder_spec)
 
@@ -135,23 +151,38 @@ def run_ragas(rows: list[dict], max_workers: int, embedder_spec: str | None) -> 
     from ragas.metrics import Faithfulness, LLMContextRecall, ResponseRelevancy
 
     llm, embeddings, judge = judge_components(embedder_spec)
-    dataset = EvaluationDataset.from_list([
-        {"user_input": r["question"], "response": r["answer"], "retrieved_contexts": r["contexts"] or [""],
-         "reference": r["reference"]}
-        for r in rows
-    ])
+    dataset = EvaluationDataset.from_list(
+        [
+            {
+                "user_input": r["question"],
+                "response": r["answer"],
+                "retrieved_contexts": r["contexts"] or [""],
+                "reference": r["reference"],
+            }
+            for r in rows
+        ]
+    )
     result = evaluate(
         dataset,
         metrics=[Faithfulness(), ResponseRelevancy(), LLMContextRecall()],
-        llm=llm, embeddings=embeddings,
+        llm=llm,
+        embeddings=embeddings,
         run_config=RunConfig(max_workers=max_workers, timeout=180, max_retries=10, max_wait=60),
         show_progress=True,
     )
     frame = result.to_pandas()  # une ligne par question, dans l'ordre de ``rows``
     scores = []
     for _, rec in frame.iterrows():
-        scores.append({m: (None if rec.get(m) is None or (isinstance(rec.get(m), float) and math.isnan(rec.get(m)))
-                           else round(float(rec.get(m)), 3)) for m in METRICS})
+        scores.append(
+            {
+                m: (
+                    None
+                    if rec.get(m) is None or (isinstance(rec.get(m), float) and math.isnan(rec.get(m)))
+                    else round(float(rec.get(m)), 3)
+                )
+                for m in METRICS
+            }
+        )
     return scores, judge
 
 
@@ -167,7 +198,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "eval_ragas.json")
     parser.add_argument("--limit", type=int, default=None, help="nombre de questions (défaut : toutes)")
     parser.add_argument("--reuse-answers", action="store_true", help="ne régénère pas les réponses")
-    parser.add_argument("--max-workers", type=int, default=1, help="appels simultanés au juge (1 en plan gratuit : Groq/Mistral limitent le débit)")
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        default=1,
+        help="appels simultanés au juge (1 en plan gratuit : Groq/Mistral limitent le débit)",
+    )
     parser.add_argument("--pause", type=float, default=5.0, help="pause entre deux questions, en secondes")
     parser.add_argument("--embedder", default=None)
     parser.add_argument("--reranker", default=None)
@@ -205,11 +241,19 @@ def main() -> int:
 
     report_rows = []
     for row, score in zip(in_corpus, scores):
-        report_rows.append({"id": row["id"], "question": row["question"], **score,
-                            "latency_first_token_ms": round(row["timings"].get("first_token_e2e_ms", 0)),
-                            "latency_total_ms": round(row["timings"].get("total_ms", 0))})
-    refusals = [{"id": r["id"], "question": r["question"], "refused": is_refusal(r["answer"]), "answer": r["answer"]}
-                for r in out_corpus]
+        report_rows.append(
+            {
+                "id": row["id"],
+                "question": row["question"],
+                **score,
+                "latency_first_token_ms": round(row["timings"].get("first_token_e2e_ms", 0)),
+                "latency_total_ms": round(row["timings"].get("total_ms", 0)),
+            }
+        )
+    refusals = [
+        {"id": r["id"], "question": r["question"], "refused": is_refusal(r["answer"]), "answer": r["answer"]}
+        for r in out_corpus
+    ]
     timing_keys = ("encode_ms", "dense_ms", "sparse_ms", "rrf_ms", "rerank_ms", "ttft_ms", "first_token_e2e_ms")
     report = {
         "judge": judge,
@@ -218,7 +262,9 @@ def main() -> int:
         "means": {m: mean([r[m] for r in report_rows]) for m in METRICS},
         "refusals": refusals,
         # médiane : moins sensible aux attentes ponctuelles dues aux limites de débit
-        "latency_mean_ms": {k: round(statistics.median(r["timings"].get(k, 0) for r in rows), 1) for k in timing_keys} if rows else {},
+        "latency_mean_ms": {k: round(statistics.median(r["timings"].get(k, 0) for r in rows), 1) for k in timing_keys}
+        if rows
+        else {},
         "unwanted_refusals": [r["id"] for r in in_corpus if is_refusal(r["answer"])],
     }
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -228,8 +274,10 @@ def main() -> int:
     print("=" * 78)
     fmt = lambda v: "n/a" if v is None else f"{v:.2f}"  # noqa: E731
     for r in report_rows:
-        print(f"{r['id']:<5}{fmt(r['faithfulness']):>14}{fmt(r['answer_relevancy']):>12}"
-              f"{fmt(r['context_recall']):>12}{r['latency_first_token_ms']:>14}")
+        print(
+            f"{r['id']:<5}{fmt(r['faithfulness']):>14}{fmt(r['answer_relevancy']):>12}"
+            f"{fmt(r['context_recall']):>12}{r['latency_first_token_ms']:>14}"
+        )
     m = report["means"]
     print("=" * 78)
     print(f"{'Moy.':<5}{fmt(m['faithfulness']):>14}{fmt(m['answer_relevancy']):>12}{fmt(m['context_recall']):>12}")
@@ -237,8 +285,10 @@ def main() -> int:
         print(f"Hors corpus {r['id']} : {'refus correct' if r['refused'] else 'PAS de refus (à analyser)'}")
     missing = sum(1 for r in report_rows for m in METRICS if r[m] is None)
     if missing:
-        print(f"\n{missing} note(s) n/a (juge en limite de quota ou réponse illisible). Relance avec "
-              "--reuse-answers plus tard : seules les notes manquantes seront recalculées.")
+        print(
+            f"\n{missing} note(s) n/a (juge en limite de quota ou réponse illisible). Relance avec "
+            "--reuse-answers plus tard : seules les notes manquantes seront recalculées."
+        )
     if report["unwanted_refusals"]:
         print(f"Refus alors que la réponse est dans le corpus : {', '.join(report['unwanted_refusals'])}")
     print(f"\nRésultats : {args.out}")

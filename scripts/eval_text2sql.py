@@ -287,30 +287,15 @@ def main() -> int:
                 correct = tolerant = got["sql"] is None and got["error"] is None
                 ref_rows = None
             else:
-                ref_columns, ref_rows = reference(client, args.url, item["sql"])
-                rows = got["rows"]
-                correct = rows is not None and same_result(rows, ref_rows)
-                if item.get("compare") == "series":  # série : valeurs période par période, libellé libre
-                    tolerant = rows is not None and series_match(rows, ref_rows, ref_columns)
-                elif item.get("compare") == "measures":  # comparaison : mêmes valeurs mesurées, libellés libres
-                    tolerant = rows is not None and measures_match(rows, ref_rows)
-                elif item.get("compare") == "labels":  # classement : on juge l'ordre des libellés
-                    tolerant = rows is not None and labels_in_order(rows) == labels_in_order(ref_rows)
-                else:
-                    tolerant = rows is not None and contains_result(rows, ref_rows)
-                tolerant = correct or tolerant
+                ref = client.post(f"{args.url}/sql", json={"sql": item["sql"]})
+                ref.raise_for_status()
+                ref_rows = ref.json()["rows"]
+                correct = got["rows"] is not None and same_result(got["rows"], ref_rows)
             results.append(
                 {
                     "id": item["id"],
                     "question": item["question"],
                     "correct": correct,
-                    "correct_tolerant": tolerant,
-                    "limit": got.get("limit"),
-                    "limit_reason": got.get("limit_reason"),
-                    "period": got.get("period"),
-                    "answer": got.get("answer"),
-                    "engine": got.get("engine"),
-                    "jargon": jargon(got.get("answer") or ""),
                     "generated_sql": got["sql"],
                     "reference_sql": item["sql"],
                     "error": got["error"],
@@ -321,14 +306,31 @@ def main() -> int:
                     "reference_rows": (ref_rows or [])[:5],
                 }
             )
-            mark = "OK  " if correct else ("OK~ " if tolerant else "FAUX")
+            mark = "OK  " if correct else "FAUX"
             print(
                 f"{mark} {item['id']}  {item['question'][:70]}" + (f"  [{got['error']}]" if got["error"] else ""),
                 flush=True,
             )
-            save(results, args)
 
-    summary = save(results, args)
+    n = len(results)
+    n_ok = sum(r["correct"] for r in results)
+    totals = [r["client_total_ms"] for r in results if r.get("client_total_ms")]
+    ttfts = [r["timings"]["ttft_ms"] for r in results if r["timings"].get("ttft_ms")]
+    summary = {
+        "questions": n,
+        "correct": n_ok,
+        "execution_accuracy": round(n_ok / n, 3) if n else None,
+        "ttft_ms_median": round(statistics.median(ttfts), 1) if ttfts else None,
+        "total_ms_median": round(statistics.median(totals), 1) if totals else None,
+        "total_ms_p95": round(statistics.quantiles(totals, n=20)[18], 1) if len(totals) >= 2 else None,
+        "golden_validated_by_human": json.loads(Path(args.golden).read_text(encoding="utf-8")).get(
+            "validated_by_human"
+        ),
+    }
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(
+        json.dumps({"summary": summary, "results": results}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print("\nRésumé :", json.dumps(summary, ensure_ascii=False))
     print(f"Détail : {args.out}")
     return 0

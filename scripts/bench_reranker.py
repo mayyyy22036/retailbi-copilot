@@ -94,8 +94,14 @@ def main() -> int:
         dense = engine.dense_search(item["question"], timings)
         sparse = engine.sparse_search(item["question"], timings)
         fused = reciprocal_rank_fusion([dense, sparse], k=engine.rrf_k, top_n=engine.fused_k)
-        cases.append({"id": item.get("id"), "question": item["question"], "cands": fused,
-                      "gold": set(item.get("ground_truth_contexts", []))})
+        cases.append(
+            {
+                "id": item.get("id"),
+                "question": item["question"],
+                "cands": fused,
+                "gold": set(item.get("ground_truth_contexts", [])),
+            }
+        )
     print(f"Golden : {len(cases)} questions, {engine.fused_k} candidats chacune, {args.repeat} répétitions")
 
     results = []
@@ -109,19 +115,33 @@ def main() -> int:
     print()
     print(f"{'variante':38} {'médiane':>9} {'p90':>9} {'Hit@1':>7} {'MRR@5':>7} {'AUC':>7}")
     for r in results:
-        print(f"{r['name'][:38]:38} {r['latence_mediane_ms']:>7.0f}ms {r['latence_p90_ms']:>7.0f}ms "
-              f"{r['hit_at_1']:>7.2%} {r['mrr_at_5']:>7.3f} {r['auc']:>7.3f}")
+        print(
+            f"{r['name'][:38]:38} {r['latence_mediane_ms']:>7.0f}ms {r['latence_p90_ms']:>7.0f}ms "
+            f"{r['hit_at_1']:>7.2%} {r['mrr_at_5']:>7.3f} {r['auc']:>7.3f}"
+        )
     if len(results) == 2:
         same = sum(results[0]["top1"][k] == results[1]["top1"][k] for k in results[0]["top1"])
         gain = 1 - results[1]["latence_mediane_ms"] / results[0]["latence_mediane_ms"]
         print(f"\nTop-1 identique : {same}/{len(cases)} questions ; gain de latence : {gain:.0%}")
-        ok = gain >= 0.25 and results[1]["hit_at_1"] >= results[0]["hit_at_1"] \
+        ok = (
+            gain >= 0.25
+            and results[1]["hit_at_1"] >= results[0]["hit_at_1"]
             and results[1]["mrr_at_5"] >= results[0]["mrr_at_5"] - 0.01
-        print("Conclusion :", "int8 recommandé (plus rapide, qualité gardée) -> RERANKER_QUANTIZE=1 dans le .env,"
-              " puis relancer calibrate_confidence.py" if ok else "garder float32 (gain trop faible ou qualité en baisse)")
+        )
+        print(
+            "Conclusion :",
+            "int8 recommandé (plus rapide, qualité gardée) -> RERANKER_QUANTIZE=1 dans le .env,"
+            " puis relancer calibrate_confidence.py"
+            if ok
+            else "garder float32 (gain trop faible ou qualité en baisse)",
+        )
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps({"repeat": args.repeat, "n_questions": len(cases), "results": results},
-                                   ensure_ascii=False, indent=2), encoding="utf-8")
+    args.out.write_text(
+        json.dumps(
+            {"repeat": args.repeat, "n_questions": len(cases), "results": results}, ensure_ascii=False, indent=2
+        ),
+        encoding="utf-8",
+    )
     print(f"Écrit : {args.out.relative_to(ROOT)}")
     return 0
 

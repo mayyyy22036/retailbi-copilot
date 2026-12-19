@@ -50,15 +50,20 @@ async def main() -> int:
             print(f"  {t:<13} {n:>12,}")
             ok &= n > 0
 
-        cols = (await conn.execute(text(
-            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'retail'"
-        ))).scalars().all()
+        cols = (
+            (
+                await conn.execute(
+                    text("SELECT column_name FROM information_schema.columns WHERE table_schema = 'retail'")
+                )
+            )
+            .scalars()
+            .all()
+        )
         leaked = FORBIDDEN_COLUMNS & {c.lower() for c in cols}
         print(f"\nColonnes personnelles exposées : {sorted(leaked) or 'aucune'}")
         ok &= not leaked
 
-        not_synth = (await conn.execute(text(
-            "SELECT count(*) FROM fact_stock WHERE NOT is_synthetic"))).scalar_one()
+        not_synth = (await conn.execute(text("SELECT count(*) FROM fact_stock WHERE NOT is_synthetic"))).scalar_one()
         print(f"Lignes de stock non marquées synthétiques : {not_synth}")
         ok &= not_synth == 0
 
@@ -66,9 +71,11 @@ async def main() -> int:
         for row in (await conn.execute(text(KPI_SQL))).all():
             print(f"  {row.colour_group_name:<20} {row.units:>8,}  indice CA {row.revenue_index}")
 
-    for label, sql in [("INSERT", "INSERT INTO dim_channel VALUES (9, 'x', 'x', 'x')"),
-                       ("CREATE", "CREATE TABLE retail.pirate (id int)"),
-                       ("DROP", "DROP TABLE fact_sales")]:
+    for label, sql in [
+        ("INSERT", "INSERT INTO dim_channel VALUES (9, 'x', 'x', 'x')"),
+        ("CREATE", "CREATE TABLE retail.pirate (id int)"),
+        ("DROP", "DROP TABLE fact_sales"),
+    ]:
         try:
             async with engine.begin() as conn:
                 await conn.execute(text(sql))

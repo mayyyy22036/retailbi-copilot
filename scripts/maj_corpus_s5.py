@@ -20,16 +20,22 @@ CORPUS = ROOT / "data" / "raw" / "corpus"
 
 CHANGES: dict[str, list[tuple[str, str]]] = {
     "glossaire_kpi.md": [
-        ("utilisé par FashionBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales`",
-         ("utilisé par RetailBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales` du schéma "
-          "PostgreSQL `retail`")),
+        (
+            "utilisé par FashionBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales`",
+            (
+                "utilisé par RetailBI-Copilot. Les formules s'appuient sur la table de faits `fact_sales` du schéma "
+                "PostgreSQL `retail`"
+            ),
+        ),
         ("`clients_actifs = COUNT(DISTINCT customer_id)`", "`clients_actifs = COUNT(DISTINCT customer_key)`"),
         ("`paniers = COUNT(DISTINCT (customer_id, t_dat))`", "`paniers = COUNT(DISTINCT (customer_key, date_key))`"),
     ],
     "regles_metier.md": [
         ("Règles métier et garde-fous de FashionBI-Copilot", "Règles métier et garde-fous de RetailBI-Copilot"),
-        ("Les identifiants clients sont pseudonymisés.",
-         "Les identifiants clients sont pseudonymisés : la base ne contient que `customer_key`."),
+        (
+            "Les identifiants clients sont pseudonymisés.",
+            "Les identifiants clients sont pseudonymisés : la base ne contient que `customer_key`.",
+        ),
     ],
 }
 LEFTOVERS = ("customer_id", "t_dat", "FashionBI")

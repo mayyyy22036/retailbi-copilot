@@ -18,7 +18,7 @@ class ScriptedLLM:
         self.calls.append(messages)
         reply = self.replies.pop(0)
         for i in range(0, len(reply), 7):
-            yield reply[i:i + 7]
+            yield reply[i : i + 7]
 
 
 class FailingLLM:
@@ -31,8 +31,7 @@ class FailingLLM:
 
 async def fake_retrieve(question: str) -> dict:
     return {
-        "chunks": [{"chunk_id": "glossaire_kpi-s01-c00", "section": "Panier moyen (proxy)",
-                    "scores": {"cross": 0.91}}],
+        "chunks": [{"chunk_id": "glossaire_kpi-s01-c00", "section": "Panier moyen (proxy)", "scores": {"cross": 0.91}}],
         "contexts": ["## Panier moyen (proxy)\n\nPanier = couple (client, jour)."],
         "timings": {"retrieval_ms": 12.0},
     }

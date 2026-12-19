@@ -50,8 +50,8 @@ async def test_all_chunks_are_indexed(client, chunks, embedder):
 async def test_ingestion_is_idempotent(client, chunks, embedder):
     await ensure_collection(client, COLLECTION, embedder.dimension, payload_indexes=False)
     await index_chunks(client, COLLECTION, chunks, embedder)
-    await index_chunks(client, COLLECTION, chunks, embedder)          # on relance
-    assert (await client.count(COLLECTION, exact=True)).count == len(chunks)   # pas de doublons
+    await index_chunks(client, COLLECTION, chunks, embedder)  # on relance
+    assert (await client.count(COLLECTION, exact=True)).count == len(chunks)  # pas de doublons
 
 
 async def test_payload_has_required_traceability_fields(client, chunks, embedder):
@@ -70,8 +70,9 @@ async def test_filtered_search_returns_only_requested_category(client, chunks, e
     await ensure_collection(client, COLLECTION, embedder.dimension, payload_indexes=False)
     await index_chunks(client, COLLECTION, chunks, embedder)
     vector = embedder.encode(["colonne couleur article"])[0]
-    hits = await client.search(COLLECTION, query_vector=vector, limit=5,
-                               query_filter=build_filter(category="dictionnaire"))
+    hits = await client.search(
+        COLLECTION, query_vector=vector, limit=5, query_filter=build_filter(category="dictionnaire")
+    )
     assert len(hits) == 5
     assert {h.payload["category"] for h in hits} == {"dictionnaire"}
 

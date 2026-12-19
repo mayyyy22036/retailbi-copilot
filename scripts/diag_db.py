@@ -1,6 +1,6 @@
 """Diagnostic de connexion PostgreSQL SANS afficher aucun mot de passe.
 
-    python scripts/diag_db.py
+python scripts/diag_db.py
 """
 
 from __future__ import annotations

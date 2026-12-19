@@ -56,20 +56,35 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--input-dir", type=Path, default=ROOT / "data" / "raw" / "corpus")
     parser.add_argument("--collection", default=os.getenv("QDRANT_COLLECTION_NAME", "fashionbi_docs"))
     parser.add_argument("--url", default=None, help="URL Qdrant, ou ':memory:' (défaut : hôte/port du .env)")
-    parser.add_argument("--embedder", default=None, help="modèle sentence-transformers ou 'hash' (défaut : .env, sinon BAAI/bge-m3)")
     parser.add_argument(
-        "--strategy", choices=STRATEGIES, default="parent_document",
+        "--embedder", default=None, help="modèle sentence-transformers ou 'hash' (défaut : .env, sinon BAAI/bge-m3)"
+    )
+    parser.add_argument(
+        "--strategy",
+        choices=STRATEGIES,
+        default="parent_document",
         help="parent_document (défaut), recursive, row (une ligne = un chunk) ou hybrid (lignes de tableau + prose parent_document)",
     )
-    parser.add_argument("--child-size", type=int, default=int(os.getenv("CHUNK_CHILD_SIZE", 128)), help="taille d'un chunk, en tokens")
-    parser.add_argument("--parent-size", type=int, default=int(os.getenv("CHUNK_PARENT_SIZE", 1024)), help="taille d'un parent, en tokens")
-    parser.add_argument("--overlap", type=int, default=int(os.getenv("CHUNK_OVERLAP", 16)), help="chevauchement, en tokens")
+    parser.add_argument(
+        "--child-size", type=int, default=int(os.getenv("CHUNK_CHILD_SIZE", 128)), help="taille d'un chunk, en tokens"
+    )
+    parser.add_argument(
+        "--parent-size",
+        type=int,
+        default=int(os.getenv("CHUNK_PARENT_SIZE", 1024)),
+        help="taille d'un parent, en tokens",
+    )
+    parser.add_argument(
+        "--overlap", type=int, default=int(os.getenv("CHUNK_OVERLAP", 16)), help="chevauchement, en tokens"
+    )
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--concurrency", type=int, default=2, help="insertions simultanées")
     parser.add_argument("--hnsw-m", type=int, default=16)
     parser.add_argument("--ef-construct", type=int, default=100)
     parser.add_argument("--recreate", action="store_true", help="supprime et recrée la collection")
-    parser.add_argument("--dry-run", action="store_true", help="découpe et affiche les statistiques, sans vectoriser ni insérer")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="découpe et affiche les statistiques, sans vectoriser ni insérer"
+    )
     parser.add_argument("--stats-json", type=Path, default=None, help="écrit les statistiques dans ce fichier JSON")
     return parser.parse_args()
 
@@ -129,14 +144,25 @@ async def run(args: argparse.Namespace) -> int:
             ef_construct=args.ef_construct,
             payload_indexes=not is_local(args.url),
         )
-        logger.info("Collection '%s' %s (Cosine, HNSW m=%d, ef_construct=%d)", args.collection, status, args.hnsw_m, args.ef_construct)
+        logger.info(
+            "Collection '%s' %s (Cosine, HNSW m=%d, ef_construct=%d)",
+            args.collection,
+            status,
+            args.hnsw_m,
+            args.ef_construct,
+        )
 
         def progress(done: int, total: int) -> None:
             logger.info("Progression : %d / %d points insérés", done, total)
 
         inserted = await index_chunks(
-            client, args.collection, chunks, embedder,
-            batch_size=args.batch_size, concurrency=args.concurrency, progress=progress,
+            client,
+            args.collection,
+            chunks,
+            embedder,
+            batch_size=args.batch_size,
+            concurrency=args.concurrency,
+            progress=progress,
         )
         count = (await client.count(args.collection, exact=True)).count
     finally:

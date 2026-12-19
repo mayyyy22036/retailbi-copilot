@@ -38,9 +38,8 @@ def show(title: str, chunks, score: str) -> None:
 
 
 async def main_async(args: argparse.Namespace) -> int:
-    engine = RAGEngine.from_env(url=args.url, embedder=args.embedder, reranker=args.reranker,
-                                with_llm=not args.no_llm)
-    engine.retrieve("échauffement")              # chargement des modèles, hors chronométrage
+    engine = RAGEngine.from_env(url=args.url, embedder=args.embedder, reranker=args.reranker, with_llm=not args.no_llm)
+    engine.retrieve("échauffement")  # chargement des modèles, hors chronométrage
     print(f"Question : {args.question}")
     result = engine.retrieve(args.question)
     show("AVANT : recherche dense seule", result.dense, "cosine")

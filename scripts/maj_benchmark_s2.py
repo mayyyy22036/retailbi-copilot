@@ -51,8 +51,12 @@ def main() -> int:
             q["gold"] = new_gold
             changed += 1
 
-    missing = [(q["id"], g["doc_id"], g["section"]) for q in lines for g in q["gold"]
-               if (g["doc_id"], g["section"]) not in sections]
+    missing = [
+        (q["id"], g["doc_id"], g["section"])
+        for q in lines
+        for g in q["gold"]
+        if (g["doc_id"], g["section"]) not in sections
+    ]
     if missing:
         print("\nSections toujours introuvables (à corriger à la main) :")
         for m in missing:
