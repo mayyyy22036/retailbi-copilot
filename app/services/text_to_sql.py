@@ -396,29 +396,81 @@ def format_extracts(contexts: Sequence[str]) -> str:
 
 
 def build_sql_messages(
-    question: str, contexts: Sequence[str], previous: str | None = None, error: str | None = None
+    question: str,
+    contexts: Sequence[str],
+    previous: str | None = None,
+    error: str | None = None,
+    *,
+    hint: str | None = None,
+    calendar: DataCalendar | None = None,
+    context: str | None = None,
 ) -> list[dict]:
-    user = f"Extraits du corpus (définitions de KPI) :\n\n{format_extracts(contexts)}\n\nQuestion : {question}"
-    messages = [{"role": "system", "content": SQL_SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    hint_text = f"\n{hint}" if hint else ""
+    context_text = f"{context}\n\n" if context else ""
+    user = (
+        f"Extraits du corpus (définitions de KPI) :\n\n{format_extracts(contexts)}\n\n{context_text}"
+        f"Question : {question}{hint_text}"
+    )
+    messages = [{"role": "system", "content": sql_system_prompt(calendar)}, {"role": "user", "content": user}]
     if previous is not None:
         messages.append({"role": "assistant", "content": f"```sql\n{previous}\n```"})
-        messages.append(
-            {
-                "role": "user",
-                "content": f"Cette requête a été refusée : {error}\nCorrige-la en respectant les consignes.",
-            }
-        )
+        messages.append({"role": "user", "content": correction_message(error or "")})
     return messages
 
 
+def correction_message(error: str) -> str:
+    """Consigne de correction ciblée selon l'erreur."""
+    advice = "Corrige-la en respectant les consignes."
+    unknown = re.search(r"Colonne inconnue : (\w+)", error) or re.search(r'column "?([\w.]+)"? does not exist', error)
+    if unknown:
+        name = unknown.group(1).split(".")[-1].lower()
+        close = difflib.get_close_matches(name, sorted(COLUMN_NAMES), n=3, cutoff=0.5)
+        if close:
+            advice = f"Colonnes existantes proches : {', '.join(close)}. " + advice
+    elif "illisible" in error or "coupée" in error:
+        advice = (
+            "Réponds UNIQUEMENT par la requête complète dans un bloc ```sql ... ``` fermé, sans aucun texte "
+            "autour ni commentaire, et la plus courte possible."
+        )
+    elif "CURRENT_DATE" in error or "now()" in error:
+        advice = "Utilise le filtre date_key BETWEEN de la période demandée. " + advice
+    return f"Cette requête a été refusée : {error}\n{advice}"
+
+
 def build_answer_messages(
-    question: str, sql: str, columns: Sequence[str], rows: Sequence[Sequence[Any]], total_rows: int
+    question: str,
+    sql: str,
+    columns: Sequence[str],
+    rows: Sequence[Sequence[Any]],
+    total_rows: int,
+    *,
+    period: str | None = None,
+    facts: Sequence[str] = (),
+    calendar: DataCalendar | None = None,
+    plan: AnalysisPlan | None = None,
+    truncated: bool = False,
 ) -> list[dict]:
-    shown = [dict(zip(columns, r)) for r in rows[:MAX_ROWS_TO_LLM]]
-    note = f" (les {MAX_ROWS_TO_LLM} premières sur {total_rows})" if total_rows > MAX_ROWS_TO_LLM else ""
+    """Messages de rédaction. Le LLM reçoit les libellés métier, jamais la requête ni les noms de colonnes."""
+    cal = calendar or DataCalendar.default()
+    if plan is not None:
+        shown, note = preview_rows(plan, columns, rows, MAX_ROWS_TO_LLM)
+        what = f"Analyse réalisée : {plan.describe(cal)}\n\n"
+    else:
+        shown = list(rows[:MAX_ROWS_TO_LLM])
+        note = (
+            f"les {MAX_ROWS_TO_LLM} premières sur {total_rows}"
+            if total_rows > MAX_ROWS_TO_LLM
+            else f"{total_rows} ligne(s), toutes affichées"
+        )
+        what = ""
+    if truncated:
+        note += " ; ATTENTION : résultat tronqué par la limite de lignes"
+    scope = period or f"toute la période des données (du {cal.first:%d/%m/%Y} au {cal.last:%d/%m/%Y})"
+    facts_text = "\n".join(f"- {humanize(f)}" for f in facts) or "- (aucun)"
     user = (
-        f"Question : {question}\n\nRequête exécutée :\n{sql}\n\n"
-        f"Résultat{note} :\n{json.dumps(shown, ensure_ascii=False, default=str)}"
+        f"Question : {question}\n\n{what}Période analysée : {scope}\n\n"
+        f"Faits calculés (exacts, sur toutes les lignes, à utiliser en priorité) :\n{facts_text}\n\n"
+        f"Aperçu du résultat ({note}) :\n{json.dumps(_labelled(columns, shown), ensure_ascii=False, default=str)}"
     )
     return [{"role": "system", "content": ANSWER_SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
@@ -597,6 +649,14 @@ def build_doc_messages(question: str, contexts: Sequence[str]) -> list[dict]:
     ]
 
 
+def out_of_range_answer(period: Period, calendar: DataCalendar) -> str:
+    return (
+        f"Il n'y a aucune vente pour {period.label} : les données couvrent du {calendar.first:%d/%m/%Y} au "
+        f"{calendar.last:%d/%m/%Y}. Essaie par exemple « ce mois-ci » (= le dernier mois disponible, "
+        f"{calendar.last:%m/%Y})."
+    )
+
+
 async def collect(llm: LLM, messages: list[dict]) -> str:
     return "".join([part async for part in llm.stream(messages)])
 
@@ -691,7 +751,14 @@ async def load_catalog(executor: Any) -> None:
 # --------------------------------------------------------------------------- #
 class CopilotService:
     def __init__(
-        self, retrieve: RetrieveFn, llm: LLM, executor: SQLExecutor, *, max_rows: int = DEFAULT_MAX_ROWS
+        self,
+        retrieve: RetrieveFn,
+        llm: LLM,
+        executor: SQLExecutor,
+        *,
+        max_rows: int = DEFAULT_MAX_ROWS,
+        calendar: DataCalendar | None = None,
+        planner: bool = True,
     ) -> None:
         self.retrieve, self.llm, self.executor, self.max_rows = retrieve, llm, executor, max_rows
         self.calendar = calendar
@@ -736,6 +803,10 @@ class CopilotService:
             "contexts": contexts,
             "timings": retrieval.get("timings", {}),
         }
+        if mode != "doc" and followup is None and refers_to_previous(question):
+            for event in finish_now(no_previous_answer()):
+                yield event
+            return
 
         # 2. Compréhension de la question : période(s), comparaison, « top N » (sans LLM)
         calendar = self.calendar or await load_calendar(self.executor)
@@ -883,22 +954,22 @@ class CopilotService:
                         }
                         return
                     reason = (str(root).splitlines() or [""])[0][:300]
-                    yield {
-                        "type": "sql_rejected",
-                        "attempt": attempt,
-                        "sql": validated.sql,
-                        "reason": f"Erreur PostgreSQL : {reason}",
-                    }
-                    previous, error, validated = validated.sql, f"Erreur PostgreSQL : {reason}", None
+                    error = f"Erreur PostgreSQL : {reason}"
+                    yield {"type": "sql_rejected", "attempt": attempt, "sql": validated.sql, "reason": error}
+                    messages = messages[:2] + [
+                        {"role": "assistant", "content": f"```sql\n{validated.sql}\n```"},
+                        {"role": "user", "content": correction_message(error)},
+                    ]
+                    validated, failed = None, True
                     continue
                 lap("sql_exec_ms", t1)
                 failed = False
                 break
             lap("sql_total_ms", t0)
-            if validated is None and previous is not None and not no_sql:
+            if validated is None and failed and followup != "analyse":
                 yield {"type": "error", "stage": "sql", "message": f"Impossible d'écrire une requête valide : {error}"}
                 return
-            if mode == "sql" and validated is None:
+            if mode == "sql" and validated is None and followup != "analyse":
                 yield {
                     "type": "error",
                     "stage": "sql",
@@ -909,12 +980,19 @@ class CopilotService:
         facts: list[str] = []
         truncated = False
         if validated is not None:
+            # un « top N » qui renvoie N lignes n'est pas tronqué ; une série (top_n = nb de segments) peut l'être
+            wanted = (plan.top_n if plan.kind in ("ranking", "growth", "comparison") else None) if plan else top_n
+            truncated = validated.limit > 1 and len(rows) >= validated.limit and wanted is None
             yield {
                 "type": "sql",
                 "sql": validated.sql,
                 "tables": validated.tables,
                 "limit": validated.limit,
                 "limit_added": validated.limit_added,
+                "limit_reason": limit_reason,
+                "period": scope if (period or comparison or plan) else None,
+                "followup": followup,
+                "analysis": plan.describe(calendar) if plan is not None else None,
             }
             yield {
                 "type": "rows",
@@ -922,8 +1000,53 @@ class CopilotService:
                 "rows": rows,
                 "row_count": len(rows),
                 "synthetic": "fact_stock" in validated.tables,
+                "labels": column_labels(columns),
+                "truncated": truncated,
             }
-            messages = build_answer_messages(question, validated.sql, columns, rows, len(rows))
+            if plan is not None:
+                facts = compute_plan_facts(plan, columns, rows, calendar, validated.limit)
+            else:
+                facts = compute_comparison_facts(columns, rows, comparison) if comparison else []
+                facts = facts or compute_facts(columns, rows, validated.limit if top_n else None)
+                if truncated:
+                    facts.append(f"Attention : résultat tronqué à {validated.limit} lignes (limite de sécurité).")
+        if followup == "analyse" and previous is not None:
+            if validated is None:  # approfondissement impossible : on analyse le résultat précédent (preuve = son SQL)
+                yield {
+                    "type": "sql",
+                    "sql": previous.sql,
+                    "tables": [],
+                    "limit": len(previous.rows),
+                    "limit_added": False,
+                    "limit_reason": None,
+                    "period": scope,
+                    "followup": followup,
+                }
+                yield {
+                    "type": "rows",
+                    "columns": previous.columns,
+                    "rows": previous.rows,
+                    "row_count": len(previous.rows),
+                    "synthetic": False,
+                    "labels": column_labels(previous.columns),
+                    "truncated": False,
+                }
+            messages = build_analysis_messages(
+                question, previous, validated.sql if validated else None, columns, rows, facts, scope
+            )
+        elif validated is not None:
+            messages = build_answer_messages(
+                question,
+                validated.sql,
+                columns,
+                rows,
+                len(rows),
+                period=scope if (period or comparison or plan) else None,
+                facts=facts,
+                calendar=calendar,
+                plan=plan,
+                truncated=truncated,
+            )
         else:
             messages = build_doc_messages(question, contexts)
 
@@ -958,12 +1081,31 @@ class CopilotService:
             yield {"type": "token", "text": answer}
         lap("answer_ms", t0)
         timings["total_ms"] = round((time.perf_counter() - started) * 1000, 1)
+        evidence_sql = validated.sql if validated else (previous.sql if followup == "analyse" and previous else None)
+        if validated is not None:
+            STORE.put(
+                session_id,
+                Turn(
+                    question,
+                    validated.sql,
+                    list(columns),
+                    [list(r) for r in rows],
+                    answer,
+                    period,
+                    comparison,
+                    list(facts),
+                    plan=plan,
+                ),
+            )
         yield {
             "type": "done",
-            "answer": "".join(parts).strip(),
-            "kind": "sql" if validated else "doc",
-            "sql": validated.sql if validated else None,
+            "answer": answer,
+            "kind": "sql" if evidence_sql else "doc",
+            "sql": evidence_sql,
             "timings": timings,
+            "period": scope if (period or comparison or plan) else None,
+            "followup": followup,
+            "engine": engine if validated is not None else ("llm" if evidence_sql else "doc"),
         }
 
 
