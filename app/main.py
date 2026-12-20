@@ -179,3 +179,9 @@ async def chat_stream(
 from app.routers.chat_v1 import router as chat_v1_router  # noqa: E402
 
 app.include_router(chat_v1_router)
+
+
+# --- SHOULD HAVE : hausses (US-17), prévision (US-21), alertes (US-16) et explications (US-22) ---
+from app.routers.analytics_v1 import router as analytics_router  # noqa: E402
+
+app.include_router(analytics_router)

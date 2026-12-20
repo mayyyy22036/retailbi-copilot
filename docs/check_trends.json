@@ -1,0 +1,83 @@
+{
+  "reference_date": "2020-09-22",
+  "cases": 6,
+  "ok": 6,
+  "results": [
+    {
+      "axis": "couleur",
+      "granularity": "mois",
+      "direction": "hausse",
+      "ok": true,
+      "rows": 10,
+      "problems": [],
+      "top3": [
+        "Greyish Beige",
+        "Other",
+        "Dark Purple"
+      ]
+    },
+    {
+      "axis": "categorie",
+      "granularity": "semaine",
+      "direction": "hausse",
+      "ok": true,
+      "rows": 10,
+      "problems": [],
+      "top3": [
+        "Flat shoe",
+        "Sunglasses",
+        "Pumps"
+      ]
+    },
+    {
+      "axis": "article",
+      "granularity": "28j",
+      "direction": "hausse",
+      "ok": true,
+      "rows": 10,
+      "problems": [],
+      "top3": [
+        "Highwaist 30 den 1p Tights (158340001)",
+        "Nika vest (915526001)",
+        "Morris (863583001)"
+      ]
+    },
+    {
+      "axis": "rayon",
+      "granularity": "trimestre",
+      "direction": "baisse",
+      "ok": true,
+      "rows": 10,
+      "problems": [],
+      "top3": [
+        "Tops & Bottoms Other",
+        "Baby Boy Outdoor",
+        "Young Girl Knitwear"
+      ]
+    },
+    {
+      "axis": "couleur",
+      "granularity": "jour",
+      "direction": "hausse",
+      "ok": true,
+      "rows": 10,
+      "problems": [],
+      "top3": [
+        "Red",
+        "Silver",
+        "Orange"
+      ]
+    },
+    {
+      "axis": "canal",
+      "granularity": "mois",
+      "direction": "hausse",
+      "ok": true,
+      "rows": 1,
+      "problems": [],
+      "top3": [
+        "Canal 2"
+      ]
+    }
+  ]
+}

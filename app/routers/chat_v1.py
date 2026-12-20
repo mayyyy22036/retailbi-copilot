@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sse_starlette.sse import EventSourceResponse
 
+from app.routers.analytics_v1 import chat_hook as analytics_chat_hook
 from app.services.confidence import calibrate, load_calibration
 
 router = APIRouter(prefix="/api/v1", tags=["frontend-s5"])
@@ -343,9 +344,10 @@ async def chat_stream_v1(
     async def events() -> AsyncIterator[dict[str, str]]:
         run, tracked = with_tracking(service)
         try:
-            async for packet in translate(
-                run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked
-            ):
+            packets = analytics_chat_hook(body.prompt) if body.mode != "doc" else None
+            if packets is None:
+                packets = translate(run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked)
+            async for packet in packets:
                 if await request.is_disconnected():  # bouton Stop : le navigateur a coupé, on arrête le LLM
                     logger.warning("Stop : client déconnecté, génération arrêtée (%s)", body.session_id)
                     break

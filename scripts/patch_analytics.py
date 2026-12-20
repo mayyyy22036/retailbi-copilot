@@ -26,9 +26,32 @@ from app.routers.analytics_v1 import router as analytics_router  # noqa: E402
 
 app.include_router(analytics_router)
 """
-# La ligne « async for packet in <flux>: » de la route : <flux> peut être translate(...), translate(..., session_id=...)
-# ou observe(...) selon les autres paquets déjà appliqués ; on le garde tel quel et on le met derrière le hook.
-CHAT_LOOP = re.compile(r"^(?P<indent>[ \t]*)async for packet in (?P<expr>.+?):[ \t]*(?=\r?$)", re.M)
+# La boucle « async for packet in <flux>: » de la route : <flux> peut être translate(...),
+# translate(..., session_id=...) ou observe(...) selon les paquets déjà appliqués, sur une ou plusieurs lignes
+# (après ruff format). On le garde tel quel et on le met derrière le hook.
+LOOP_START = re.compile(r"^(?P<indent>[ \t]*)async for packet in ", re.M)
+
+
+def find_loops(text: str) -> list[tuple[int, int, str, str]]:
+    """(début, fin, indentation, expression) de chaque boucle ; l'expression peut couvrir plusieurs lignes."""
+    found = []
+    for m in LOOP_START.finditer(text):
+        depth, i = 0, m.end()
+        while i < len(text):
+            ch = text[i]
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            elif ch == ":" and depth == 0:
+                break
+            i += 1
+        expr = " ".join(text[m.end() : i].split())
+        if expr != "packets":
+            found.append((m.start(), i + 1, m.group("indent"), expr))
+    return found
+
+
 CHAT_IMPORT = "from app.routers.analytics_v1 import chat_hook as analytics_chat_hook\n"
 
 
@@ -55,8 +78,7 @@ def patch_main(text: str) -> tuple[str, str]:
 def patch_chat(text: str) -> tuple[str, str]:
     if "analytics_chat_hook" in text:
         return text, "[déjà fait] app/routers/chat_v1.py passe déjà les questions d'analyse avancée"
-    loops = [m for m in CHAT_LOOP.finditer(text) if m.group("expr").strip() != "packets"]
-    if len(loops) != 1:
+    if len(find_loops(text)) != 1:
         return text, (
             "[ATTENTION] ligne attendue introuvable dans chat_v1.py (fichier modifié ?). Les routes d'analyse "
             "marchent quand même ; voir GUIDE_ANALYSES_BI.md, étape 3, pour la modification à la main."
@@ -65,13 +87,13 @@ def patch_chat(text: str) -> tuple[str, str]:
     if anchor not in text:
         return text, "[ATTENTION] import de confidence introuvable dans chat_v1.py : modification à faire à la main."
     text = text.replace(anchor, eol(text, CHAT_IMPORT) + anchor, 1)
-    m = next(m for m in CHAT_LOOP.finditer(text) if m.group("expr").strip() != "packets")
-    ind, expr = m.group("indent"), m.group("expr").strip()
+    start, end, ind, expr = find_loops(text)[0]
+    expr = expr.replace("( ", "(").replace(" )", ")")
     new = (
         f'{ind}packets = analytics_chat_hook(body.prompt) if body.mode != "doc" else None\n'
         f"{ind}if packets is None:\n{ind}    packets = {expr}\n{ind}async for packet in packets:"
     )
-    text = text[: m.start()] + eol(text, new) + text[m.end() :]
+    text = text[:start] + eol(text, new) + text[end:]
     return text, "[OK] app/routers/chat_v1.py : questions d'analyse avancée branchées sur le chat"
 
 

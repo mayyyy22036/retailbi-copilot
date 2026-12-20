@@ -5,125 +5,125 @@
     {
       "id": "g01",
       "question": "À quoi sert la colonne perceived_colour_master_name ?",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_recall": null,
-      "latency_first_token_ms": 2105,
-      "latency_total_ms": 2159
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.875,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 4292,
+      "latency_total_ms": 4294
     },
     {
       "id": "g02",
       "question": "Que contient la colonne sales_channel_id ?",
-      "faithfulness": null,
-      "answer_relevancy": null,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.852,
       "context_recall": 1.0,
-      "latency_first_token_ms": 3807,
-      "latency_total_ms": 3853
+      "latency_first_token_ms": 3275,
+      "latency_total_ms": 3278
     },
     {
       "id": "g03",
       "question": "Peut-on utiliser la colonne FN de la table customers dans une réponse ?",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_recall": null,
-      "latency_first_token_ms": 3045,
-      "latency_total_ms": 3173
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.771,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 2505,
+      "latency_total_ms": 2508
     },
     {
       "id": "g04",
       "question": "Que signifie is_synthetic = true ?",
       "faithfulness": null,
-      "answer_relevancy": null,
+      "answer_relevancy": 0.0,
       "context_recall": 1.0,
-      "latency_first_token_ms": 4163,
-      "latency_total_ms": 4335
+      "latency_first_token_ms": 2544,
+      "latency_total_ms": 2544
     },
     {
       "id": "g05",
       "question": "Quelle est la formule du WAPE ?",
       "faithfulness": 1.0,
-      "answer_relevancy": 0.917,
+      "answer_relevancy": 0.983,
       "context_recall": 1.0,
-      "latency_first_token_ms": 2966,
-      "latency_total_ms": 3046
+      "latency_first_token_ms": 2877,
+      "latency_total_ms": 2885
     },
     {
       "id": "g08",
       "question": "Quelle colonne faut-il utiliser pour analyser les tendances de couleur des vêtements ?",
       "faithfulness": 1.0,
-      "answer_relevancy": 0.945,
+      "answer_relevancy": 0.972,
       "context_recall": 1.0,
-      "latency_first_token_ms": 3017,
-      "latency_total_ms": 3375
+      "latency_first_token_ms": 1857,
+      "latency_total_ms": 1869
     },
     {
       "id": "g09",
       "question": "Comment calculer le panier moyen alors que le jeu n'a pas de numéro de commande ?",
       "faithfulness": 1.0,
-      "answer_relevancy": 0.723,
+      "answer_relevancy": 0.805,
       "context_recall": 1.0,
-      "latency_first_token_ms": 867908,
-      "latency_total_ms": 868085
+      "latency_first_token_ms": 2217,
+      "latency_total_ms": 2327
     },
     {
       "id": "g10",
       "question": "Les montants de ventes sont-ils exprimés en euros ?",
       "faithfulness": 1.0,
-      "answer_relevancy": 0.964,
+      "answer_relevancy": 0.93,
       "context_recall": 1.0,
-      "latency_first_token_ms": 868972,
-      "latency_total_ms": 869077
+      "latency_first_token_ms": 2290,
+      "latency_total_ms": 2354
     },
     {
       "id": "g11",
       "question": "Peut-on afficher l'âge et le code postal d'un client donné ?",
       "faithfulness": 1.0,
-      "answer_relevancy": 0.96,
-      "context_recall": 0.5,
-      "latency_first_token_ms": 868700,
-      "latency_total_ms": 868842
+      "answer_relevancy": 0.807,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 2256,
+      "latency_total_ms": 2313
     },
     {
       "id": "g12",
       "question": "Comment calculer « les 8 dernières semaines » alors que les données s'arrêtent en 2020 ?",
       "faithfulness": 1.0,
-      "answer_relevancy": null,
-      "context_recall": null,
-      "latency_first_token_ms": 869008,
-      "latency_total_ms": 869170
+      "answer_relevancy": 0.85,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 2018,
+      "latency_total_ms": 2108
     },
     {
       "id": "g13",
       "question": "Peut-on calculer la marge brute par article ?",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_recall": null,
-      "latency_first_token_ms": 869052,
-      "latency_total_ms": 869071
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.392,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 1496,
+      "latency_total_ms": 1510
     },
     {
       "id": "g14",
       "question": "Quelle formule donne la part du stock qui a été vendue ?",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_recall": null,
-      "latency_first_token_ms": 869300,
-      "latency_total_ms": 869312
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.389,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 2077,
+      "latency_total_ms": 2088
     },
     {
       "id": "g15",
       "question": "Quelles règles une requête SQL générée doit-elle respecter ?",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_recall": null,
-      "latency_first_token_ms": 868000,
-      "latency_total_ms": 868178
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.783,
+      "context_recall": 1.0,
+      "latency_first_token_ms": 1988,
+      "latency_total_ms": 2071
     }
   ],
   "means": {
     "faithfulness": 1.0,
-    "answer_relevancy": 0.902,
-    "context_recall": 0.929
+    "answer_relevancy": 0.724,
+    "context_recall": 1.0
   },
   "refusals": [
     {
@@ -140,13 +140,13 @@
     }
   ],
   "latency_mean_ms": {
-    "encode_ms": 209.4,
-    "dense_ms": 17.5,
+    "encode_ms": 173.4,
+    "dense_ms": 9.1,
     "sparse_ms": 0.3,
     "rrf_ms": 0.1,
-    "rerank_ms": 2178.7,
-    "ttft_ms": 1667.9,
-    "first_token_e2e_ms": 4163.1
+    "rerank_ms": 794.4,
+    "ttft_ms": 1172.9,
+    "first_token_e2e_ms": 2256.4
   },
   "unwanted_refusals": [
     "g13"

@@ -145,3 +145,25 @@ def test_patch_chat_wraps_whatever_stream_expression(flux: str, newline: str) ->
     assert patch.patch_chat(once)[0] == once
     unchanged, msg = patch.patch_chat("autre contenu")
     assert unchanged == "autre contenu" and "[ATTENTION]" in msg
+
+
+def test_patch_chat_handles_loop_split_by_ruff_format() -> None:
+    chat = (
+        "from app.services.confidence import calibrate\n\n"
+        "        try:\n"
+        "            async for packet in translate(\n"
+        "                run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked\n"
+        "            ):\n"
+        "                if True:\n"
+        "                    yield packet\n"
+    )
+    once, msg = patch.patch_chat(chat)
+    assert "[OK]" in msg
+    assert (
+        "            if packets is None:\n"
+        "                packets = translate(run.stream(body.prompt, body.mode, session_id=body.session_id), "
+        "body.top_k, tracked)\n"
+        "            async for packet in packets:\n"
+        "                if True:\n"
+    ) in once
+    assert patch.patch_chat(once)[0] == once

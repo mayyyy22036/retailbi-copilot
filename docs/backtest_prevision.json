@@ -1,0 +1,70 @@
+{
+  "reference_date": "2020-09-22",
+  "history_days": 182,
+  "folds": 4,
+  "horizon_days": 7,
+  "all_levels_beat_naive": false,
+  "duration_s": 1.98,
+  "levels": [
+    {
+      "level": "total",
+      "n_series": 1,
+      "folds": 4,
+      "horizon_days": 7,
+      "mae": {
+        "modele": 257.8511,
+        "naive_semaine_precedente": 235.3571,
+        "moyenne_mobile_28j": 192.4031
+      },
+      "mae_weekly_total": {
+        "modele": 726.259,
+        "naive_semaine_precedente": 862.5,
+        "moyenne_mobile_28j": 484.5
+      },
+      "wins_vs_naive_pct": 0.0,
+      "improvement_vs_naive_pct": -9.6,
+      "beats_naive": false,
+      "method": "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie)"
+    },
+    {
+      "level": "catégories",
+      "n_series": 77,
+      "folds": 4,
+      "horizon_days": 7,
+      "mae": {
+        "modele": 6.1371,
+        "naive_semaine_precedente": 6.9991,
+        "moyenne_mobile_28j": 10.0872
+      },
+      "mae_weekly_total": {
+        "modele": 23.941,
+        "naive_semaine_precedente": 26.643,
+        "moyenne_mobile_28j": 59.941
+      },
+      "wins_vs_naive_pct": 74.0,
+      "improvement_vs_naive_pct": 12.3,
+      "beats_naive": true,
+      "method": "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie)"
+    },
+    {
+      "level": "articles",
+      "n_series": 280,
+      "folds": 4,
+      "horizon_days": 7,
+      "mae": {
+        "modele": 0.6944,
+        "naive_semaine_precedente": 0.7853,
+        "moyenne_mobile_28j": 0.7172
+      },
+      "mae_weekly_total": {
+        "modele": 2.652,
+        "naive_semaine_precedente": 2.562,
+        "moyenne_mobile_28j": 2.938
+      },
+      "wins_vs_naive_pct": 58.9,
+      "improvement_vs_naive_pct": 11.6,
+      "beats_naive": true,
+      "method": "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie)"
+    }
+  ]
+}
