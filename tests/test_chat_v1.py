@@ -16,11 +16,11 @@ for p in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(p))
 os.environ["PRELOAD_RAG"] = "0"
 
-from fakes_s4 import LLMCopilot, FailingLLM, ScriptedLLM
+from fakes_s4 import FailingLLM, LLMCopilot, ScriptedLLM
 
 from app import main
 from app.routers import chat_v1
-from app.services.text_to_sql import CopilotService, make_rag_retrieve
+from app.services.text_to_sql import make_rag_retrieve
 
 GOOD_SQL = (
     "```sql\nSELECT colour_group_name, count(*) AS units FROM fact_sales JOIN dim_article "

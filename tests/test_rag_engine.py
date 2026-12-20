@@ -195,6 +195,7 @@ def test_fill_fiche_writes_non_mesure_without_results(tmp_path):
 def test_evaluate_ragas_saves_after_each_answer_and_resumes(engine, tmp_path):
     sys.path.insert(0, str(ROOT / "scripts"))
     import evaluate_ragas as ev
+
     from app.services.rag_engine import QuotaExceededError
 
     items = load_golden(GOLDEN)[:3]

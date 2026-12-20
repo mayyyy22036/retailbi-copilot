@@ -27,8 +27,8 @@ import hashlib
 import json
 import logging
 import math
-import statistics
 import os
+import statistics
 import sys
 import warnings
 from pathlib import Path

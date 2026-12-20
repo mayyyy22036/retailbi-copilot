@@ -87,7 +87,7 @@ def test_parent_document_children_respect_size_and_payload_keys(corpus):
                 "category": chunk.category,
                 "content": chunk.content,
             }
-            assert REQUIRED_PAYLOAD_KEYS <= values.keys() and all(v not in ("", None) for v in values.values())
+            assert values.keys() >= REQUIRED_PAYLOAD_KEYS and all(v not in ("", None) for v in values.values())
             assert chunk.parent_content.startswith("## ")
 
 
