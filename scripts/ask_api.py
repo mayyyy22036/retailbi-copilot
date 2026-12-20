@@ -1,7 +1,7 @@
 """Pose une question à l'API en cours d'exécution et affiche le flux SSE, événement par événement.
 
-    python scripts/ask_api.py "Quelles sont les 5 couleurs les plus vendues ?"
-    python scripts/ask_api.py "Comment calcule-t-on le panier moyen ?" --mode doc
+python scripts/ask_api.py "Quelles sont les 5 couleurs les plus vendues ?"
+python scripts/ask_api.py "Comment calcule-t-on le panier moyen ?" --mode doc
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ def main() -> int:
 
     event = None
     ok = False
-    with httpx.Client(timeout=httpx.Timeout(300.0, connect=5.0)) as client, \
-            client.stream("POST", f"{args.url}/chat/stream",
-                          json={"question": args.question, "mode": args.mode}) as resp:
+    with (
+        httpx.Client(timeout=httpx.Timeout(300.0, connect=5.0)) as client,
+        client.stream("POST", f"{args.url}/chat/stream", json={"question": args.question, "mode": args.mode}) as resp,
+    ):
         if resp.status_code != 200:
             print(f"HTTP {resp.status_code} : {resp.read().decode('utf-8', 'replace')}")
             return 1

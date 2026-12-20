@@ -44,12 +44,14 @@ def get_reader_engine() -> AsyncEngine:
         max_overflow=5,
         pool_pre_ping=True,
         # garde-fous côté serveur, en plus de ceux posés sur le rôle
-        connect_args={"server_settings": {
-            "default_transaction_read_only": "on",
-            "statement_timeout": os.getenv("SQL_STATEMENT_TIMEOUT_MS", "10000"),
-            "search_path": "retail",
-            "application_name": "retailbi-copilot",
-        }},
+        connect_args={
+            "server_settings": {
+                "default_transaction_read_only": "on",
+                "statement_timeout": os.getenv("SQL_STATEMENT_TIMEOUT_MS", "10000"),
+                "search_path": "retail",
+                "application_name": "retailbi-copilot",
+            }
+        },
     )
 
 

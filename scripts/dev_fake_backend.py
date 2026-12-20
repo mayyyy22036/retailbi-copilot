@@ -28,37 +28,63 @@ from app.routers import chat_v1  # noqa: E402
 from app.services.text_to_sql import CopilotService  # noqa: E402
 
 CHUNKS = [
-    {"chunk_id": "glossaire_kpi-s01-c00", "doc_id": "glossaire_kpi", "section": "Panier moyen (proxy)",
-     "parent_id": "glossaire_kpi-s01", "content": "[DÉMO] Panier = couple (client, jour) : pas de numéro de commande.",
-     "scores": {"cosine": 0.71, "bm25": 6.2, "rrf": 0.0328, "cross": 0.93}},
-    {"chunk_id": "regles_metier-s02-c00", "doc_id": "regles_metier", "section": "Prix normalisés",
-     "parent_id": "regles_metier-s02", "content": "[DÉMO] Les prix sont des indices, pas des euros.",
-     "scores": {"cosine": 0.55, "bm25": 2.1, "rrf": 0.0310, "cross": 0.74}},
-    {"chunk_id": "dictionnaire_donnees-s03-row02", "doc_id": "dictionnaire_donnees", "section": "Table fact_sales",
-     "parent_id": "dictionnaire_donnees-s03", "content": "[DÉMO] fact_sales.price : indice de prix normalisé.",
-     "scores": {"cosine": 0.49, "bm25": 1.4, "rrf": 0.0298, "cross": 0.41}},
+    {
+        "chunk_id": "glossaire_kpi-s01-c00",
+        "doc_id": "glossaire_kpi",
+        "section": "Panier moyen (proxy)",
+        "parent_id": "glossaire_kpi-s01",
+        "content": "[DÉMO] Panier = couple (client, jour) : pas de numéro de commande.",
+        "scores": {"cosine": 0.71, "bm25": 6.2, "rrf": 0.0328, "cross": 0.93},
+    },
+    {
+        "chunk_id": "regles_metier-s02-c00",
+        "doc_id": "regles_metier",
+        "section": "Prix normalisés",
+        "parent_id": "regles_metier-s02",
+        "content": "[DÉMO] Les prix sont des indices, pas des euros.",
+        "scores": {"cosine": 0.55, "bm25": 2.1, "rrf": 0.0310, "cross": 0.74},
+    },
+    {
+        "chunk_id": "dictionnaire_donnees-s03-row02",
+        "doc_id": "dictionnaire_donnees",
+        "section": "Table fact_sales",
+        "parent_id": "dictionnaire_donnees-s03",
+        "content": "[DÉMO] fact_sales.price : indice de prix normalisé.",
+        "scores": {"cosine": 0.49, "bm25": 1.4, "rrf": 0.0298, "cross": 0.41},
+    },
 ]
 CONTEXTS = [
-    ("## Panier moyen (proxy)\n\n[DÉMO] Panier = couple (client, jour) : pas de numéro de commande.\n"
-     "Panier moyen = indice de CA / nombre de paniers."),
+    (
+        "## Panier moyen (proxy)\n\n[DÉMO] Panier = couple (client, jour) : pas de numéro de commande.\n"
+        "Panier moyen = indice de CA / nombre de paniers."
+    ),
     "## Prix normalisés\n\n[DÉMO] Les prix sont des indices, pas des euros.",
     "## Table fact_sales\n\n[DÉMO] fact_sales.price : indice de prix normalisé.",
 ]
-DOC_ANSWER = ("[DÉMO] Le panier moyen est un proxy : un panier est le couple (client, jour) car les données n'ont "
-              "pas de numéro de commande [1]. Il se calcule en indice de CA, pas en euros, car les prix sont "
-              "normalisés [2]. ") * 3
-SQL = ("```sql\nSELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a "
-       "USING (article_id) GROUP BY 1 ORDER BY units DESC LIMIT 5\n```")
-SQL_WEEKS = ("```sql\nSELECT d.week_start_date, count(*) AS units, round(sum(f.price), 4) AS indice_ca FROM fact_sales f "
-             "JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1 LIMIT 50\n```")
+DOC_ANSWER = (
+    "[DÉMO] Le panier moyen est un proxy : un panier est le couple (client, jour) car les données n'ont "
+    "pas de numéro de commande [1]. Il se calcule en indice de CA, pas en euros, car les prix sont "
+    "normalisés [2]. "
+) * 3
+SQL = (
+    "```sql\nSELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a "
+    "USING (article_id) GROUP BY 1 ORDER BY units DESC LIMIT 5\n```"
+)
+SQL_WEEKS = (
+    "```sql\nSELECT d.week_start_date, count(*) AS units, round(sum(f.price), 4) AS indice_ca FROM fact_sales f "
+    "JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1 LIMIT 50\n```"
+)
 SQL_ANSWER = "[DÉMO] Black arrive en tête avec 120 unités, devant White (80) et Dark Blue (64)."
 
 
 class FakeRetrieve:
     async def __call__(self, question: str) -> dict:
         await asyncio.sleep(0.6)  # simule la recherche hybride + reranking
-        return {"chunks": CHUNKS, "contexts": CONTEXTS,
-                "timings": {"encode_ms": 180.0, "dense_ms": 20.0, "sparse_ms": 0.4, "rrf_ms": 0.1, "rerank_ms": 400.0}}
+        return {
+            "chunks": CHUNKS,
+            "contexts": CONTEXTS,
+            "timings": {"encode_ms": 180.0, "dense_ms": 20.0, "sparse_ms": 0.4, "rrf_ms": 0.1, "rerank_ms": 400.0},
+        }
 
 
 class FakeLLM:
@@ -84,9 +110,16 @@ class FakeExecutor:
         if "week_start_date" in sql:
             weeks = [f"2020-{m:02d}-{d:02d}" for m in (6, 7, 8, 9) for d in (1, 8, 15, 22)]
             units = [900 + 40 * i + (120 if i % 4 == 0 else 0) for i in range(len(weeks))]
-            return ["week_start_date", "units", "indice_ca"], [[w, u, round(u * 0.031, 4)] for w, u in zip(weeks, units)]
-        return ["colour_group_name", "units"], [["Black", 120], ["White", 80], ["Dark Blue", 64], ["Light Beige", 40],
-                                                ["Blue", 33]]
+            return ["week_start_date", "units", "indice_ca"], [
+                [w, u, round(u * 0.031, 4)] for w, u in zip(weeks, units)
+            ]
+        return ["colour_group_name", "units"], [
+            ["Black", 120],
+            ["White", 80],
+            ["Dark Blue", 64],
+            ["Light Beige", 40],
+            ["Blue", 33],
+        ]
 
 
 SERVICE = CopilotService(FakeRetrieve(), FakeLLM(), FakeExecutor())
@@ -97,8 +130,13 @@ async def fake_service() -> CopilotService:
 
 
 async def fake_health() -> dict[str, Any]:
-    return {"status": "degraded", "postgres": "FACTICE", "qdrant": "FACTICE", "rag_loaded": False,
-            "llm_provider": "FACTICE (dev_fake_backend.py)"}
+    return {
+        "status": "degraded",
+        "postgres": "FACTICE",
+        "qdrant": "FACTICE",
+        "rag_loaded": False,
+        "llm_provider": "FACTICE (dev_fake_backend.py)",
+    }
 
 
 main.app.dependency_overrides[chat_v1.get_copilot_service] = fake_service

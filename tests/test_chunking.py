@@ -22,7 +22,7 @@ from rag_core.text import count_tokens, normalize_text
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS_DIR = ROOT / "data" / "raw" / "corpus"
 QUESTIONS = ROOT / "data" / "eval" / "benchmark_questions.jsonl"
-REQUIRED_PAYLOAD_KEYS = {"doc_id", "source", "page", "category", "content"}   # imposé par la S2
+REQUIRED_PAYLOAD_KEYS = {"doc_id", "source", "page", "category", "content"}  # imposé par la S2
 
 
 @pytest.fixture(scope="module")
@@ -36,8 +36,8 @@ def test_normalize_replaces_nbsp_and_keeps_tables_and_code():
     out = normalize_text(raw)
     assert " " not in out and " " not in out
     assert "avec espaces multiples" in out
-    assert "| a  |  b |" in out            # tableau intact
-    assert "x   =   1" in out              # code intact
+    assert "| a  |  b |" in out  # tableau intact
+    assert "x   =   1" in out  # code intact
     assert "\n\n\n" not in out
 
 
@@ -54,9 +54,9 @@ def test_big_table_is_split_by_rows_with_header_repeated():
     assert len(pieces) > 1
     for piece in pieces:
         lines = piece.text.split("\n")
-        assert lines[0].startswith("| Colonne") and lines[1].startswith("| ---")   # en-tête répété
-        assert all(line.rstrip().endswith("|") for line in lines)                   # aucune ligne coupée
-    assert sum(len(p.text.split("\n")) - 2 for p in pieces) == 30                    # aucune ligne perdue
+        assert lines[0].startswith("| Colonne") and lines[1].startswith("| ---")  # en-tête répété
+        assert all(line.rstrip().endswith("|") for line in lines)  # aucune ligne coupée
+    assert sum(len(p.text.split("\n")) - 2 for p in pieces) == 30  # aucune ligne perdue
 
 
 def test_blocks_keep_table_and_code_atomic():
@@ -65,8 +65,12 @@ def test_blocks_keep_table_and_code_atomic():
 
 
 def test_corpus_loads_four_documents_with_metadata(corpus):
-    assert {d.doc_id for d in corpus} == {"glossaire_kpi", "dictionnaire_donnees", "regles_metier",
-                                        "regles_alertes_prevision"}
+    assert {d.doc_id for d in corpus} == {
+        "glossaire_kpi",
+        "dictionnaire_donnees",
+        "regles_metier",
+        "regles_alertes_prevision",
+    }
     assert {d.category for d in corpus} == {"glossaire", "dictionnaire", "regles"}
 
 
@@ -76,8 +80,13 @@ def test_parent_document_children_respect_size_and_payload_keys(corpus):
         assert chunks
         for chunk in chunks:
             assert chunk.tokens <= 128, f"{chunk.chunk_id} dépasse la taille cible"
-            values = {"doc_id": chunk.doc_id, "source": chunk.source, "page": chunk.page,
-                      "category": chunk.category, "content": chunk.content}
+            values = {
+                "doc_id": chunk.doc_id,
+                "source": chunk.source,
+                "page": chunk.page,
+                "category": chunk.category,
+                "content": chunk.content,
+            }
             assert REQUIRED_PAYLOAD_KEYS <= values.keys() and all(v not in ("", None) for v in values.values())
             assert chunk.parent_content.startswith("## ")
 
@@ -168,7 +177,10 @@ def test_count_tokens_is_monotonic():
 
 def test_load_document_reads_front_matter(tmp_path):
     path = tmp_path / "x.md"
-    path.write_text("---\ndoc_id: abc\ncategory: test\ndate: 2026-11-21\ntable: null\n---\n\n# Mon titre\n\n## A\n\nx\n", encoding="utf-8")
+    path.write_text(
+        "---\ndoc_id: abc\ncategory: test\ndate: 2026-11-21\ntable: null\n---\n\n# Mon titre\n\n## A\n\nx\n",
+        encoding="utf-8",
+    )
     doc = load_document(path)
     assert (doc.doc_id, doc.category, doc.date, doc.table, doc.title) == ("abc", "test", "2026-11-21", "", "Mon titre")
 
@@ -203,15 +215,21 @@ def test_every_dictionary_column_is_its_own_chunk(corpus, strategy):
     doc = next(d for d in corpus if d.doc_id == "dictionnaire_donnees")
     chunks = chunk_document(doc, strategy)
     rows = [c for c in chunks if c.content.startswith("Table ")]
-    data_lines = [ln for ln in doc.body.split("\n")
-                  if ln.startswith("| `") and ln.count("|") == 4 and "| transactions_train" not in ln
-                  and "| customers" not in ln and "| articles" not in ln]   # une ligne = une colonne d'une table retail
+    data_lines = [
+        ln
+        for ln in doc.body.split("\n")
+        if ln.startswith("| `")
+        and ln.count("|") == 4
+        and "| transactions_train" not in ln
+        and "| customers" not in ln
+        and "| articles" not in ln
+    ]  # une ligne = une colonne d'une table retail
     assert len(rows) == len(data_lines) == 49
     colour = next(c for c in rows if "colour_group_name" in c.content)
     assert colour.content.startswith("Table dim_article, colonne colour_group_name (texte) : ")
-    assert colour.table == "dim_article"                           # filtre de payload sur la vraie table
+    assert colour.table == "dim_article"  # filtre de payload sur la vraie table
     assert "| colour_group_name" not in colour.content and "`" not in colour.content
-    assert colour.parent_content.startswith("## Table dim_article")   # le LLM reçoit la section entière
+    assert colour.parent_content.startswith("## Table dim_article")  # le LLM reçoit la section entière
 
 
 @pytest.mark.parametrize("strategy", ["row", "hybrid"])
@@ -220,10 +238,15 @@ def test_line_strategies_keep_payload_and_parents_of_parent_document(corpus, str
         reference = {c.parent_id: c.parent_content for c in chunk_document(doc, "parent_document")}
         chunks = chunk_document(doc, strategy)
         assert chunks
-        assert {c.parent_id: c.parent_content for c in chunks} == reference   # mêmes parents
+        assert {c.parent_id: c.parent_content for c in chunks} == reference  # mêmes parents
         for chunk in chunks:
-            values = {"doc_id": chunk.doc_id, "source": chunk.source, "page": chunk.page,
-                      "category": chunk.category, "content": chunk.content}
+            values = {
+                "doc_id": chunk.doc_id,
+                "source": chunk.source,
+                "page": chunk.page,
+                "category": chunk.category,
+                "content": chunk.content,
+            }
             assert all(v not in ("", None) for v in values.values())
             assert not chunk.content.startswith("|"), f"ligne de tableau brute dans {chunk.chunk_id}"
             assert not chunk.content.startswith("#"), f"titre seul dans {chunk.chunk_id}"

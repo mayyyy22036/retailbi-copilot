@@ -319,7 +319,9 @@ async def test_empty_llm_answer_gets_a_written_fallback_and_more_tokens():
     events = await run(service, COMPARE_Q, "s1")
     done = events[-1]
     assert done["timings"]["answer_fallback"] == 1.0 and done["timings"]["ttft_ms"] is not None
-    assert done["answer"].startswith("**articles vendus : 61 025 (P1 août 2020) -> 40 147 (P2 septembre 2020) : -34,2 %")
+    assert done["answer"].startswith(
+        "**articles vendus : 61 025 (P1 août 2020) -> 40 147 (P2 septembre 2020) : -34,2 %"
+    )
     assert "Périmètre" in done["answer"]
     assert shared.max_tokens == 500 and shared.seen == [1024, 2048]  # SQL puis rédaction ; client partagé intact
 

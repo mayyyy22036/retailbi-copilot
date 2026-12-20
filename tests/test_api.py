@@ -20,8 +20,10 @@ from fakes_s4 import LLMCopilot, ScriptedLLM, fake_retrieve
 from app import main
 from app.services.text_to_sql import CopilotService
 
-GOOD_SQL = "```sql\nSELECT colour_group_name, count(*) AS units FROM fact_sales JOIN dim_article " \
-           "USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 2\n```"
+GOOD_SQL = (
+    "```sql\nSELECT colour_group_name, count(*) AS units FROM fact_sales JOIN dim_article "
+    "USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 2\n```"
+)
 
 
 def parse_sse(body: str) -> list[tuple[str, dict]]:
@@ -70,8 +72,16 @@ async def test_chat_stream_returns_sse_events(client_factory):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("payload", [{"question": "ab"}, {"question": "x" * 501}, {"question": "???"},
-                                     {"question": "ok ok", "mode": "pirate"}, {"question": "ok ok", "extra": 1}])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"question": "ab"},
+        {"question": "x" * 501},
+        {"question": "???"},
+        {"question": "ok ok", "mode": "pirate"},
+        {"question": "ok ok", "extra": 1},
+    ],
+)
 async def test_chat_rejects_invalid_requests(client_factory, payload):
     async with client_factory() as client:
         resp = await client.post("/chat/stream", json=payload)

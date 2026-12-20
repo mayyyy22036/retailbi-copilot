@@ -58,8 +58,9 @@ class AppState:
                 logger.info("Chargement du moteur RAG (modèles d'embedding et de reranking)...")
                 self.engine = await asyncio.to_thread(RAGEngine.from_env, with_llm=True)
                 await asyncio.to_thread(self.engine.corpus)  # index BM25
-                self.service = CopilotService(make_rag_retrieve(self.engine), self.engine.llm,
-                                              ReaderExecutor(MAX_ROWS), max_rows=MAX_ROWS)
+                self.service = CopilotService(
+                    make_rag_retrieve(self.engine), self.engine.llm, ReaderExecutor(MAX_ROWS), max_rows=MAX_ROWS
+                )
                 logger.info("Moteur RAG prêt.")
         return self.service
 
@@ -151,13 +152,20 @@ async def run_sql(body: SQLRequest, executor: Annotated[ReaderExecutor, Depends(
         columns, rows = await executor.run(validated.sql)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Erreur PostgreSQL : {getattr(exc, 'orig', exc)}") from exc
-    return SQLResponse(sql=validated.sql, tables=validated.tables, columns=columns, rows=rows,
-                       row_count=len(rows), limit_added=validated.limit_added)
+    return SQLResponse(
+        sql=validated.sql,
+        tables=validated.tables,
+        columns=columns,
+        rows=rows,
+        row_count=len(rows),
+        limit_added=validated.limit_added,
+    )
 
 
 @app.post("/chat/stream")
-async def chat_stream(body: ChatRequest, request: Request,
-                      service: Annotated[CopilotService, Depends(get_service)]) -> EventSourceResponse:
+async def chat_stream(
+    body: ChatRequest, request: Request, service: Annotated[CopilotService, Depends(get_service)]
+) -> EventSourceResponse:
     async def events() -> AsyncIterator[dict[str, str]]:
         async for event in service.stream(body.question, body.mode, session_id=body.session_id):
             if await request.is_disconnected():  # l'utilisateur a fermé l'onglet : on arrête le LLM

@@ -233,7 +233,9 @@ def jargon(answer: str) -> list[str]:
         sys.path.insert(0, str(ROOT))
         from app.services.glossary import leaked_terms
     except ImportError:  # ancien code (avant le glossaire) : liste minimale
-        found = [w for w in ("colour_group_name", "product_type_name", "fact_sales", "date_key", "units") if w in answer]
+        found = [
+            w for w in ("colour_group_name", "product_type_name", "fact_sales", "date_key", "units") if w in answer
+        ]
         return found + (["CA"] if re.search(r"\bCA\b", answer) else [])
     return leaked_terms(answer)
 

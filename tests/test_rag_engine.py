@@ -33,9 +33,16 @@ GOLDEN = ROOT / "data" / "benchmark_golden.json"
 
 
 def cand(chunk_id: str, **kw) -> Candidate:
-    return Candidate(chunk_id=chunk_id, doc_id="d", section=kw.get("section", "S"), title="T",
-                     content=kw.get("content", chunk_id), parent_id=kw.get("parent", chunk_id),
-                     parent_content=kw.get("parent_content", f"## S\n\n{chunk_id}"), tokens=3)
+    return Candidate(
+        chunk_id=chunk_id,
+        doc_id="d",
+        section=kw.get("section", "S"),
+        title="T",
+        content=kw.get("content", chunk_id),
+        parent_id=kw.get("parent", chunk_id),
+        parent_content=kw.get("parent_content", f"## S\n\n{chunk_id}"),
+        tokens=3,
+    )
 
 
 @pytest.fixture(scope="module")
@@ -60,7 +67,7 @@ def test_golden_dataset_is_complete_and_points_to_real_chunks(hybrid_chunks):
             assert item["ground_truth_contexts"], item["id"]
             missing = set(item["ground_truth_contexts"]) - existing
             assert not missing, f"{item['id']} : chunk_id introuvables en chunking hybride : {missing}"
-    assert sum(i["type"] == "piege_lexical" for i in items) >= 3   # consigne : 3 requêtes pièges
+    assert sum(i["type"] == "piege_lexical" for i in items) >= 3  # consigne : 3 requêtes pièges
 
 
 def test_golden_traps_name_an_identifier_present_in_their_reference_chunk(hybrid_chunks):
@@ -78,14 +85,16 @@ def test_golden_traps_name_an_identifier_present_in_their_reference_chunk(hybrid
 def test_tokenize_keeps_identifiers_whole_and_split_without_accents():
     tokens = tokenize("La colonne colour_group_name est utilisée pour les Tendances")
     assert "colour_group_name" in tokens and {"colour", "group", "name"} <= set(tokens)
-    assert "utilisee" in tokens and "tendance" in tokens      # accents et pluriel retirés
+    assert "utilisee" in tokens and "tendance" in tokens  # accents et pluriel retirés
     assert "la" not in tokens and "les" not in tokens
 
 
 def test_bm25_ranks_exact_identifier_first():
-    docs = ["colonne colour_group_name : groupe de couleur",
-            "colonne colour_group_code : code du groupe de couleur",
-            "chiffre d'affaires et prix moyen"]
+    docs = [
+        "colonne colour_group_name : groupe de couleur",
+        "colonne colour_group_code : code du groupe de couleur",
+        "chiffre d'affaires et prix moyen",
+    ]
     scores = BM25Index(docs).scores("à quoi sert colour_group_name ?")
     assert scores.index(max(scores)) == 0 and scores[2] == 0
 
@@ -94,7 +103,7 @@ def test_rrf_favours_documents_found_by_both_methods():
     dense = [cand("a"), cand("b"), cand("c")]
     sparse = [cand("c"), cand("d")]
     fused = reciprocal_rank_fusion([dense, sparse], k=60, top_n=10)
-    assert fused[0].chunk_id == "c"                            # 1/63 + 1/61 > 1/61
+    assert fused[0].chunk_id == "c"  # 1/63 + 1/61 > 1/61
     assert fused[0].scores["rrf"] == pytest.approx(1 / 63 + 1 / 61)
     assert {c.chunk_id for c in fused} == {"a", "b", "c", "d"}
 
@@ -132,6 +141,7 @@ def engine(hybrid_chunks):
     client = QdrantClient(":memory:")
     client.create_collection("t", vectors_config=models.VectorParams(size=384, distance=models.Distance.COSINE))
     from rag_core.chunking import embedding_text
+
     vectors = embedder.encode([embedding_text(c) for c in hybrid_chunks])
     client.upsert("t", points=build_points(hybrid_chunks, vectors, embedder.name))
     return RAGEngine(client, "t", embedder, OverlapReranker(), FakeLLM())
@@ -140,7 +150,7 @@ def engine(hybrid_chunks):
 def test_retrieve_runs_every_step_and_times_it(engine):
     res = engine.retrieve("Que contient la colonne sales_channel_id ?")
     assert len(res.dense) == 20 and len(res.fused) <= 20 and len(res.reranked) == 5
-    assert res.sparse[0].chunk_id == "dictionnaire_donnees-s09-row03"     # BM25 : identifiant exact (ancienne colonne CSV)
+    assert res.sparse[0].chunk_id == "dictionnaire_donnees-s09-row03"  # BM25 : identifiant exact (ancienne colonne CSV)
     for key in ("encode_ms", "dense_ms", "sparse_ms", "rrf_ms", "rerank_ms", "retrieval_ms"):
         assert res.timings[key] >= 0
     assert all("cross" in c.scores for c in res.reranked)
@@ -162,6 +172,7 @@ def test_contexts_are_deduplicated_parents_within_budget(engine):
 def test_query_rag_streams_retrieval_tokens_then_done(engine):
     async def collect():
         return [e async for e in engine.query_rag("Comment calculer le panier moyen ?")]
+
     events = asyncio.run(collect())
     assert events[0]["type"] == "retrieval" and events[-1]["type"] == "done"
     assert [e["text"] for e in events if e["type"] == "token"] == ["Réponse ", "de ", "test [1]."]
@@ -175,9 +186,10 @@ def test_query_rag_streams_retrieval_tokens_then_done(engine):
 def test_fill_fiche_writes_non_mesure_without_results(tmp_path):
     sys.path.insert(0, str(ROOT / "scripts"))
     import fill_fiche
+
     text = fill_fiche.render("RetailBI-Copilot", "A, B", None, None)
     assert "non mesuré" in text and "RetailBI-Copilot" in text
-    assert "0.9" not in text                                   # aucune valeur inventée
+    assert "0.9" not in text  # aucune valeur inventée
 
 
 def test_evaluate_ragas_saves_after_each_answer_and_resumes(engine, tmp_path):
@@ -197,7 +209,7 @@ def test_evaluate_ragas_saves_after_each_answer_and_resumes(engine, tmp_path):
 
         async def stream(self, messages):
             raise QuotaExceededError("quota")
-            yield ""   # pragma: no cover
+            yield ""  # pragma: no cover
 
     saved_llm, engine.llm = engine.llm, QuotaLLM()
     try:

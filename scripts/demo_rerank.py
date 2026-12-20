@@ -48,29 +48,45 @@ def metrics(ranks: list[int | None]) -> dict:
 
 def run(engine: RAGEngine, golden: list[dict]) -> dict:
     engine.corpus()
-    engine.retrieve("échauffement du modèle")     # 1er appel plus lent (chargement) : non compté
+    engine.retrieve("échauffement du modèle")  # 1er appel plus lent (chargement) : non compté
     rows = []
     for item in golden:
         if not item["ground_truth_contexts"]:
             continue
         res = engine.retrieve(item["question"])
         ranks = {key: first_relevant_rank(getattr(res, key), item["ground_truth_contexts"]) for key, _ in SYSTEMS}
-        rows.append({
-            "id": item["id"], "type": item["type"], "question": item["question"], "ranks": ranks,
-            "timings": res.timings,
-            "top5": {key: [{"chunk_id": c.chunk_id, "scores": c.scores} for c in getattr(res, key)[:5]]
-                     for key, _ in SYSTEMS},
-        })
+        rows.append(
+            {
+                "id": item["id"],
+                "type": item["type"],
+                "question": item["question"],
+                "ranks": ranks,
+                "timings": res.timings,
+                "top5": {
+                    key: [{"chunk_id": c.chunk_id, "scores": c.scores} for c in getattr(res, key)[:5]]
+                    for key, _ in SYSTEMS
+                },
+            }
+        )
     summary = {key: metrics([r["ranks"][key] for r in rows]) for key, _ in SYSTEMS}
     latency = {step: statistics.median(r["timings"][step] for r in rows) for step in STEPS} if rows else {}
 
     def gain(r: dict) -> int:
         dense = r["ranks"]["dense"] or 6
         return dense - 1 if r["ranks"]["reranked"] == 1 else -1
+
     best = max(rows, key=gain, default=None)
     showcase = best["id"] if best and gain(best) > 0 else None
-    return {"rows": rows, "summary": summary, "latency_median_ms": latency, "showcase": showcase,
-            "embedder": engine.embedder.name, "reranker": engine.reranker.name, "candidates": engine.fused_k, "n_questions": len(rows)}
+    return {
+        "rows": rows,
+        "summary": summary,
+        "latency_median_ms": latency,
+        "showcase": showcase,
+        "embedder": engine.embedder.name,
+        "reranker": engine.reranker.name,
+        "candidates": engine.fused_k,
+        "n_questions": len(rows),
+    }
 
 
 def fmt_rank(r: int | None) -> str:
@@ -78,8 +94,10 @@ def fmt_rank(r: int | None) -> str:
 
 
 def before_after_table(row: dict) -> list[str]:
-    lines = ["| Rang | Chunk (dense seul) | Score cosinus | Chunk (après reranker) | Score Cross-Encoder |",
-             "| :-: | :--- | :-: | :--- | :-: |"]
+    lines = [
+        "| Rang | Chunk (dense seul) | Score cosinus | Chunk (après reranker) | Score Cross-Encoder |",
+        "| :-: | :--- | :-: | :--- | :-: |",
+    ]
     dense, rer = row["top5"]["dense"], row["top5"]["reranked"]
     for i in range(5):
         d = dense[i] if i < len(dense) else None
@@ -110,31 +128,47 @@ def render(report: dict, golden: dict[str, dict]) -> str:
     out += ["", "## Latence médiane par étape (ms)", "", "| Étape | Médiane (ms) |", "| --- | ---: |"]
     for step, value in report["latency_median_ms"].items():
         out.append(f"| {step} | {value:.1f} |")
-    out += ["", "## Rang de la première bonne réponse par question (✗ = absente du Top-5)", "",
-            "| Question | Type | Dense | RRF | Reranker |", "| --- | --- | :-: | :-: | :-: |"]
+    out += [
+        "",
+        "## Rang de la première bonne réponse par question (✗ = absente du Top-5)",
+        "",
+        "| Question | Type | Dense | RRF | Reranker |",
+        "| --- | --- | :-: | :-: | :-: |",
+    ]
     for r in report["rows"]:
-        out.append(f"| {r['id']} — {r['question']} | {r['type']} | {fmt_rank(r['ranks']['dense'])} | "
-                   f"{fmt_rank(r['ranks']['fused'])} | {fmt_rank(r['ranks']['reranked'])} |")
+        out.append(
+            f"| {r['id']} — {r['question']} | {r['type']} | {fmt_rank(r['ranks']['dense'])} | "
+            f"{fmt_rank(r['ranks']['fused'])} | {fmt_rank(r['ranks']['reranked'])} |"
+        )
 
     out += ["", "## Cas pour l'audit", ""]
     if report["showcase"]:
         row = next(r for r in report["rows"] if r["id"] == report["showcase"])
         ref = ", ".join(golden[row["id"]]["ground_truth_contexts"])
-        out += [f"Question {row['id']} : « {row['question']} »", "",
-                f"Chunks de référence : {ref}. Rang dense : {fmt_rank(row['ranks']['dense'])} → "
-                f"rang après reranker : {fmt_rank(row['ranks']['reranked'])}.", ""]
+        out += [
+            f"Question {row['id']} : « {row['question']} »",
+            "",
+            f"Chunks de référence : {ref}. Rang dense : {fmt_rank(row['ranks']['dense'])} → "
+            f"rang après reranker : {fmt_rank(row['ranks']['reranked'])}.",
+            "",
+        ]
         out += before_after_table(row)
     else:
-        out.append("Aucune question où le reranker corrige un mauvais premier rang de la recherche dense sur ce "
-                   "golden. À dire tel quel à l'audit : le dense était déjà bon, ou le reranker n'a pas aidé.")
+        out.append(
+            "Aucune question où le reranker corrige un mauvais premier rang de la recherche dense sur ce "
+            "golden. À dire tel quel à l'audit : le dense était déjà bon, ou le reranker n'a pas aidé."
+        )
 
     out += ["", "## Requêtes pièges (identifiants exacts)", ""]
     for row in (r for r in report["rows"] if r["type"] == "piege_lexical"):
         out += [f"### {row['id']} — {row['question']}", ""] + before_after_table(row) + [""]
-    out += ["## Limites", "",
-            "- 13 questions : une question vaut environ 8 points de pourcentage. Un écart d'une question n'est pas significatif.",
-            "- Le premier appel (chargement des modèles) est exclu des latences. Latences mesurées sur la machine de l'équipe (CPU).",
-            ""]
+    out += [
+        "## Limites",
+        "",
+        "- 13 questions : une question vaut environ 8 points de pourcentage. Un écart d'une question n'est pas significatif.",
+        "- Le premier appel (chargement des modèles) est exclu des latences. Latences mesurées sur la machine de l'équipe (CPU).",
+        "",
+    ]
     return "\n".join(out)
 
 
@@ -145,17 +179,26 @@ def main() -> int:
     parser.add_argument("--collection", default=None)
     parser.add_argument("--embedder", default=None, help="défaut : .env, sinon BAAI/bge-m3")
     parser.add_argument("--reranker", default=None, help="défaut : BAAI/bge-reranker-base")
-    parser.add_argument("--candidates", type=int, default=None,
-                        help="candidats passés au reranker (défaut 20 ; 10 pour aller deux fois plus vite)")
+    parser.add_argument(
+        "--candidates",
+        type=int,
+        default=None,
+        help="candidats passés au reranker (défaut 20 ; 10 pour aller deux fois plus vite)",
+    )
     parser.add_argument("--question", default=None, help="affiche aussi le détail de cette question (ex. g01)")
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "demo_rerank.md")
     parser.add_argument("--json", type=Path, default=ROOT / "docs" / "demo_rerank.json")
     args = parser.parse_args()
 
     golden = load_golden(args.golden)
-    engine = RAGEngine.from_env(url=args.url, collection=args.collection, embedder=args.embedder,
-                                reranker=args.reranker, with_llm=False,
-                                **({"fused_k": args.candidates} if args.candidates else {}))
+    engine = RAGEngine.from_env(
+        url=args.url,
+        collection=args.collection,
+        embedder=args.embedder,
+        reranker=args.reranker,
+        with_llm=False,
+        **({"fused_k": args.candidates} if args.candidates else {}),
+    )
     if engine.embedder.name.startswith("hash") or engine.reranker.name == "overlap":
         print("ATTENTION : modèles factices = test de plomberie. Ces chiffres ne se présentent pas.\n")
     report = run(engine, golden)
@@ -167,7 +210,10 @@ def main() -> int:
         m = report["summary"][key]
         print(f"{label:<24}{m['hit_at_1']:>10.0%}{m['recall_at_5']:>12.0%}{m['mrr_at_5']:>10.2f}")
     print("=" * 64)
-    print("Latence médiane : " + " | ".join(f"{k.replace('_ms', '')} {v:.0f} ms" for k, v in report["latency_median_ms"].items()))
+    print(
+        "Latence médiane : "
+        + " | ".join(f"{k.replace('_ms', '')} {v:.0f} ms" for k, v in report["latency_median_ms"].items())
+    )
     show = args.question or report["showcase"]
     if show:
         row = next((r for r in report["rows"] if r["id"] == show), None)

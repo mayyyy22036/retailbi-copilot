@@ -165,7 +165,8 @@ Règles strictes :
 - {{NATURAL_LANGUAGE}}
 - Français.""".replace("{{NATURAL_LANGUAGE}}", NATURAL_LANGUAGE.replace("\n", " "))
 
-ANALYSIS_SYSTEM_PROMPT = """Tu es RetailBI-Copilot, analyste BI senior d'une category manager. On te demande
+ANALYSIS_SYSTEM_PROMPT = (
+    """Tu es RetailBI-Copilot, analyste BI senior d'une category manager. On te demande
 d'ANALYSER un résultat déjà affiché. Tu disposes du résultat précédent, d'une requête d'approfondissement
 exécutée sur la base (décomposition par segment) et de faits calculés exacts.
 Format (Markdown, 120 à 200 mots) :
@@ -179,7 +180,9 @@ Règles strictes : n'utilise que les chiffres fournis ; ne refais aucun calcul ;
 (météo, promotions, concurrence, rentrée...) : ces informations ne sont pas dans les données, dis-le si on te
 demande « pourquoi ». Montants : « chiffre d'affaires » en indice de prix, jamais « € », « euros » ni « k€ ». Les
 canaux 1 et 2 ne sont pas documentés. Phrases complètes. Français.
-""" + NATURAL_LANGUAGE
+"""
+    + NATURAL_LANGUAGE
+)
 
 DOC_SYSTEM_PROMPT = f"""Tu es RetailBI-Copilot. Réponds uniquement à partir des extraits numérotés.
 Si les extraits ne parlent pas du sujet, réponds seulement : « {NO_ANSWER} ».
@@ -385,9 +388,7 @@ def compute_facts(columns: Sequence[str], rows: Sequence[Sequence[Any]], limit: 
 def _labelled(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[dict[str, Any]]:
     """Lignes avec les libellés métier (« Couleur », « Articles vendus ») : le LLM ne voit aucun nom de colonne."""
     labels = [column_label(c) for c in columns]
-    return [
-        {lab: (format_number(v, c) if _is_number(v) else v) for lab, c, v in zip(labels, columns, r)} for r in rows
-    ]
+    return [{lab: (format_number(v, c) if _is_number(v) else v) for lab, c, v in zip(labels, columns, r)} for r in rows]
 
 
 def format_extracts(contexts: Sequence[str]) -> str:
