@@ -1,4 +1,15 @@
+---
+doc_id: regles_alertes_prevision
+title: Règles des analyses avancées (hausses, prévision, alertes de stock)
+category: regles
+type_objet: regle
+table: fact_stock
+date: 2026-12-18
+---
+
 # Règles des analyses avancées : hausses, prévision et alertes de stock
+
+Ces règles définissent les éléments en hausse, la prévision des ventes et les alertes de rupture de stock. Le copilote les cite quand il explique une alerte, une prévision ou une progression.
 
 ## Produits et couleurs en hausse
 

@@ -64,8 +64,9 @@ def test_blocks_keep_table_and_code_atomic():
     assert [b.kind for b in blocks] == ["para", "table", "code", "para"]
 
 
-def test_corpus_loads_three_documents_with_metadata(corpus):
-    assert {d.doc_id for d in corpus} == {"glossaire_kpi", "dictionnaire_donnees", "regles_metier"}
+def test_corpus_loads_four_documents_with_metadata(corpus):
+    assert {d.doc_id for d in corpus} == {"glossaire_kpi", "dictionnaire_donnees", "regles_metier",
+                                        "regles_alertes_prevision"}
     assert {d.category for d in corpus} == {"glossaire", "dictionnaire", "regles"}
 
 
@@ -115,7 +116,7 @@ def test_smaller_size_gives_more_chunks(corpus):
 def test_chunk_stats(corpus):
     chunks = [c for d in corpus for c in chunk_document(d)]
     stats = chunk_stats(chunks, 128)
-    assert stats["chunks"] == len(chunks) and stats["documents"] == 3
+    assert stats["chunks"] == len(chunks) and stats["documents"] == 4
     assert stats["tokens_max"] <= 128 and stats["oversized"] == 0
 
 
@@ -253,5 +254,8 @@ def test_hybrid_keeps_parent_document_chunks_for_sections_without_table(corpus):
 
 
 def test_existing_strategies_are_unchanged_by_the_new_ones(corpus):
-    """Garde-fou : parent_document 128/1024 donne toujours 50 chunks sur ce corpus (dictionnaire retail du 15/12)."""
-    assert len([c for d in corpus for c in chunk_document(d, "parent_document")]) == 50
+    """Garde-fou : parent_document 128/1024 donne toujours 50 chunks sur les 3 documents d'origine (dictionnaire
+    retail du 15/12), et 7 de plus avec les règles des analyses avancées (18/12) : 57 au total."""
+    chunks = [c for d in corpus for c in chunk_document(d, "parent_document")]
+    assert len([c for c in chunks if c.doc_id != "regles_alertes_prevision"]) == 50
+    assert len(chunks) == 57
