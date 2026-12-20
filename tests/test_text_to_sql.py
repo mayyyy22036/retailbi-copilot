@@ -128,7 +128,7 @@ async def test_postgres_error_triggers_a_correction():
         RuntimeError('column reference "article_id" is ambiguous'),
         (["colour_group_name", "units"], [["Black", 1]]),
     ]
-    events = await run(LLMCopilot(fake_retrieve, llm, executor))
+    events = await run(CopilotService(fake_retrieve, llm, executor))
     assert types(events) == ["retrieval", "sql_rejected", "sql", "rows", "token", "done"]
     assert "ambiguous" in events[1]["reason"]
 

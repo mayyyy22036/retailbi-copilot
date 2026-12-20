@@ -46,9 +46,10 @@ logger = logging.getLogger("rag_engine")
 DEFAULT_RERANKER = "BAAI/bge-reranker-base"
 NO_ANSWER = "Le corpus ne permet pas de conclure."
 
-# Prompt v2 (après la 1re évaluation Ragas : Faithfulness 0,83 < 0,85). Le v1 laissait le modèle
-# ajouter des exemples de culture générale et finir par « Le corpus ne permet pas de conclure »
-# même quand il avait répondu.
+# Historique du prompt (évaluations Ragas sur le golden) :
+# - v1 : Faithfulness 0,83 < 0,85. Le modèle ajoutait des exemples de culture générale.
+# - v2 : interdit les ajouts ; mais refusait sèchement g13 (marge brute) sans donner la raison du corpus.
+# - v3 (ci-dessous) : un indicateur « non calculable » selon le corpus = réponse argumentée, pas un refus.
 SYSTEM_PROMPT_V1 = f"""Tu es RetailBI-Copilot, assistant d'analyse pour une enseigne de mode.
 Règles strictes :
 1. Réponds uniquement à partir des extraits numérotés fournis. N'invente aucun chiffre, aucune colonne, aucune formule.
@@ -61,8 +62,9 @@ SYSTEM_PROMPT = f"""Tu es RetailBI-Copilot, assistant d'analyse pour une enseign
 Règles strictes :
 1. Chaque phrase de ta réponse doit être écrite dans les extraits numérotés. N'ajoute AUCUN exemple, AUCUNE
    hypothèse et AUCUNE connaissance générale, même si elle te semble vraie (par exemple sur l'entreprise H&M).
-2. Si les extraits ne répondent pas à la question, réponds seulement : « {NO_ANSWER} », sans rien ajouter.
-3. Si les extraits répondent, n'écris pas cette phrase.
+2. Si les extraits ne parlent pas du sujet de la question, réponds seulement : « {NO_ANSWER} », sans rien ajouter.
+3. Si les extraits disent eux-mêmes qu'un indicateur n'est pas calculable ou pas disponible, dis-le et donne
+   la raison écrite dans l'extrait (c'est une réponse, pas un refus).
 4. Termine chaque phrase par sa source entre crochets, par exemple [1].
 5. Mentionne une limite (prix relatifs, stock synthétique, données personnelles) seulement si elle concerne la question.
 6. Réponds en français, en 3 phrases maximum, directement à la question."""

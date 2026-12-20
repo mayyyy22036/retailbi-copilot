@@ -61,3 +61,5 @@ postgres_data/
 .DS_Store
 Thumbs.db
 docs/alertes/
+
+.venv-ci/

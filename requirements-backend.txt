@@ -1,0 +1,14 @@
+# Dépendances d'EXÉCUTION de l'API (image Docker, séance 7). torch CPU est installé à part (voir Dockerfile.backend).
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sse-starlette>=2.1
+pydantic>=2.7
+httpx>=0.27
+python-dotenv>=1.0
+sqlglot>=25
+qdrant-client==1.9.2
+pyyaml>=6.0
+numpy>=1.26
+sentence-transformers>=2.7
+asyncpg>=0.29
+sqlalchemy[asyncio]>=2.0,<2.2
