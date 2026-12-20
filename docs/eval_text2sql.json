@@ -1,11 +1,19 @@
 {
   "summary": {
-    "questions": 22,
-    "correct": 18,
-    "execution_accuracy": 0.818,
-    "ttft_ms_median": 4209.9,
-    "total_ms_median": 4315.5,
-    "total_ms_p95": 20533.8,
+    "questions": 52,
+    "correct": 26,
+    "execution_accuracy": 0.5,
+    "correct_tolerant": 43,
+    "execution_accuracy_tolerant": 0.827,
+    "questions_with_rejection": 0,
+    "sql_rejections_total": 0,
+    "errors": 42,
+    "answers_with_db_jargon": 0,
+    "answers_checked": 10,
+    "planner_share": 0.0,
+    "ttft_ms_median": 3413.5,
+    "total_ms_median": 2512.3,
+    "total_ms_p95": 7027.8,
     "golden_validated_by_human": false
   },
   "results": [
@@ -13,19 +21,26 @@
       "id": "t01",
       "question": "Combien d'articles ont été vendus au total dans la base ?",
       "correct": true,
-      "generated_sql": "SELECT COUNT(*) AS total_units FROM fact_sales ORDER BY total_units DESC LIMIT 1",
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**1 568 256 articles ont été vendus sur l’ensemble de la période étudiée.**  \n\nSur les 734 jours compris entre le 20 / 09 / 2018 et le 22 / 09 / 2020, cela représente une moyenne de 2 137 articles vendus chaque jour. Aucun autre chiffre n’est disponible dans les faits calculés.  \n\n**Lecture :** le volume total montre une activité soutenue sur la période, avec une cadence quotidienne relativement stable à plus de deux mille articles par jour. Cette régularité indique que les ventes ne sont pas concentrées sur quelques jours exceptionnels, mais réparties de façon assez homogène, ce qui peut faciliter la planification des approvisionnements et des campagnes promotionnelles.  \n\nPour aller plus loin : **« Comment évolue le nombre d’articles vendus d’un mois à l’autre ? »**  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f LIMIT 1",
       "reference_sql": "SELECT count(*) AS units FROM fact_sales",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 1733.4,
-        "sql_exec_ms": 211.0,
-        "sql_total_ms": 1063.8,
-        "ttft_ms": 3435.0,
-        "answer_ms": 680.4,
-        "total_ms": 3480.8
+        "retrieval_ms": 1832.7,
+        "sql_exec_ms": 115.5,
+        "sql_total_ms": 136.7,
+        "ttft_ms": 3505.5,
+        "answer_ms": 2840.4,
+        "total_ms": 5118.5
       },
-      "client_total_ms": 3517.3,
+      "client_total_ms": 5130.7,
       "generated_rows": [
         [
           1568256
@@ -41,19 +56,26 @@
       "id": "t02",
       "question": "Combien de clients distincts ont acheté au moins une fois en 2019 ?",
       "correct": true,
-      "generated_sql": "SELECT COUNT(DISTINCT f.customer_key) AS distinct_clients FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2019 ORDER BY distinct_clients DESC LIMIT 50",
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**48 787 clients distincts ont acheté au moins une fois en 2019.**\n\nLe total de clients différents sur l'année 2019 s'élève à 48 787. Aucun autre segment n’est présenté, ce qui signifie que ce nombre représente l’ensemble des clients uniques de la catégorie.\n\nLecture : ce chiffre montre que près de cinquante mille clients ont interagi avec la catégorie au cours de l'année, ce qui indique une bonne portée du portefeuille produit et une base client suffisamment large pour soutenir les actions de développement, sans dépendance excessive à un petit groupe de clients.\n\nPour aller plus loin : Et comment ce nombre évolue‑t‑il d’une année sur l’autre ?\n\nPérimètre : année 2019.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
       "reference_sql": "SELECT count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 972.0,
-        "sql_exec_ms": 1996.3,
-        "sql_total_ms": 2773.4,
-        "ttft_ms": 4780.8,
-        "answer_ms": 1099.1,
-        "total_ms": 4845.3
+        "retrieval_ms": 1628.1,
+        "sql_exec_ms": 697.5,
+        "sql_total_ms": 700.2,
+        "ttft_ms": 4437.5,
+        "answer_ms": 2797.9,
+        "total_ms": 5239.8
       },
-      "client_total_ms": 4860.7,
+      "client_total_ms": 5245.1,
       "generated_rows": [
         [
           48787
@@ -68,40 +90,52 @@
     {
       "id": "t03",
       "question": "Quelles sont les 5 couleurs (colour_group_name) les plus vendues en unités sur toute la période ?",
-      "correct": true,
-      "generated_sql": "SELECT da.colour_group_name AS colour, COUNT(*) AS units FROM fact_sales AS fs JOIN dim_article AS da ON fs.article_id = da.article_id GROUP BY da.colour_group_name ORDER BY units DESC LIMIT 5",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Black est la couleur la plus vendue avec 544 000 articles, soit 34,7 % du total.**  \n\nLes cinq couleurs affichées cumulent 59,6 % des articles vendus : Black (34,7 %), White (10,6 %), Dark Blue (6,9 %), Light Beige (4,0 %) et Blue (3,4 %). Les trois premières représentent 52,2 % du total, et Black réalise 3,3 fois plus d’unités que White, qui arrive en deuxième position.  \n\n**Lecture :** la distribution des ventes est fortement concentrée sur quelques teintes, Black dominant largement le marché. Cette concentration indique une dépendance importante à cette couleur, tandis que les autres teintes restent marginales mais contribuent à diversifier l’offre.  \n\nPour aller plus loin : « Comment évoluent ces parts de couleur d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY units DESC LIMIT 5",
       "reference_sql": "SELECT a.colour_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 938.3,
-        "sql_exec_ms": 255.2,
-        "sql_total_ms": 1242.8,
-        "ttft_ms": 3211.9,
-        "answer_ms": 1193.9,
-        "total_ms": 3376.4
+        "retrieval_ms": 1733.0,
+        "sql_exec_ms": 346.7,
+        "sql_total_ms": 358.1,
+        "ttft_ms": 3321.5,
+        "answer_ms": 2497.0,
+        "total_ms": 4714.1
       },
-      "client_total_ms": 3380.4,
+      "client_total_ms": 4719.3,
       "generated_rows": [
         [
           "Black",
-          544000
+          544000,
+          34.7
         ],
         [
           "White",
-          166854
+          166854,
+          10.6
         ],
         [
           "Dark Blue",
-          107812
+          107812,
+          6.9
         ],
         [
           "Light Beige",
-          62433
+          62433,
+          4.0
         ],
         [
           "Blue",
-          53432
+          53432,
+          3.4
         ]
       ],
       "reference_rows": [
@@ -130,32 +164,39 @@
     {
       "id": "t04",
       "question": "Combien d'articles ont été vendus chaque année ?",
-      "correct": false,
-      "generated_sql": "WITH sales_by_year AS (SELECT d.year, COUNT(DISTINCT f.article_id) AS distinct_articles FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year) SELECT year, distinct_articles FROM sales_by_year ORDER BY year LIMIT 50",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le pic d’articles vendus se situe en 2019 avec 808 241 unités.**  \n\nEn 2018, 216 946 articles ont été vendus, puis 808 241 en 2019, avant de redescendre à 543 069 en 2020. La moyenne quotidienne passe de 2 106 articles en 2018 à 2 042 en 2020 (‑3,1 %), avec la plus forte hausse d’une année à l’autre en 2019 (+5,1 % par jour) et la plus forte baisse en 2020 (‑7,8 % par jour).  \n\n**Lecture :** la série montre une concentration importante des ventes en 2019, suivi d’une baisse notable en 2020. Cette dynamique indique une dépendance à un pic annuel et une sensibilité aux variations d’une année à l’autre, ce qui suggère de surveiller les facteurs pouvant influencer la saisonnalité ou la demande.  \n\nPour aller plus loin : **Comment évoluent les ventes par jour moyen d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (montants en indice de prix).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.year AS annee, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year ORDER BY d.year LIMIT 5000",
       "reference_sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 923.4,
-        "sql_exec_ms": 969.2,
-        "sql_total_ms": 2161.6,
-        "ttft_ms": 3729.0,
-        "answer_ms": 758.7,
-        "total_ms": 3845.1
+        "retrieval_ms": 1365.8,
+        "sql_exec_ms": 485.8,
+        "sql_total_ms": 488.2,
+        "ttft_ms": 3713.7,
+        "answer_ms": 3516.5,
+        "total_ms": 5490.9
       },
-      "client_total_ms": 3857.3,
+      "client_total_ms": 5497.1,
       "generated_rows": [
         [
           2018,
-          25009
+          216946
         ],
         [
           2019,
-          47758
+          808241
         ],
         [
           2020,
-          36214
+          543069
         ]
       ],
       "reference_rows": [
@@ -176,28 +217,37 @@
     {
       "id": "t05",
       "question": "Quel est l'indice de CA (somme des prix) par canal de vente ?",
-      "correct": true,
-      "generated_sql": "SELECT c.channel_label AS channel, SUM(f.price) AS indice_ca FROM fact_sales AS f JOIN dim_channel AS c USING (channel_id) GROUP BY c.channel_label ORDER BY indice_ca DESC LIMIT 50",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le canal 2 génère l’chiffre d'affaires le plus élevé avec 32 806, soit 75,2 % du total.**  \n\nSur l’ensemble de la période du 20/09/2018 au 22/09/2020, le canal 2 représente 32 806 contre 10 805 pour le canal 1, soit un écart de 22 001 points d’indice. Le canal 1 détient 24,8 % du chiffre d’affaires.  \n\n**Lecture :** La répartition montre une forte concentration du chiffre d’affaires sur le canal 2 (plus des trois‑quarts), ce qui indique une dépendance importante à ce canal pour la catégorie mode. Le canal 1 reste néanmoins présent avec près d’un quart du volume.  \n\nPour aller plus loin : **Quel est l’évolution de l’chiffre d'affaires par canal d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
       "reference_sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 990.7,
-        "sql_exec_ms": 154.7,
-        "sql_total_ms": 1034.3,
-        "ttft_ms": 2827.7,
-        "answer_ms": 950.7,
-        "total_ms": 2976.5
+        "retrieval_ms": 1640.4,
+        "sql_exec_ms": 297.4,
+        "sql_total_ms": 302.8,
+        "ttft_ms": 3315.1,
+        "answer_ms": 2632.2,
+        "total_ms": 4696.2
       },
-      "client_total_ms": 3007.4,
+      "client_total_ms": 4705.7,
       "generated_rows": [
         [
-          "Canal 2",
-          32806.416896
+          "Canal 1",
+          10804.59,
+          24.8
         ],
         [
-          "Canal 1",
-          10804.59174
+          "Canal 2",
+          32806.42,
+          75.2
         ]
       ],
       "reference_rows": [
@@ -214,25 +264,30 @@
     {
       "id": "t06",
       "question": "Quel est le panier moyen (proxy, indice de CA par couple client-jour) en 2019 ?",
-      "correct": false,
-      "generated_sql": "WITH sales_2019 AS (SELECT f.price, f.customer_key, f.date_key FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2019) SELECT ROUND(CAST(SUM(price) AS DECIMAL) / NULLIF(COUNT(DISTINCT (customer_key, date_key)), 0), 4) AS panier_moyen, ROUND(SUM(price), 4) AS indice_ca, COUNT(DISTINCT (customer_key, date_key)) AS paniers FROM sales_2019 ORDER BY panier_moyen DESC LIMIT 50",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le panier moyen en 2019 est de 0,0979**.  \n\nLe calcul porte sur l’ensemble des achats d’un même client au cours d’une même journée et donne un chiffre d'affaires moyen de 0,0979 pour l’année complète. Aucun autre chiffre n’est disponible pour comparer des sous‑périodes ou des segments.\n\n**Lecture :** cet indice montre que, en moyenne, chaque client génère peu d’chiffre d'affaires par jour. Cela peut refléter une fréquence d’achat élevée avec de petites dépenses, ou une répartition très large des ventes sur de nombreux clients. Aucun facteur supplémentaire n’est indiqué dans les données.\n\nPour aller plus loin : **Quel est le panier moyen par mois en 2019 ?**  \n\nPérimètre : année 2019, montants en indice de prix.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
       "reference_sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 1074.4,
-        "sql_exec_ms": 2462.3,
-        "sql_total_ms": 3843.2,
-        "ttft_ms": 5676.6,
-        "answer_ms": 882.9,
-        "total_ms": 5801.3
+        "retrieval_ms": 2304.9,
+        "sql_exec_ms": 4309.5,
+        "sql_total_ms": 4313.7,
+        "ttft_ms": 8058.1,
+        "answer_ms": 2398.3,
+        "total_ms": 9123.2
       },
-      "client_total_ms": 5808.9,
+      "client_total_ms": 9129.5,
       "generated_rows": [
         [
-          0.0979,
-          22441.2575,
-          229258
+          0.0979
         ]
       ],
       "reference_rows": [
@@ -244,40 +299,52 @@
     {
       "id": "t07",
       "question": "Quels sont les 10 noms de produits (prod_name) les plus vendus en unités depuis le 2020-07-27 ?",
-      "correct": true,
-      "generated_sql": "SELECT a.prod_name AS prod_name, COUNT(*) AS units_sold FROM fact_sales AS f JOIN dim_date AS d ON f.date_key = d.date_key JOIN dim_article AS a ON f.article_id = a.article_id WHERE d.full_date >= CAST('2020-07-27' AS DATE) GROUP BY a.prod_name ORDER BY units_sold DESC, a.prod_name LIMIT 10",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le produit le plus vendu est le Jade HW Skinny Denim TRS avec 729 articles vendus.**  \n\nLes trois premiers produits cumulent 1,7 % du total des articles vendus : Jade HW Skinny Denim TRS (729 articles, 0,6 %), Pluto RW slacks (1) (671 articles, 0,6 %) et Tilly (1) (534 articles, 0,5 %). Le leader devance le deuxième de 8,6 % en part d’articles. Les dix produits affichés représentent 4,3 % du total, le reste étant réparti sur l’ensemble des références.  \n\n**Lecture :** la distribution des ventes est très concentrée : moins de 5 % des articles vendus proviennent des dix meilleures références, ce qui indique une forte diversification du portefeuille et une dépendance limitée à quelques produits phares.  \n\nPour aller plus loin : « Comment évoluent ces parts de ventes d’un mois à l’autre ? »  \n\nPérimètre : depuis le 27/07/2020.",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.prod_name AS prod_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200727 AND 20200922 GROUP BY a.prod_name ORDER BY units DESC LIMIT 10",
       "reference_sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 805.8,
-        "sql_exec_ms": 121.9,
-        "sql_total_ms": 1169.7,
-        "ttft_ms": 2965.0,
-        "answer_ms": 1306.9,
-        "total_ms": 3283.2
+        "retrieval_ms": 1596.9,
+        "sql_exec_ms": 145.7,
+        "sql_total_ms": 150.8,
+        "ttft_ms": 3126.5,
+        "answer_ms": 2734.7,
+        "total_ms": 4606.0
       },
-      "client_total_ms": 3310.9,
+      "client_total_ms": 4611.9,
       "generated_rows": [
         [
           "Jade HW Skinny Denim TRS",
-          729
+          729,
+          0.6
         ],
         [
           "Pluto RW slacks (1)",
-          671
+          671,
+          0.6
         ],
         [
           "Tilly (1)",
-          534
+          534,
+          0.5
         ],
         [
           "Timeless Midrise Brief",
-          489
+          489,
+          0.4
         ],
         [
           "Lucy blouse",
-          468
+          468,
+          0.4
         ]
       ],
       "reference_rows": [
@@ -306,40 +373,52 @@
     {
       "id": "t08",
       "question": "Combien d'unités ont été vendues par tranche d'âge des clients ?",
-      "correct": true,
-      "generated_sql": "SELECT dc.age_band AS age_band, COUNT(*) AS units_sold FROM fact_sales AS fs JOIN dim_customer AS dc USING (customer_key) GROUP BY dc.age_band ORDER BY units_sold DESC LIMIT 50",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": "**Le segment 20‑29 ans est le premier avec 642 285 articles vendus.**  \n\nLes trois tranches les plus fortes sont 20‑29 (642 285 unités, 41,0 %), 30‑39 (319 624 unités, 20,4 %) et 40‑49 (243 038 unités, 15,5 %). Elles représentent ensemble 76,9 % du total. L’écart entre la première et la deuxième tranche est de 322 661 unités. Les autres tranches sont 50‑59 (251 080 unités, 16,0 %), 60+ (70 089 unités, 4,5 %), <20 (34 840 unités, 2,2 %) et inconnu (7 300 unités, 0,5 %).  \n\n**Lecture :** La majorité des ventes se concentre chez les 20‑29 ans, ce qui indique une forte dépendance à la clientèle jeune adulte. Les tranches 30‑39 et 40‑49 restent importantes, tandis que les plus âgées et les moins de 20 ans contribuent peu au chiffre d’articles vendus.  \n\nPour aller plus loin : **Comment évoluent ces parts d’âge d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus).",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT cu.age_band AS age_band, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
       "reference_sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1",
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 833.1,
-        "sql_exec_ms": 229.8,
-        "sql_total_ms": 1243.4,
-        "ttft_ms": 2886.0,
-        "answer_ms": 1285.0,
-        "total_ms": 3362.5
+        "retrieval_ms": 1623.9,
+        "sql_exec_ms": 324.0,
+        "sql_total_ms": 329.5,
+        "ttft_ms": 3699.6,
+        "answer_ms": 3802.6,
+        "total_ms": 5889.2
       },
-      "client_total_ms": 3367.8,
+      "client_total_ms": 5896.1,
       "generated_rows": [
         [
           "20-29",
-          642285
+          642285,
+          41.0
         ],
         [
           "30-39",
-          319624
-        ],
-        [
-          "50-59",
-          251080
+          319624,
+          20.4
         ],
         [
           "40-49",
-          243038
+          243038,
+          15.5
+        ],
+        [
+          "50-59",
+          251080,
+          16.0
         ],
         [
           "60+",
-          70089
+          70089,
+          4.5
         ]
       ],
       "reference_rows": [
@@ -368,24 +447,25 @@
     {
       "id": "t09",
       "question": "Quel jour de la semaine (day_name) enregistre le plus d'articles vendus ?",
-      "correct": true,
-      "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_name ORDER BY units DESC LIMIT 1",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY units DESC LIMIT 1",
       "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 917.6,
-        "sql_exec_ms": 132.6,
-        "sql_total_ms": 1017.4,
-        "ttft_ms": 2766.1,
-        "answer_ms": 905.1,
-        "total_ms": 2841.0
-      },
-      "client_total_ms": 2860.9,
+      "timings": {},
+      "client_total_ms": 2838.2,
       "generated_rows": [
         [
           "samedi",
-          250918
+          250918,
+          16.0
         ]
       ],
       "reference_rows": [
@@ -399,19 +479,19 @@
       "id": "t10",
       "question": "Quelle part des articles vendus l'est le week-end, en pourcentage arrondi à 1 décimale ?",
       "correct": true,
-      "generated_sql": "WITH sales AS (SELECT d.is_weekend FROM fact_sales AS f JOIN dim_date AS d ON f.date_key = d.date_key) SELECT ROUND(CAST(100.0 * CAST(SUM(CASE WHEN is_weekend THEN 1 ELSE 0 END) AS DECIMAL) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_weekend_pct FROM sales ORDER BY part_weekend_pct DESC LIMIT 1",
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(CAST(100.0 * COUNT(*) FILTER(WHERE d.is_weekend) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) LIMIT 1",
       "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE d.is_weekend) / count(*), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key)",
-      "error": null,
-      "rejections": 1,
-      "timings": {
-        "retrieval_ms": 976.6,
-        "sql_exec_ms": 90.9,
-        "sql_total_ms": 2953.1,
-        "ttft_ms": 4690.9,
-        "answer_ms": 838.1,
-        "total_ms": 4768.8
-      },
-      "client_total_ms": 4773.6,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2499.2,
       "generated_rows": [
         [
           28.6
@@ -426,36 +506,40 @@
     {
       "id": "t11",
       "question": "Combien d'unités ont été vendues par saison ?",
-      "correct": true,
-      "generated_sql": "SELECT d.season AS season, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.season ORDER BY d.season LIMIT 50",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.season AS season, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.season ORDER BY units DESC LIMIT 50",
       "reference_sql": "SELECT d.season, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 925.6,
-        "sql_exec_ms": 132.9,
-        "sql_total_ms": 2031.2,
-        "ttft_ms": 3677.6,
-        "answer_ms": 834.5,
-        "total_ms": 3792.0
-      },
-      "client_total_ms": 3797.5,
+      "timings": {},
+      "client_total_ms": 2587.4,
       "generated_rows": [
         [
-          "automne",
-          376809
-        ],
-        [
-          "hiver",
-          332561
+          "été",
+          461488,
+          29.4
         ],
         [
           "printemps",
-          397398
+          397398,
+          25.3
         ],
         [
-          "été",
-          461488
+          "automne",
+          376809,
+          24.0
+        ],
+        [
+          "hiver",
+          332561,
+          21.2
         ]
       ],
       "reference_rows": [
@@ -480,40 +564,45 @@
     {
       "id": "t12",
       "question": "Quels sont les 5 groupes de produits (product_group_name) les plus vendus en unités en 2020 ?",
-      "correct": true,
-      "generated_sql": "SELECT a.product_group_name AS product_group, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) JOIN dim_article AS a USING (article_id) WHERE d.year = 2020 GROUP BY a.product_group_name ORDER BY units DESC LIMIT 5",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_group_name AS product_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY a.product_group_name ORDER BY units DESC LIMIT 5",
       "reference_sql": "SELECT a.product_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.year = 2020 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 814.5,
-        "sql_exec_ms": 134.7,
-        "sql_total_ms": 1090.4,
-        "ttft_ms": 2428.8,
-        "answer_ms": 672.4,
-        "total_ms": 2578.4
-      },
-      "client_total_ms": 2583.7,
+      "timings": {},
+      "client_total_ms": 2612.2,
       "generated_rows": [
         [
           "Garment Upper body",
-          194501
+          194501,
+          35.8
         ],
         [
           "Garment Lower body",
-          120521
+          120521,
+          22.2
         ],
         [
           "Garment Full body",
-          68917
+          68917,
+          12.7
         ],
         [
           "Swimwear",
-          54343
+          54343,
+          10.0
         ],
         [
           "Underwear",
-          48444
+          48444,
+          8.9
         ]
       ],
       "reference_rows": [
@@ -543,19 +632,19 @@
       "id": "t13",
       "question": "Quel est l'indice de prix moyen par groupe d'index (index_group_name) ?",
       "correct": true,
-      "generated_sql": "SELECT da.index_group_name AS index_group_name, ROUND(CAST(AVG(f.price) AS DECIMAL), 4) AS indice_prix_moyen FROM fact_sales AS f JOIN dim_article AS da USING (article_id) GROUP BY da.index_group_name ORDER BY indice_prix_moyen DESC LIMIT 50",
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(CAST(AVG(f.price) AS DECIMAL), 4) AS prix_moyen FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.index_group_name ORDER BY prix_moyen DESC LIMIT 50",
       "reference_sql": "SELECT a.index_group_name, round(avg(f.price), 4) AS prix_moyen FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 890.8,
-        "sql_exec_ms": 174.5,
-        "sql_total_ms": 1304.2,
-        "ttft_ms": 3081.6,
-        "answer_ms": 1062.3,
-        "total_ms": 3258.5
-      },
-      "client_total_ms": 3265.3,
+      "timings": {},
+      "client_total_ms": 2956.5,
       "generated_rows": [
         [
           "Sport",
@@ -605,19 +694,19 @@
       "id": "t14",
       "question": "Combien d'articles différents ont été vendus au moins une fois ?",
       "correct": true,
-      "generated_sql": "SELECT COUNT(DISTINCT article_id) AS distinct_articles FROM fact_sales ORDER BY distinct_articles DESC LIMIT 50",
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(DISTINCT f.article_id) AS references FROM fact_sales AS f LIMIT 1",
       "reference_sql": "SELECT count(DISTINCT article_id) AS articles FROM fact_sales",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1015.9,
-        "sql_exec_ms": 158.9,
-        "sql_total_ms": 1238.5,
-        "ttft_ms": 3047.0,
-        "answer_ms": 822.2,
-        "total_ms": 3077.3
-      },
-      "client_total_ms": 3083.4,
+      "timings": {},
+      "client_total_ms": 1633.3,
       "generated_rows": [
         [
           76863
@@ -633,48 +722,38 @@
       "id": "t15",
       "question": "Combien d'articles ont été vendus chaque mois de l'année 2019 ?",
       "correct": false,
-      "generated_sql": "SELECT d.year, d.month, d.month_name, COUNT(*) AS units_sold FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE d.year = 2019 GROUP BY d.year, d.month, d.month_name ORDER BY d.month LIMIT 12",
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
       "reference_sql": "SELECT d.month, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019 GROUP BY 1 ORDER BY 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1082.1,
-        "sql_exec_ms": 127.0,
-        "sql_total_ms": 6574.8,
-        "ttft_ms": 8369.6,
-        "answer_ms": 910.1,
-        "total_ms": 8568.0
-      },
-      "client_total_ms": 8572.9,
+      "timings": {},
+      "client_total_ms": 1466.8,
       "generated_rows": [
         [
-          2019,
-          1,
-          "janvier",
+          "2019-01",
           62656
         ],
         [
-          2019,
-          2,
-          "février",
+          "2019-02",
           56522
         ],
         [
-          2019,
-          3,
-          "mars",
+          "2019-03",
           63705
         ],
         [
-          2019,
-          4,
-          "avril",
+          "2019-04",
           73024
         ],
         [
-          2019,
-          5,
-          "mai",
+          "2019-05",
           77183
         ]
       ],
@@ -704,89 +783,64 @@
     {
       "id": "t16",
       "question": "Combien d'articles ont un stock à zéro la dernière semaine disponible du stock ?",
-      "correct": true,
-      "generated_sql": "/* La table fact_stock est synthétique */ WITH last_week AS (SELECT MAX(date_key) AS max_date_key FROM fact_stock) SELECT COUNT(DISTINCT fs.article_id) AS zero_stock_articles FROM fact_stock AS fs JOIN last_week AS lw ON fs.date_key = lw.max_date_key WHERE fs.stock_units = 0 ORDER BY zero_stock_articles DESC LIMIT 50",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
       "reference_sql": "SELECT count(*) AS ruptures FROM fact_stock WHERE stock_units = 0 AND date_key = (SELECT max(date_key) FROM fact_stock)",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 916.3,
-        "sql_exec_ms": 72.1,
-        "sql_total_ms": 1582.1,
-        "ttft_ms": 6518.2,
-        "answer_ms": 4138.4,
-        "total_ms": 6638.3
-      },
-      "client_total_ms": 6644.0,
-      "generated_rows": [
-        [
-          26
-        ]
-      ],
+      "timings": {},
+      "client_total_ms": 1402.6,
+      "generated_rows": [],
       "reference_rows": [
         [
-          26
+          22
         ]
       ]
     },
     {
       "id": "t17",
       "question": "Quels sont les 10 articles (article_id) avec le plus faible stock la dernière semaine disponible, avec leur stock (en cas d'égalité, par article_id croissant) ?",
-      "correct": true,
-      "generated_sql": "/* fact_stock is synthetic */ WITH last_week AS (SELECT MAX(date_key) AS dw FROM fact_stock) SELECT fs.article_id, fs.stock_units AS stock FROM fact_stock AS fs JOIN last_week AS lw ON fs.date_key = lw.dw WHERE fs.is_synthetic = TRUE ORDER BY fs.stock_units ASC, fs.article_id ASC LIMIT 10",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
       "reference_sql": "SELECT article_id, stock_units FROM fact_stock WHERE date_key = (SELECT max(date_key) FROM fact_stock) ORDER BY stock_units, article_id LIMIT 10",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 965.5,
-        "sql_exec_ms": 17.7,
-        "sql_total_ms": 13501.2,
-        "ttft_ms": 20597.1,
-        "answer_ms": 6316.7,
-        "total_ms": 20784.3
-      },
-      "client_total_ms": 20788.2,
-      "generated_rows": [
-        [
-          160442043,
-          0
-        ],
-        [
-          278811006,
-          0
-        ],
-        [
-          399061008,
-          0
-        ],
-        [
-          399256018,
-          0
-        ],
-        [
-          448515001,
-          0
-        ]
-      ],
+      "timings": {},
+      "client_total_ms": 1642.2,
+      "generated_rows": [],
       "reference_rows": [
         [
-          160442043,
+          189616006,
           0
         ],
         [
-          278811006,
+          536139010,
           0
         ],
         [
-          399061008,
+          559616001,
           0
         ],
         [
-          399256018,
+          559616013,
           0
         ],
         [
-          448515001,
+          573716050,
           0
         ]
       ]
@@ -794,32 +848,32 @@
     {
       "id": "t18",
       "question": "Combien de clients compte chaque statut de club (club_member_status) ?",
-      "correct": false,
-      "generated_sql": "WITH active_customers AS (SELECT DISTINCT customer_key FROM fact_sales) SELECT dc.club_member_status AS club_status, COUNT(DISTINCT dc.customer_key) AS client_count FROM dim_customer AS dc JOIN active_customers AS ac ON dc.customer_key = ac.customer_key GROUP BY dc.club_member_status ORDER BY client_count DESC LIMIT 50",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT cu.club_member_status AS club_member_status, COUNT(*) AS clients FROM dim_customer AS cu GROUP BY cu.club_member_status ORDER BY clients DESC LIMIT 50",
       "reference_sql": "SELECT club_member_status, count(*) AS clients FROM dim_customer GROUP BY 1 ORDER BY 2 DESC",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 974.6,
-        "sql_exec_ms": 321.7,
-        "sql_total_ms": 10002.9,
-        "ttft_ms": 11576.5,
-        "answer_ms": 734.7,
-        "total_ms": 11713.0
-      },
-      "client_total_ms": 11718.4,
+      "timings": {},
+      "client_total_ms": 1330.7,
       "generated_rows": [
         [
           "ACTIVE",
-          63187
+          63603
         ],
         [
           "PRE-CREATE",
-          4642
+          4669
         ],
         [
           "inconnu",
-          299
+          301
         ],
         [
           "LEFT CLUB",
@@ -849,19 +903,19 @@
       "id": "t19",
       "question": "Quelle part des articles vendus passe par le canal 2, en pourcentage arrondi à 1 décimale ?",
       "correct": true,
-      "generated_sql": "WITH total AS (SELECT COUNT(*) AS total_cnt FROM fact_sales), ch2 AS (SELECT COUNT(*) AS ch2_cnt FROM fact_sales WHERE channel_id = 2) SELECT ROUND(CAST(ch2.ch2_cnt AS DECIMAL) / total.total_cnt * 100, 1) AS share_channel_2_pct FROM ch2, total ORDER BY share_channel_2_pct DESC LIMIT 1",
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(CAST(100.0 * COUNT(*) FILTER(WHERE f.channel_id = 2) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_pct FROM fact_sales AS f LIMIT 1",
       "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE channel_id = 2) / count(*), 1) AS part_canal_2_pct FROM fact_sales",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 932.6,
-        "sql_exec_ms": 94.0,
-        "sql_total_ms": 4585.3,
-        "ttft_ms": 10371.9,
-        "answer_ms": 5177.0,
-        "total_ms": 10696.0
-      },
-      "client_total_ms": 10702.1,
+      "timings": {},
+      "client_total_ms": 1377.4,
       "generated_rows": [
         [
           70.0
@@ -877,19 +931,19 @@
       "id": "t20",
       "question": "Combien d'articles de couleur Black ont été vendus chaque semaine (week_start_date) depuis le 2020-08-03 ?",
       "correct": true,
-      "generated_sql": "WITH sales AS (SELECT d.week_start_date FROM fact_sales AS f JOIN dim_date AS d USING (date_key) JOIN dim_article AS a ON f.article_id = a.article_id WHERE a.colour_group_name = 'Black' AND d.full_date >= CAST('2020-08-03' AS DATE)) SELECT week_start_date, COUNT(*) AS units FROM sales GROUP BY week_start_date ORDER BY week_start_date LIMIT 50",
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.week_start_date AS semaine, COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200803 AND 20200922 AND a.colour_group_name = 'Black' GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 5000",
       "reference_sql": "SELECT d.week_start_date, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.colour_group_name = 'Black' AND d.full_date >= DATE '2020-08-03' GROUP BY 1 ORDER BY 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1102.5,
-        "sql_exec_ms": 186.0,
-        "sql_total_ms": 10731.8,
-        "ttft_ms": 18876.9,
-        "answer_ms": 7251.5,
-        "total_ms": 19086.9
-      },
-      "client_total_ms": 19092.3,
+      "timings": {},
+      "client_total_ms": 1706.2,
       "generated_rows": [
         [
           "2020-08-03",
@@ -938,40 +992,1629 @@
     {
       "id": "t21",
       "question": "Quelle est la marge brute par couleur ?",
-      "correct": true,
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
       "generated_sql": null,
       "reference_sql": null,
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 994.0,
-        "sql_total_ms": 11692.6,
-        "ttft_ms": 13276.3,
-        "answer_ms": 601.3,
-        "total_ms": 13289.0
-      },
-      "client_total_ms": 13295.4,
+      "timings": {},
+      "client_total_ms": 1282.8,
       "generated_rows": [],
       "reference_rows": []
     },
     {
       "id": "t22",
       "question": "Comment définit-on le panier moyen dans ce projet ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1290.8,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t23",
+      "question": "Quelles catégories de produits rapportent le plus ce mois-ci ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 10",
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1868.0,
+      "generated_rows": [
+        [
+          "Trousers",
+          265.01,
+          19.6
+        ],
+        [
+          "Sweater",
+          171.3,
+          12.7
+        ],
+        [
+          "Dress",
+          117.15,
+          8.7
+        ],
+        [
+          "Jacket",
+          110.06,
+          8.1
+        ],
+        [
+          "Top",
+          67.93,
+          5.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Trousers",
+          265.01
+        ],
+        [
+          "Sweater",
+          171.3
+        ],
+        [
+          "Dress",
+          117.15
+        ],
+        [
+          "Jacket",
+          110.06
+        ],
+        [
+          "Top",
+          67.93
+        ]
+      ]
+    },
+    {
+      "id": "t24",
+      "question": "Top 5 des catégories par chiffre d'affaires sur le dernier mois disponible",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 5",
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1403.9,
+      "generated_rows": [
+        [
+          "Trousers",
+          265.01,
+          19.6
+        ],
+        [
+          "Sweater",
+          171.3,
+          12.7
+        ],
+        [
+          "Dress",
+          117.15,
+          8.7
+        ],
+        [
+          "Jacket",
+          110.06,
+          8.1
+        ],
+        [
+          "Top",
+          67.93,
+          5.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Trousers",
+          265.01
+        ],
+        [
+          "Sweater",
+          171.3
+        ],
+        [
+          "Dress",
+          117.15
+        ],
+        [
+          "Jacket",
+          110.06
+        ],
+        [
+          "Top",
+          67.93
+        ]
+      ]
+    },
+    {
+      "id": "t25",
+      "question": "Combien d'articles ont été vendus le mois dernier ?",
       "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f WHERE f.date_key BETWEEN 20200801 AND 20200831 LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200801 AND 20200831",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1512.9,
+      "generated_rows": [
+        [
+          61025
+        ]
+      ],
+      "reference_rows": [
+        [
+          61025
+        ]
+      ]
+    },
+    {
+      "id": "t26",
+      "question": "Combien d'articles ont été vendus cette semaine ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f WHERE f.date_key BETWEEN 20200921 AND 20200922 LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200921 AND 20200922",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1291.6,
+      "generated_rows": [
+        [
+          3309
+        ]
+      ],
+      "reference_rows": [
+        [
+          3309
+        ]
+      ]
+    },
+    {
+      "id": "t27",
+      "question": "Quelles sont les ventes d'octobre 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Il n'y a aucune vente pour octobre 2020 : les données couvrent du 20/09/2018 au 22/09/2020. Essaie par exemple « ce mois-ci » (= le dernier mois disponible, 09/2020).",
+      "engine": null,
+      "jargon": [],
       "generated_sql": null,
       "reference_sql": null,
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 905.4,
-        "sql_total_ms": 6781.5,
-        "ttft_ms": 8637.2,
-        "answer_ms": 1175.0,
-        "total_ms": 8862.6
+        "retrieval_ms": 986.1,
+        "ttft_ms": 988.0,
+        "total_ms": 988.0
       },
-      "client_total_ms": 8869.0,
+      "client_total_ms": 993.0,
       "generated_rows": [],
       "reference_rows": []
+    },
+    {
+      "id": "t28",
+      "question": "Quels sont les 3 groupes d'index (index_group_name) qui ont rapporté le plus sur les 4 dernières semaines ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 3,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY a.index_group_name ORDER BY ca DESC LIMIT 3",
+      "reference_sql": "SELECT a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 3",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2058.8,
+      "generated_rows": [
+        [
+          "Ladieswear",
+          918.59,
+          64.7
+        ],
+        [
+          "Divided",
+          322.83,
+          22.7
+        ],
+        [
+          "Sport",
+          77.11,
+          5.4
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Ladieswear",
+          918.59
+        ],
+        [
+          "Divided",
+          322.83
+        ],
+        [
+          "Sport",
+          77.11
+        ]
+      ]
+    },
+    {
+      "id": "t29",
+      "question": "Compare les ventes en unités entre septembre 2020 et août 2020",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 2,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, COUNT(*) AS units, COUNT(DISTINCT f.date_key) AS nb_jours FROM fact_sales AS f WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY 1 ORDER BY 1 LIMIT 2",
+      "reference_sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, count(*) AS units, count(DISTINCT f.date_key) AS nb_jours FROM fact_sales f WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1364.8,
+      "generated_rows": [
+        [
+          "P1 août 2020",
+          61025,
+          31
+        ],
+        [
+          "P2 septembre 2020",
+          40147,
+          22
+        ]
+      ],
+      "reference_rows": [
+        [
+          "P1 août 2020",
+          61025,
+          31
+        ],
+        [
+          "P2 septembre 2020",
+          40147,
+          22
+        ]
+      ]
+    },
+    {
+      "id": "t30",
+      "question": "Analyse ces résultats",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": "Je n'ai pas de résultat précédent à analyser dans cette conversation (l'API a peut-être redémarré). Pose d'abord une question chiffrée, par exemple « Compare les ventes d'août 2020 et de septembre 2020 », puis demande « Analyse ces résultats ».",
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": null,
+      "error": null,
+      "rejections": 0,
+      "timings": {
+        "retrieval_ms": 710.4,
+        "ttft_ms": 711.1,
+        "total_ms": 711.1
+      },
+      "client_total_ms": 714.6,
+      "generated_rows": [],
+      "reference_rows": []
+    },
+    {
+      "id": "t31",
+      "question": "Et le mois dernier ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1293.9,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          "Trousers",
+          258.36
+        ],
+        [
+          "Dress",
+          250.26
+        ],
+        [
+          "Sweater",
+          88.58
+        ],
+        [
+          "T-shirt",
+          70.78
+        ],
+        [
+          "Bra",
+          69.35
+        ]
+      ]
+    },
+    {
+      "id": "t32",
+      "question": "Comment évoluent les ventes d'un mois à l'autre en 2019 ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.year, d.month)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.year, d.month), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
+      "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1931.7,
+      "generated_rows": [
+        [
+          "2019-01",
+          62656,
+          null
+        ],
+        [
+          "2019-02",
+          56522,
+          -9.8
+        ],
+        [
+          "2019-03",
+          63705,
+          12.7
+        ],
+        [
+          "2019-04",
+          73024,
+          14.6
+        ],
+        [
+          "2019-05",
+          77183,
+          5.7
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-01",
+          62656
+        ],
+        [
+          "2019-02",
+          56522
+        ],
+        [
+          "2019-03",
+          63705
+        ],
+        [
+          "2019-04",
+          73024
+        ],
+        [
+          "2019-05",
+          77183
+        ]
+      ]
+    },
+    {
+      "id": "t33",
+      "question": "Combien d'articles ont été vendus chaque jour sur les 7 derniers jours ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.full_date AS jour, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.full_date)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.full_date), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date LIMIT 5000",
+      "reference_sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1341.8,
+      "generated_rows": [
+        [
+          "2020-09-16",
+          1470,
+          null
+        ],
+        [
+          "2020-09-17",
+          2006,
+          36.5
+        ],
+        [
+          "2020-09-18",
+          1967,
+          -1.9
+        ],
+        [
+          "2020-09-19",
+          1967,
+          0.0
+        ],
+        [
+          "2020-09-20",
+          1602,
+          -18.6
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-09-16",
+          1470
+        ],
+        [
+          "2020-09-17",
+          2006
+        ],
+        [
+          "2020-09-18",
+          1967
+        ],
+        [
+          "2020-09-19",
+          1967
+        ],
+        [
+          "2020-09-20",
+          1602
+        ]
+      ]
+    },
+    {
+      "id": "t34",
+      "question": "Quel est le chiffre d'affaires par trimestre ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.year || '-T' || d.quarter AS trimestre, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter LIMIT 5000",
+      "reference_sql": "SELECT d.year || '-T' || d.quarter AS trimestre, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1580.4,
+      "generated_rows": [
+        [
+          "2018-T3",
+          889.12
+        ],
+        [
+          "2018-T4",
+          5551.48
+        ],
+        [
+          "2019-T1",
+          5044.59
+        ],
+        [
+          "2019-T2",
+          6657.87
+        ],
+        [
+          "2019-T3",
+          5459.75
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2018-T3",
+          889.12
+        ],
+        [
+          "2018-T4",
+          5551.48
+        ],
+        [
+          "2019-T1",
+          5044.59
+        ],
+        [
+          "2019-T2",
+          6657.87
+        ],
+        [
+          "2019-T3",
+          5459.75
+        ]
+      ]
+    },
+    {
+      "id": "t35",
+      "question": "Évolution hebdomadaire du nombre de clients différents en août 2020",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.week_start_date AS semaine, COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 5000",
+      "reference_sql": "SELECT d.week_start_date AS semaine, count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 1416.1,
+      "generated_rows": [
+        [
+          "2020-07-27",
+          1143
+        ],
+        [
+          "2020-08-03",
+          4014
+        ],
+        [
+          "2020-08-10",
+          3585
+        ],
+        [
+          "2020-08-17",
+          3434
+        ],
+        [
+          "2020-08-24",
+          4032
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-07-27",
+          1143
+        ],
+        [
+          "2020-08-03",
+          4014
+        ],
+        [
+          "2020-08-10",
+          3585
+        ],
+        [
+          "2020-08-17",
+          3434
+        ],
+        [
+          "2020-08-24",
+          4032
+        ]
+      ]
+    },
+    {
+      "id": "t36",
+      "question": "comment évoluent ces parts de couleur d'une année à l'autre ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY COUNT(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY d.year) AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC LIMIT 5000",
+      "reference_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2525.5,
+      "generated_rows": [
+        [
+          2018,
+          "Black",
+          85895,
+          39.6
+        ],
+        [
+          2018,
+          "Autres",
+          84458,
+          38.9
+        ],
+        [
+          2018,
+          "Dark Blue",
+          20027,
+          9.2
+        ],
+        [
+          2018,
+          "White",
+          15646,
+          7.2
+        ],
+        [
+          2018,
+          "Blue",
+          6129,
+          2.8
+        ]
+      ],
+      "reference_rows": [
+        [
+          2018,
+          "Black",
+          85895,
+          39.6
+        ],
+        [
+          2018,
+          "Autres",
+          84458,
+          38.9
+        ],
+        [
+          2018,
+          "Dark Blue",
+          20027,
+          9.2
+        ],
+        [
+          2018,
+          "White",
+          15646,
+          7.2
+        ],
+        [
+          2018,
+          "Blue",
+          6129,
+          2.8
+        ]
+      ]
+    },
+    {
+      "id": "t37",
+      "question": "alors d'un mois a lautre",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.year, d.month)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.year, d.month), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
+      "reference_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year, d.month), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, d.month, 2 ORDER BY d.year, d.month, units DESC",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2109.4,
+      "generated_rows": [
+        [
+          "2018-09",
+          30077,
+          null
+        ],
+        [
+          "2018-10",
+          68538,
+          127.9
+        ],
+        [
+          "2018-11",
+          62094,
+          -9.4
+        ],
+        [
+          "2018-12",
+          56237,
+          -9.4
+        ],
+        [
+          "2019-01",
+          62656,
+          11.4
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2018-09",
+          "Autres",
+          12407,
+          41.3
+        ],
+        [
+          "2018-09",
+          "Black",
+          10641,
+          35.4
+        ],
+        [
+          "2018-09",
+          "Dark Blue",
+          2945,
+          9.8
+        ],
+        [
+          "2018-09",
+          "White",
+          2378,
+          7.9
+        ],
+        [
+          "2018-09",
+          "Blue",
+          1095,
+          3.6
+        ]
+      ]
+    },
+    {
+      "id": "t38",
+      "question": "Et en chiffre d'affaires ?",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f LIMIT 1",
+      "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 3218.0,
+      "generated_rows": [
+        [
+          43611.01
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-01",
+          1649.42
+        ],
+        [
+          "2019-02",
+          1548.72
+        ],
+        [
+          "2019-03",
+          1846.45
+        ],
+        [
+          "2019-04",
+          2118.67
+        ],
+        [
+          "2019-05",
+          2156.11
+        ]
+      ]
+    },
+    {
+      "id": "t39",
+      "question": "Quels sont les 5 types de produits en hausse sur les 4 dernières semaines ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200831 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200808 AND 20200830 OR f.date_key BETWEEN 20200831 AND 20200922) GROUP BY a.product_type_name HAVING COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
+      "reference_sql": "SELECT a.product_type_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200808 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2647.2,
+      "generated_rows": [
+        [
+          "Sweater",
+          2293,
+          5169,
+          125.4
+        ],
+        [
+          "Boots",
+          206,
+          440,
+          113.6
+        ],
+        [
+          "Underwear Tights",
+          136,
+          284,
+          108.8
+        ],
+        [
+          "Coat",
+          37,
+          69,
+          86.5
+        ],
+        [
+          "Pyjama set",
+          140,
+          259,
+          85.0
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Sweater",
+          2293,
+          5169,
+          125.4
+        ],
+        [
+          "Boots",
+          206,
+          440,
+          113.6
+        ],
+        [
+          "Underwear Tights",
+          136,
+          284,
+          108.8
+        ],
+        [
+          "Coat",
+          37,
+          69,
+          86.5
+        ],
+        [
+          "Pyjama set",
+          140,
+          259,
+          85.0
+        ]
+      ]
+    },
+    {
+      "id": "t40",
+      "question": "Quelle part du chiffre d'affaires est réalisée le week-end en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(100.0 * SUM(f.price) FILTER(WHERE d.is_weekend) / NULLIF(SUM(f.price), 0), 1) AS part_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
+      "reference_sql": "SELECT round(100.0 * sum(f.price) FILTER (WHERE d.is_weekend) / sum(f.price), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2587.3,
+      "generated_rows": [
+        [
+          28.3
+        ]
+      ],
+      "reference_rows": [
+        [
+          28.3
+        ]
+      ]
+    },
+    {
+      "id": "t41",
+      "question": "Compare le chiffre d'affaires de 2019 et 2020 par rayon",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, ROUND(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2, ROUND(100.0 * (SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922) - SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231)) / NULLIF(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231), 0), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922) GROUP BY a.index_group_name ORDER BY ABS(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922) - SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
+      "reference_sql": "SELECT a.index_group_name, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2 FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1 ORDER BY abs(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922) - sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 3118.6,
+      "generated_rows": [
+        [
+          "Ladieswear",
+          15073.13,
+          9993.89,
+          -33.7
+        ],
+        [
+          "Divided",
+          4755.81,
+          3093.77,
+          -34.9
+        ],
+        [
+          "Menswear",
+          1221.62,
+          746.87,
+          -38.9
+        ],
+        [
+          "Baby/Children",
+          557.9,
+          193.58,
+          -65.3
+        ],
+        [
+          "Sport",
+          832.8,
+          701.03,
+          -15.8
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Ladieswear",
+          15073.13,
+          9993.89
+        ],
+        [
+          "Divided",
+          4755.81,
+          3093.77
+        ],
+        [
+          "Menswear",
+          1221.62,
+          746.87
+        ],
+        [
+          "Baby/Children",
+          557.9,
+          193.58
+        ],
+        [
+          "Sport",
+          832.8,
+          701.03
+        ]
+      ]
+    },
+    {
+      "id": "t42",
+      "question": "Quel mois a le plus vendu ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
+      "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2954.2,
+      "generated_rows": [
+        [
+          "2019-06",
+          93633
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-06",
+          93633
+        ]
+      ]
+    },
+    {
+      "id": "t43",
+      "question": "Panier moyen par tranche d'âge",
+      "correct": false,
+      "correct_tolerant": false,
+      "limit": null,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": null,
+      "reference_sql": "SELECT cu.age_band, round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_customer cu USING (customer_key) GROUP BY 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 12371.8,
+      "generated_rows": [],
+      "reference_rows": [
+        [
+          "20-29",
+          0.0945
+        ],
+        [
+          "30-39",
+          0.1149
+        ],
+        [
+          "40-49",
+          0.0984
+        ],
+        [
+          "50-59",
+          0.0935
+        ],
+        [
+          "60+",
+          0.0803
+        ]
+      ]
+    },
+    {
+      "id": "t44",
+      "question": "Combien de robes noires ont été vendues en 2019 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.colour_group_name = 'Black' AND a.product_type_name = 'Dress' LIMIT 1",
+      "reference_sql": "SELECT count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.product_type_name = 'Dress' AND a.colour_group_name = 'Black'",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 3063.0,
+      "generated_rows": [
+        [
+          30687
+        ]
+      ],
+      "reference_rows": [
+        [
+          30687
+        ]
+      ]
+    },
+    {
+      "id": "t45",
+      "question": "Ventes par jour de la semaine",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week LIMIT 50",
+      "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2431.9,
+      "generated_rows": [
+        [
+          "lundi",
+          200419,
+          12.8
+        ],
+        [
+          "mardi",
+          206384,
+          13.2
+        ],
+        [
+          "mercredi",
+          237929,
+          15.2
+        ],
+        [
+          "jeudi",
+          241116,
+          15.4
+        ],
+        [
+          "vendredi",
+          234027,
+          14.9
+        ]
+      ],
+      "reference_rows": [
+        [
+          "lundi",
+          200419
+        ],
+        [
+          "mardi",
+          206384
+        ],
+        [
+          "mercredi",
+          237929
+        ],
+        [
+          "jeudi",
+          241116
+        ],
+        [
+          "vendredi",
+          234027
+        ]
+      ]
+    },
+    {
+      "id": "t46",
+      "question": "Quel a été le chiffre d'affaires du 15 mars 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 1,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f WHERE f.date_key BETWEEN 20200315 AND 20200315 LIMIT 1",
+      "reference_sql": "SELECT round(sum(f.price), 2) AS ca FROM fact_sales f WHERE f.date_key = 20200315",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2480.7,
+      "generated_rows": [
+        [
+          33.41
+        ]
+      ],
+      "reference_rows": [
+        [
+          33.41
+        ]
+      ]
+    },
+    {
+      "id": "t47",
+      "question": "Combien de paniers par jour la semaine dernière ?",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.full_date AS jour, COUNT(DISTINCT (f.customer_key, f.date_key)) AS paniers, ROUND(CAST(100.0 * (COUNT(DISTINCT (f.customer_key, f.date_key)) - LAG(COUNT(DISTINCT (f.customer_key, f.date_key))) OVER (ORDER BY d.full_date)) / NULLIF(LAG(COUNT(DISTINCT (f.customer_key, f.date_key))) OVER (ORDER BY d.full_date), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date LIMIT 5000",
+      "reference_sql": "SELECT d.full_date AS jour, count(DISTINCT (f.customer_key, f.date_key)) AS paniers FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2847.2,
+      "generated_rows": [
+        [
+          "2020-09-14",
+          443,
+          null
+        ],
+        [
+          "2020-09-15",
+          395,
+          -10.8
+        ],
+        [
+          "2020-09-16",
+          474,
+          20.0
+        ],
+        [
+          "2020-09-17",
+          659,
+          39.0
+        ],
+        [
+          "2020-09-18",
+          651,
+          -1.2
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2020-09-14",
+          443
+        ],
+        [
+          "2020-09-15",
+          395
+        ],
+        [
+          "2020-09-16",
+          474
+        ],
+        [
+          "2020-09-17",
+          659
+        ],
+        [
+          "2020-09-18",
+          651
+        ]
+      ]
+    },
+    {
+      "id": "t48",
+      "question": "Top 3 des familles de vêtements en chiffre d'affaires au T2 2020",
+      "correct": false,
+      "correct_tolerant": true,
+      "limit": 3,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.garment_group_name AS garment_group_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY a.garment_group_name ORDER BY ca DESC LIMIT 3",
+      "reference_sql": "SELECT a.garment_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY 1 ORDER BY ca DESC LIMIT 3",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2720.3,
+      "generated_rows": [
+        [
+          "Jersey Fancy",
+          850.46,
+          14.6
+        ],
+        [
+          "Swimwear",
+          675.69,
+          11.6
+        ],
+        [
+          "Trousers",
+          659.85,
+          11.3
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Jersey Fancy",
+          850.46
+        ],
+        [
+          "Swimwear",
+          675.69
+        ],
+        [
+          "Trousers",
+          659.85
+        ]
+      ]
+    },
+    {
+      "id": "t49",
+      "question": "Comment évolue le chiffre d'affaires des 3 rayons principaux d'un trimestre à l'autre ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.index_group_name ORDER BY SUM(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name AS index_group_name, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC LIMIT 5000",
+      "reference_sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY sum(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 4627.6,
+      "generated_rows": [
+        [
+          "2018-T3",
+          "Ladieswear",
+          533.64
+        ],
+        [
+          "2018-T3",
+          "Divided",
+          194.19
+        ],
+        [
+          "2018-T3",
+          "Menswear",
+          58.5
+        ],
+        [
+          "2018-T4",
+          "Ladieswear",
+          3392.83
+        ],
+        [
+          "2018-T4",
+          "Divided",
+          1203.42
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2018-T3",
+          "Ladieswear",
+          533.64
+        ],
+        [
+          "2018-T3",
+          "Divided",
+          194.19
+        ],
+        [
+          "2018-T3",
+          "Menswear",
+          58.5
+        ],
+        [
+          "2018-T4",
+          "Ladieswear",
+          3392.83
+        ],
+        [
+          "2018-T4",
+          "Divided",
+          1203.42
+        ]
+      ]
+    },
+    {
+      "id": "t50",
+      "question": "Quels sont les 10 jours où l'on a le plus vendu ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT d.full_date AS jour, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
+      "reference_sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 3055.5,
+      "generated_rows": [
+        [
+          "2019-09-28",
+          9885
+        ],
+        [
+          "2020-04-11",
+          8301
+        ],
+        [
+          "2019-11-29",
+          7423
+        ],
+        [
+          "2018-09-29",
+          7314
+        ],
+        [
+          "2018-11-23",
+          6901
+        ]
+      ],
+      "reference_rows": [
+        [
+          "2019-09-28",
+          9885
+        ],
+        [
+          "2020-04-11",
+          8301
+        ],
+        [
+          "2019-11-29",
+          7423
+        ],
+        [
+          "2018-09-29",
+          7314
+        ],
+        [
+          "2018-11-23",
+          6901
+        ]
+      ]
+    },
+    {
+      "id": "t51",
+      "question": "Quelles couleurs reculent le plus ce mois-ci par rapport au mois dernier ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY a.colour_group_name HAVING COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC LIMIT 10",
+      "reference_sql": "SELECT a.colour_group_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC NULLS LAST LIMIT 10",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2652.8,
+      "generated_rows": [
+        [
+          "Other Yellow",
+          126,
+          15,
+          -88.1
+        ],
+        [
+          "Other Orange",
+          116,
+          25,
+          -78.4
+        ],
+        [
+          "Other Pink",
+          166,
+          36,
+          -78.3
+        ],
+        [
+          "Light Yellow",
+          472,
+          115,
+          -75.6
+        ],
+        [
+          "Other Green",
+          45,
+          11,
+          -75.6
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Other Yellow",
+          126,
+          15,
+          -88.1
+        ],
+        [
+          "Other Orange",
+          116,
+          25,
+          -78.4
+        ],
+        [
+          "Other Pink",
+          166,
+          36,
+          -78.3
+        ],
+        [
+          "Light Yellow",
+          472,
+          115,
+          -75.6
+        ],
+        [
+          "Other Green",
+          45,
+          11,
+          -75.6
+        ]
+      ]
+    },
+    {
+      "id": "t52",
+      "question": "Quelle est la répartition du chiffre d'affaires par canal en 2020 ?",
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
+      "limit_reason": null,
+      "period": null,
+      "answer": null,
+      "engine": null,
+      "jargon": [],
+      "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
+      "reference_sql": "SELECT ch.channel_label, round(sum(f.price), 2) AS ca, round(100.0 * sum(f.price) / sum(sum(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales f JOIN dim_channel ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1",
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "rejections": 0,
+      "timings": {},
+      "client_total_ms": 2632.0,
+      "generated_rows": [
+        [
+          "Canal 1",
+          3232.37,
+          21.9
+        ],
+        [
+          "Canal 2",
+          11496.77,
+          78.1
+        ]
+      ],
+      "reference_rows": [
+        [
+          "Canal 1",
+          3232.37,
+          21.9
+        ],
+        [
+          "Canal 2",
+          11496.77,
+          78.1
+        ]
+      ]
     }
   ]
 }

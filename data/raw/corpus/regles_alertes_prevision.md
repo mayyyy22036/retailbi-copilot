@@ -17,7 +17,7 @@ Un élément (article, couleur, catégorie, rayon...) est « en hausse » quand 
 
 ## Prévision des ventes
 
-La prévision utilise le lissage exponentiel saisonnier de Holt-Winters, additif, avec un cycle de 7 jours et une tendance amortie. Le niveau, la tendance et le profil de la semaine sont mis à jour chaque jour ; les quatre paramètres sont choisis pour chaque série dans une petite grille en minimisant l'erreur de prévision à un pas sur le passé uniquement. La qualité est mesurée par backtest : on masque les dernières semaines réelles, on prévoit à partir du passé seul et on compare avec les ventes réelles. L'erreur absolue moyenne (MAE, en unités par jour) doit être inférieure à celle de la base naïve, qui répète la semaine précédente jour pour jour.
+La prévision utilise le lissage exponentiel saisonnier de Holt-Winters, additif, avec un cycle de 7 jours et une tendance amortie. Le niveau, la tendance et le profil de la semaine sont mis à jour chaque jour ; les quatre paramètres sont choisis pour chaque série dans une petite grille en minimisant l'erreur de prévision à un pas sur le passé uniquement. Avant l'ajustement, les pics isolés d'un jour (soldes, opérations ponctuelles) sont écrêtés à la médiane des 28 jours précédents plus trois écarts robustes : un pic imprévisible ne doit pas gonfler le niveau prévu des jours suivants. La qualité est mesurée par backtest : on masque les dernières semaines réelles, on prévoit à partir du passé seul et on compare avec les ventes réelles. L'erreur absolue moyenne (MAE, en unités par jour) doit être inférieure à celle de la base naïve, qui répète la semaine précédente jour pour jour.
 
 ## Alertes de rupture proche
 

@@ -32,7 +32,7 @@ from app.services.analytics.common import (
     from_key,
     sql_literal,
 )
-from app.services.analytics.forecast import holt_winters, series_mae
+from app.services.analytics.forecast import forecast_model, series_mae
 from app.services.analytics.stock_alerts import (
     DEFAULT_THRESHOLD_DAYS,
     FORECAST_HORIZON,
@@ -259,7 +259,7 @@ class AnalyticsService:
         )
         _, rows = await self.executor.run(sql)
         series = dense_matrix([[0, k, u] for k, u in rows], [0], start, ref)[0]
-        result = holt_winters(series, horizon)
+        result = forecast_model(series, horizon)
         mae = series_mae(series)
         days = [start + dt.timedelta(days=i) for i in range(len(series))]
         return ForecastView(

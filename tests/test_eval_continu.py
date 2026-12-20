@@ -167,3 +167,10 @@ def test_patch_chat_handles_loop_split_by_ruff_format() -> None:
         "                if True:\n"
     ) in once
     assert patch.patch_chat(once)[0] == once
+
+
+def test_stale_reports_are_ignored(tmp_path: Path) -> None:
+    path = tmp_path / "eval_text2sql.json"
+    path.write_text(json.dumps(TEXT2SQL), encoding="utf-8")
+    assert ev._load(path) == TEXT2SQL
+    assert ev._load(path, since=path.stat().st_mtime + 10) is None  # rapport d'un ancien run : pas recopié

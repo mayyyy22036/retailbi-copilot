@@ -24,6 +24,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -51,8 +52,11 @@ COLUMNS = (
 )
 
 
-def _load(path: Path) -> dict[str, Any] | None:
+def _load(path: Path, since: float | None = None) -> dict[str, Any] | None:
+    """Rapport JSON ; None s'il manque, est illisible, ou date d'avant `since` (rapport périmé d'un ancien run)."""
     try:
+        if since is not None and path.stat().st_mtime < since:
+            return None
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
@@ -189,25 +193,35 @@ def main(argv: list[str] | None = None) -> int:
         print(message)
         return code
 
+    since: float | None = None
+    failed: list[str] = []
     if args.run_all:  # pragma: no cover - nécessite API, base et LLM
-        run_step(["scripts/check_trends.py"])
-        run_step(["scripts/backtest_forecast.py"])
-        run_step(["scripts/eval_text2sql.py", "--pause", "3"])
+        since = time.time() - 1
+        steps = [
+            ["scripts/check_trends.py"],
+            ["scripts/backtest_forecast.py"],
+            ["scripts/eval_text2sql.py", "--pause", "3"],
+        ]
         if not args.skip_ragas:
-            run_step(["scripts/evaluate_ragas.py", "--max-workers", "1"])
+            steps.append(["scripts/evaluate_ragas.py", "--max-workers", "1"])
+        for step in steps:
+            if not run_step(step) and step[0] == "scripts/eval_text2sql.py":
+                failed.append(
+                    "execution accuracy NON mesurée (eval_text2sql.py en échec : API lancée, route POST /sql ?)"
+                )
 
     entry = {
         "date": dt.datetime.now().isoformat(timespec="seconds"),
         "commit": git_commit(),
         **extract_metrics(
-            _load(DOCS / "eval_text2sql.json"),
-            _load(DOCS / "eval_ragas.json"),
-            _load(DOCS / "backtest_prevision.json"),
-            _load(DOCS / "check_trends.json"),
+            _load(DOCS / "eval_text2sql.json", since),
+            _load(DOCS / "eval_ragas.json", since),
+            _load(DOCS / "backtest_prevision.json", since),
+            _load(DOCS / "check_trends.json", since),
         ),
     }
     history = read_history()
-    entry["problems"] = check(entry, history[-1] if history else None)
+    entry["problems"] = failed + check(entry, history[-1] if history else None)
     DOCS.mkdir(exist_ok=True)
     with HISTORY.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
