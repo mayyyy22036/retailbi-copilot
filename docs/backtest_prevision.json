@@ -4,7 +4,7 @@
   "folds": 4,
   "horizon_days": 7,
   "all_levels_beat_naive": false,
-  "duration_s": 1.04,
+  "duration_s": 1.05,
   "levels": [
     {
       "level": "total",

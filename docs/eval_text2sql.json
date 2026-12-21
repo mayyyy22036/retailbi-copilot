@@ -1,19 +1,19 @@
 {
   "summary": {
     "questions": 52,
-    "correct": 26,
-    "execution_accuracy": 0.5,
-    "correct_tolerant": 43,
-    "execution_accuracy_tolerant": 0.827,
+    "correct": 27,
+    "execution_accuracy": 0.519,
+    "correct_tolerant": 44,
+    "execution_accuracy_tolerant": 0.846,
     "questions_with_rejection": 0,
     "sql_rejections_total": 0,
-    "errors": 42,
+    "errors": 47,
     "answers_with_db_jargon": 0,
-    "answers_checked": 10,
+    "answers_checked": 5,
     "planner_share": 0.0,
-    "ttft_ms_median": 3413.5,
-    "total_ms_median": 2512.3,
-    "total_ms_p95": 7027.8,
+    "ttft_ms_median": 2055.6,
+    "total_ms_median": 1641.5,
+    "total_ms_p95": 3582.0,
     "golden_validated_by_human": false
   },
   "results": [
@@ -25,7 +25,7 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": "**1 568 256 articles ont été vendus sur l’ensemble de la période étudiée.**  \n\nSur les 734 jours compris entre le 20 / 09 / 2018 et le 22 / 09 / 2020, cela représente une moyenne de 2 137 articles vendus chaque jour. Aucun autre chiffre n’est disponible dans les faits calculés.  \n\n**Lecture :** le volume total montre une activité soutenue sur la période, avec une cadence quotidienne relativement stable à plus de deux mille articles par jour. Cette régularité indique que les ventes ne sont pas concentrées sur quelques jours exceptionnels, mais réparties de façon assez homogène, ce qui peut faciliter la planification des approvisionnements et des campagnes promotionnelles.  \n\nPour aller plus loin : **« Comment évolue le nombre d’articles vendus d’un mois à l’autre ? »**  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "answer": "**1 568 256 articles ont été vendus sur l’ensemble de la période étudiée.**  \n\nSur les 734 jours compris entre le 20 / 09 / 2018 et le 22 / 09 / 2020, cela représente une moyenne de 2 137 articles vendus chaque jour. Aucun autre chiffre n’est disponible pour affiner la répartition temporelle ou segmentaire.  \n\nLecture : le volume total montre une activité soutenue sur la période, avec une cadence quotidienne relativement stable autour de deux mille articles. Cette densité de ventes indique une bonne couverture du marché, mais il conviendra d’observer la répartition par catégorie ou par saison pour identifier d’éventuelles concentrations ou variations.  \n\nPour aller plus loin : « Comment évoluent les ventes d’articles d’une année à l’autre ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f LIMIT 1",
@@ -33,14 +33,14 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 1832.7,
-        "sql_exec_ms": 115.5,
-        "sql_total_ms": 136.7,
-        "ttft_ms": 3505.5,
-        "answer_ms": 2840.4,
-        "total_ms": 5118.5
+        "retrieval_ms": 1026.8,
+        "sql_exec_ms": 180.3,
+        "sql_total_ms": 186.3,
+        "ttft_ms": 2276.7,
+        "answer_ms": 1424.7,
+        "total_ms": 2744.6
       },
-      "client_total_ms": 5130.7,
+      "client_total_ms": 2752.6,
       "generated_rows": [
         [
           1568256
@@ -60,7 +60,7 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": "**48 787 clients distincts ont acheté au moins une fois en 2019.**\n\nLe total de clients différents sur l'année 2019 s'élève à 48 787. Aucun autre segment n’est présenté, ce qui signifie que ce nombre représente l’ensemble des clients uniques de la catégorie.\n\nLecture : ce chiffre montre que près de cinquante mille clients ont interagi avec la catégorie au cours de l'année, ce qui indique une bonne portée du portefeuille produit et une base client suffisamment large pour soutenir les actions de développement, sans dépendance excessive à un petit groupe de clients.\n\nPour aller plus loin : Et comment ce nombre évolue‑t‑il d’une année sur l’autre ?\n\nPérimètre : année 2019.",
+      "answer": "**48 787**  \n\nL’année 2019 a enregistré **48 787** clients différents, c’est‑à‑dire le nombre total de personnes qui ont réalisé au moins un achat au cours de l’année.  \n\n**Lecture :** ce chiffre montre que la catégorie a touché près de 49 k clients distincts, ce qui indique une bonne diffusion du portefeuille produit et une dépendance limitée à un petit nombre de clients récurrents.  \n\nPour aller plus loin : quel est le nombre de clients distincts par trimestre en 2019 ?  \n\nPérimètre : année 2019 ; les montants sont en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
@@ -68,14 +68,14 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 1628.1,
-        "sql_exec_ms": 697.5,
-        "sql_total_ms": 700.2,
-        "ttft_ms": 4437.5,
-        "answer_ms": 2797.9,
-        "total_ms": 5239.8
+        "retrieval_ms": 891.2,
+        "sql_exec_ms": 428.4,
+        "sql_total_ms": 430.8,
+        "ttft_ms": 2548.2,
+        "answer_ms": 1557.6,
+        "total_ms": 2965.2
       },
-      "client_total_ms": 5245.1,
+      "client_total_ms": 2968.8,
       "generated_rows": [
         [
           48787
@@ -95,7 +95,7 @@
       "limit": 5,
       "limit_reason": null,
       "period": null,
-      "answer": "**Black est la couleur la plus vendue avec 544 000 articles, soit 34,7 % du total.**  \n\nLes cinq couleurs affichées cumulent 59,6 % des articles vendus : Black (34,7 %), White (10,6 %), Dark Blue (6,9 %), Light Beige (4,0 %) et Blue (3,4 %). Les trois premières représentent 52,2 % du total, et Black réalise 3,3 fois plus d’unités que White, qui arrive en deuxième position.  \n\n**Lecture :** la distribution des ventes est fortement concentrée sur quelques teintes, Black dominant largement le marché. Cette concentration indique une dépendance importante à cette couleur, tandis que les autres teintes restent marginales mais contribuent à diversifier l’offre.  \n\nPour aller plus loin : « Comment évoluent ces parts de couleur d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
+      "answer": "**La couleur la plus vendue est le Black avec 544 000 articles, soit 34,7 % du total.**  \n\nLe top 5 cumule 59,6 % des ventes : Black (544 000 – 34,7 %), White (166 854 – 10,6 %), Dark Blue (107 812 – 6,9 %), Light Beige (62 433 – 4,0 %) et Blue (53 432 – 3,4 %). Les trois premières couleurs représentent 52,2 % du total, et Black vend 3,3 fois plus que White, qui arrive en deuxième position.  \n\nLecture : la distribution des ventes est fortement concentrée sur quelques teintes, Black dominant largement. Cette concentration indique une dépendance importante à une couleur phare, tandis que les autres teintes restent marginales mais contribuent collectivement à près de 60 % du chiffre d’affaires en unités.  \n\nPour aller plus loin : « Comment évolue le classement des couleurs d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus en indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY units DESC LIMIT 5",
@@ -103,14 +103,14 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 1733.0,
-        "sql_exec_ms": 346.7,
-        "sql_total_ms": 358.1,
-        "ttft_ms": 3321.5,
-        "answer_ms": 2497.0,
-        "total_ms": 4714.1
+        "retrieval_ms": 958.3,
+        "sql_exec_ms": 278.3,
+        "sql_total_ms": 281.5,
+        "ttft_ms": 2055.6,
+        "answer_ms": 1405.6,
+        "total_ms": 2713.9
       },
-      "client_total_ms": 4719.3,
+      "client_total_ms": 2716.2,
       "generated_rows": [
         [
           "Black",
@@ -169,22 +169,15 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": "**Le pic d’articles vendus se situe en 2019 avec 808 241 unités.**  \n\nEn 2018, 216 946 articles ont été vendus, puis 808 241 en 2019, avant de redescendre à 543 069 en 2020. La moyenne quotidienne passe de 2 106 articles en 2018 à 2 042 en 2020 (‑3,1 %), avec la plus forte hausse d’une année à l’autre en 2019 (+5,1 % par jour) et la plus forte baisse en 2020 (‑7,8 % par jour).  \n\n**Lecture :** la série montre une concentration importante des ventes en 2019, suivi d’une baisse notable en 2020. Cette dynamique indique une dépendance à un pic annuel et une sensibilité aux variations d’une année à l’autre, ce qui suggère de surveiller les facteurs pouvant influencer la saisonnalité ou la demande.  \n\nPour aller plus loin : **Comment évoluent les ventes par jour moyen d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (montants en indice de prix).",
+      "answer": null,
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.year AS annee, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year ORDER BY d.year LIMIT 5000",
       "reference_sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1365.8,
-        "sql_exec_ms": 485.8,
-        "sql_total_ms": 488.2,
-        "ttft_ms": 3713.7,
-        "answer_ms": 3516.5,
-        "total_ms": 5490.9
-      },
-      "client_total_ms": 5497.1,
+      "timings": {},
+      "client_total_ms": 1512.1,
       "generated_rows": [
         [
           2018,
@@ -222,22 +215,15 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": "**Le canal 2 génère l’chiffre d'affaires le plus élevé avec 32 806, soit 75,2 % du total.**  \n\nSur l’ensemble de la période du 20/09/2018 au 22/09/2020, le canal 2 représente 32 806 contre 10 805 pour le canal 1, soit un écart de 22 001 points d’indice. Le canal 1 détient 24,8 % du chiffre d’affaires.  \n\n**Lecture :** La répartition montre une forte concentration du chiffre d’affaires sur le canal 2 (plus des trois‑quarts), ce qui indique une dépendance importante à ce canal pour la catégorie mode. Le canal 1 reste néanmoins présent avec près d’un quart du volume.  \n\nPour aller plus loin : **Quel est l’évolution de l’chiffre d'affaires par canal d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
+      "answer": null,
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
       "reference_sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1640.4,
-        "sql_exec_ms": 297.4,
-        "sql_total_ms": 302.8,
-        "ttft_ms": 3315.1,
-        "answer_ms": 2632.2,
-        "total_ms": 4696.2
-      },
-      "client_total_ms": 4705.7,
+      "timings": {},
+      "client_total_ms": 1622.9,
       "generated_rows": [
         [
           "Canal 1",
@@ -269,22 +255,15 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": "**Le panier moyen en 2019 est de 0,0979**.  \n\nLe calcul porte sur l’ensemble des achats d’un même client au cours d’une même journée et donne un chiffre d'affaires moyen de 0,0979 pour l’année complète. Aucun autre chiffre n’est disponible pour comparer des sous‑périodes ou des segments.\n\n**Lecture :** cet indice montre que, en moyenne, chaque client génère peu d’chiffre d'affaires par jour. Cela peut refléter une fréquence d’achat élevée avec de petites dépenses, ou une répartition très large des ventes sur de nombreux clients. Aucun facteur supplémentaire n’est indiqué dans les données.\n\nPour aller plus loin : **Quel est le panier moyen par mois en 2019 ?**  \n\nPérimètre : année 2019, montants en indice de prix.",
+      "answer": null,
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
       "reference_sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 2304.9,
-        "sql_exec_ms": 4309.5,
-        "sql_total_ms": 4313.7,
-        "ttft_ms": 8058.1,
-        "answer_ms": 2398.3,
-        "total_ms": 9123.2
-      },
-      "client_total_ms": 9129.5,
+      "timings": {},
+      "client_total_ms": 4720.9,
       "generated_rows": [
         [
           0.0979
@@ -304,22 +283,15 @@
       "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": "**Le produit le plus vendu est le Jade HW Skinny Denim TRS avec 729 articles vendus.**  \n\nLes trois premiers produits cumulent 1,7 % du total des articles vendus : Jade HW Skinny Denim TRS (729 articles, 0,6 %), Pluto RW slacks (1) (671 articles, 0,6 %) et Tilly (1) (534 articles, 0,5 %). Le leader devance le deuxième de 8,6 % en part d’articles. Les dix produits affichés représentent 4,3 % du total, le reste étant réparti sur l’ensemble des références.  \n\n**Lecture :** la distribution des ventes est très concentrée : moins de 5 % des articles vendus proviennent des dix meilleures références, ce qui indique une forte diversification du portefeuille et une dépendance limitée à quelques produits phares.  \n\nPour aller plus loin : « Comment évoluent ces parts de ventes d’un mois à l’autre ? »  \n\nPérimètre : depuis le 27/07/2020.",
+      "answer": null,
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.prod_name AS prod_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200727 AND 20200922 GROUP BY a.prod_name ORDER BY units DESC LIMIT 10",
       "reference_sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1596.9,
-        "sql_exec_ms": 145.7,
-        "sql_total_ms": 150.8,
-        "ttft_ms": 3126.5,
-        "answer_ms": 2734.7,
-        "total_ms": 4606.0
-      },
-      "client_total_ms": 4611.9,
+      "timings": {},
+      "client_total_ms": 1792.1,
       "generated_rows": [
         [
           "Jade HW Skinny Denim TRS",
@@ -378,22 +350,15 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": "**Le segment 20‑29 ans est le premier avec 642 285 articles vendus.**  \n\nLes trois tranches les plus fortes sont 20‑29 (642 285 unités, 41,0 %), 30‑39 (319 624 unités, 20,4 %) et 40‑49 (243 038 unités, 15,5 %). Elles représentent ensemble 76,9 % du total. L’écart entre la première et la deuxième tranche est de 322 661 unités. Les autres tranches sont 50‑59 (251 080 unités, 16,0 %), 60+ (70 089 unités, 4,5 %), <20 (34 840 unités, 2,2 %) et inconnu (7 300 unités, 0,5 %).  \n\n**Lecture :** La majorité des ventes se concentre chez les 20‑29 ans, ce qui indique une forte dépendance à la clientèle jeune adulte. Les tranches 30‑39 et 40‑49 restent importantes, tandis que les plus âgées et les moins de 20 ans contribuent peu au chiffre d’articles vendus.  \n\nPour aller plus loin : **Comment évoluent ces parts d’âge d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus).",
+      "answer": null,
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT cu.age_band AS age_band, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
       "reference_sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1",
-      "error": null,
+      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
-      "timings": {
-        "retrieval_ms": 1623.9,
-        "sql_exec_ms": 324.0,
-        "sql_total_ms": 329.5,
-        "ttft_ms": 3699.6,
-        "answer_ms": 3802.6,
-        "total_ms": 5889.2
-      },
-      "client_total_ms": 5896.1,
+      "timings": {},
+      "client_total_ms": 1546.0,
       "generated_rows": [
         [
           "20-29",
@@ -460,7 +425,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2838.2,
+      "client_total_ms": 2053.9,
       "generated_rows": [
         [
           "samedi",
@@ -491,7 +456,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2499.2,
+      "client_total_ms": 1406.5,
       "generated_rows": [
         [
           28.6
@@ -519,7 +484,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2587.4,
+      "client_total_ms": 2015.1,
       "generated_rows": [
         [
           "été",
@@ -577,7 +542,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2612.2,
+      "client_total_ms": 1456.6,
       "generated_rows": [
         [
           "Garment Upper body",
@@ -644,7 +609,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2956.5,
+      "client_total_ms": 2493.3,
       "generated_rows": [
         [
           "Sport",
@@ -706,7 +671,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1633.3,
+      "client_total_ms": 1550.4,
       "generated_rows": [
         [
           76863
@@ -734,7 +699,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1466.8,
+      "client_total_ms": 2159.3,
       "generated_rows": [
         [
           "2019-01",
@@ -796,7 +761,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1402.6,
+      "client_total_ms": 1328.3,
       "generated_rows": [],
       "reference_rows": [
         [
@@ -820,7 +785,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1642.2,
+      "client_total_ms": 1961.5,
       "generated_rows": [],
       "reference_rows": [
         [
@@ -861,7 +826,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1330.7,
+      "client_total_ms": 1282.6,
       "generated_rows": [
         [
           "ACTIVE",
@@ -915,7 +880,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1377.4,
+      "client_total_ms": 2014.3,
       "generated_rows": [
         [
           70.0
@@ -943,7 +908,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1706.2,
+      "client_total_ms": 1780.6,
       "generated_rows": [
         [
           "2020-08-03",
@@ -1005,7 +970,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1282.8,
+      "client_total_ms": 1464.9,
       "generated_rows": [],
       "reference_rows": []
     },
@@ -1025,7 +990,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1290.8,
+      "client_total_ms": 1475.0,
       "generated_rows": [],
       "reference_rows": []
     },
@@ -1045,7 +1010,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1868.0,
+      "client_total_ms": 1465.5,
       "generated_rows": [
         [
           "Trousers",
@@ -1112,7 +1077,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1403.9,
+      "client_total_ms": 1634.0,
       "generated_rows": [
         [
           "Trousers",
@@ -1179,7 +1144,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1512.9,
+      "client_total_ms": 1211.1,
       "generated_rows": [
         [
           61025
@@ -1207,7 +1172,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1291.6,
+      "client_total_ms": 1499.8,
       "generated_rows": [
         [
           3309
@@ -1235,11 +1200,11 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 986.1,
-        "ttft_ms": 988.0,
-        "total_ms": 988.0
+        "retrieval_ms": 873.0,
+        "ttft_ms": 875.3,
+        "total_ms": 875.3
       },
-      "client_total_ms": 993.0,
+      "client_total_ms": 880.0,
       "generated_rows": [],
       "reference_rows": []
     },
@@ -1259,7 +1224,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2058.8,
+      "client_total_ms": 2097.1,
       "generated_rows": [
         [
           "Ladieswear",
@@ -1308,7 +1273,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1364.8,
+      "client_total_ms": 1679.3,
       "generated_rows": [
         [
           "P1 août 2020",
@@ -1350,11 +1315,11 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 710.4,
-        "ttft_ms": 711.1,
-        "total_ms": 711.1
+        "retrieval_ms": 720.7,
+        "ttft_ms": 721.3,
+        "total_ms": 721.3
       },
-      "client_total_ms": 714.6,
+      "client_total_ms": 725.7,
       "generated_rows": [],
       "reference_rows": []
     },
@@ -1374,7 +1339,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1293.9,
+      "client_total_ms": 1389.6,
       "generated_rows": [],
       "reference_rows": [
         [
@@ -1415,7 +1380,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1931.7,
+      "client_total_ms": 1725.4,
       "generated_rows": [
         [
           "2019-01",
@@ -1482,7 +1447,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1341.8,
+      "client_total_ms": 1416.8,
       "generated_rows": [
         [
           "2020-09-16",
@@ -1549,7 +1514,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1580.4,
+      "client_total_ms": 1899.2,
       "generated_rows": [
         [
           "2018-T3",
@@ -1611,7 +1576,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 1416.1,
+      "client_total_ms": 1529.8,
       "generated_rows": [
         [
           "2020-07-27",
@@ -1673,7 +1638,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2525.5,
+      "client_total_ms": 2336.0,
       "generated_rows": [
         [
           2018,
@@ -1755,7 +1720,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2109.4,
+      "client_total_ms": 1185.4,
       "generated_rows": [
         [
           "2018-09",
@@ -1832,7 +1797,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 3218.0,
+      "client_total_ms": 1505.2,
       "generated_rows": [
         [
           43611.01
@@ -1877,7 +1842,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2647.2,
+      "client_total_ms": 1649.0,
       "generated_rows": [
         [
           "Sweater",
@@ -1959,7 +1924,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2587.3,
+      "client_total_ms": 1617.0,
       "generated_rows": [
         [
           28.3
@@ -1987,7 +1952,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 3118.6,
+      "client_total_ms": 1828.2,
       "generated_rows": [
         [
           "Ladieswear",
@@ -2064,7 +2029,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2954.2,
+      "client_total_ms": 1623.6,
       "generated_rows": [
         [
           "2019-06",
@@ -2081,21 +2046,42 @@
     {
       "id": "t43",
       "question": "Panier moyen par tranche d'âge",
-      "correct": false,
-      "correct_tolerant": false,
-      "limit": null,
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 50,
       "limit_reason": null,
       "period": null,
       "answer": null,
       "engine": null,
       "jargon": [],
-      "generated_sql": null,
+      "generated_sql": "SELECT cu.age_band AS age_band, ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
       "reference_sql": "SELECT cu.age_band, round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_customer cu USING (customer_key) GROUP BY 1",
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 12371.8,
-      "generated_rows": [],
+      "client_total_ms": 7993.3,
+      "generated_rows": [
+        [
+          "20-29",
+          0.0945
+        ],
+        [
+          "30-39",
+          0.1149
+        ],
+        [
+          "40-49",
+          0.0984
+        ],
+        [
+          "50-59",
+          0.0935
+        ],
+        [
+          "60+",
+          0.0803
+        ]
+      ],
       "reference_rows": [
         [
           "20-29",
@@ -2135,7 +2121,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 3063.0,
+      "client_total_ms": 2233.1,
       "generated_rows": [
         [
           30687
@@ -2163,7 +2149,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2431.9,
+      "client_total_ms": 1402.4,
       "generated_rows": [
         [
           "lundi",
@@ -2230,7 +2216,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2480.7,
+      "client_total_ms": 2043.8,
       "generated_rows": [
         [
           33.41
@@ -2258,7 +2244,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2847.2,
+      "client_total_ms": 1563.6,
       "generated_rows": [
         [
           "2020-09-14",
@@ -2325,7 +2311,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2720.3,
+      "client_total_ms": 2004.1,
       "generated_rows": [
         [
           "Jersey Fancy",
@@ -2374,7 +2360,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 4627.6,
+      "client_total_ms": 2524.1,
       "generated_rows": [
         [
           "2018-T3",
@@ -2446,7 +2432,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 3055.5,
+      "client_total_ms": 1830.6,
       "generated_rows": [
         [
           "2019-09-28",
@@ -2508,7 +2494,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2652.8,
+      "client_total_ms": 1478.3,
       "generated_rows": [
         [
           "Other Yellow",
@@ -2590,7 +2576,7 @@
       "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
       "rejections": 0,
       "timings": {},
-      "client_total_ms": 2632.0,
+      "client_total_ms": 2316.3,
       "generated_rows": [
         [
           "Canal 1",

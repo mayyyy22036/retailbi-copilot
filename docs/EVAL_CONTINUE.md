@@ -5,4 +5,5 @@ Chiffres mesurés sur la machine de l'équipe (golden du dépôt) : aucun n'est 
 
 | Date | Commit | Exec. acc. | Exec. acc. tolérante | Faithfulness | Answer relevancy | Context recall | Gain prévision vs naïve (%) | Hausses = référence | Statut |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20 21:07 | 1f78dce | 0,519 | 0,846 | n/a | n/a | n/a | 13,3 | 6/6 | À VOIR : execution_accuracy = 0.519 < seuil 0.80; la prévision ne bat plus la base naïve à tous les niveaux |
 | 2026-12-20 20:13 | f2da15c | 0,500 | 0,827 | n/a | n/a | n/a | 13,3 | 6/6 | À VOIR : execution_accuracy = 0.500 < seuil 0.80; la prévision ne bat plus la base naïve à tous les niveaux |
