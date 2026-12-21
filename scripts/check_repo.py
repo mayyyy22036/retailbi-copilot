@@ -55,10 +55,10 @@ def is_env_file(name: str) -> bool:
     base = Path(name).name
     return base == ".env" or (base.startswith(".env") and not base.endswith((".example", ".ajout")))
 
+
 def is_number(value: str) -> bool:
     """Un nombre (ex. TOKEN_CHARS_PER_TOKEN=4) est un réglage, pas un secret."""
     return value.replace(".", "", 1).isdigit()
-
 
 
 def scan(path: str) -> list[str]:
