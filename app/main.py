@@ -89,7 +89,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Admin-Token"],  # X-Admin-Token : vidage du cache depuis l'écran Réglages
 )
 
 
@@ -191,3 +191,9 @@ app.include_router(analytics_router)
 from app.routers.insights import router as insights_router  # noqa: E402
 
 app.include_router(insights_router)
+
+
+# --- Refonte visuelle : catalogue des tables pour l'écran Data Explorer ---
+from app.routers.catalog import router as catalog_router  # noqa: E402
+
+app.include_router(catalog_router)

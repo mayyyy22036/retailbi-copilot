@@ -9,9 +9,9 @@ import { fmtPercent } from "@/lib/format";
 import type { ChunkCitation } from "@/lib/types";
 
 const LEVEL_STYLE = {
-  high: "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
-  medium: "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100",
-  low: "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100",
+  high: "border-ok-line bg-ok-bg text-ok-fg hover:border-ok",
+  medium: "border-warn-line bg-warn-bg text-warn-fg hover:border-warn",
+  low: "border-bad-line bg-bad-bg text-bad-fg hover:border-bad",
 } as const;
 
 interface CitationBadgeProps {
@@ -24,9 +24,9 @@ interface CitationBadgeProps {
 export const CitationBadge = memo(function CitationBadge({ citation, onOpen, variant = "inline" }: CitationBadgeProps) {
   const isSql = citation.metadata.kind === "sql";
   const style = isSql
-    ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
+    ? "border-[#1E4A55] bg-cyan-bg text-cyan-fg hover:border-s3"
     : citation.score === null
-      ? "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
+      ? "border-ai-line bg-ai-bg text-[#CBBEFF] hover:bg-ai-hover"
       : LEVEL_STYLE[confidenceLevel(citation.score)];
   const label = isSql ? "SQL" : String(citation.index);
   const section = citation.metadata.kind === "document" ? citation.metadata.section : null;
@@ -42,7 +42,7 @@ export const CitationBadge = memo(function CitationBadge({ citation, onOpen, var
         title={title}
         aria-label={title}
         className={cn(
-          "mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md border px-1 align-text-top text-[11px] font-bold leading-none transition focus:outline-none focus:ring-2 focus:ring-blue-400",
+          "mx-0.5 inline-flex h-4 min-w-[18px] items-center justify-center rounded-chip border px-1 align-[1px] text-[10.5px] font-semibold leading-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
           style,
         )}
       >
@@ -57,7 +57,7 @@ export const CitationBadge = memo(function CitationBadge({ citation, onOpen, var
       onClick={() => onOpen(citation)}
       title={title}
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-blue-400",
+        "inline-flex max-w-full items-center gap-1.5 rounded-ctl border px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
         style,
       )}
     >

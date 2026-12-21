@@ -1,5 +1,9 @@
-import { ChatWindow } from "@/components/ChatWindow";
+import type { Metadata } from "next";
+
+import { ExecutiveScreen } from "@/components/dashboard/ExecutiveScreen";
+
+export const metadata: Metadata = { title: "Vue exécutive" };
 
 export default function Home() {
-  return <ChatWindow />;
+  return <ExecutiveScreen />;
 }

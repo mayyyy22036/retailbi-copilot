@@ -20,29 +20,30 @@ function Bars({ points, measure }: { points: ChartPoint[]; measure: string }) {
   const min = Math.min(...points.map((p) => p.value), 0);
   const span = max - min || 1;
   return (
-    <ul className="space-y-1" aria-label={`${measure} par catégorie`}>
+    <ul className="space-y-0.5" aria-label={`${measure} par catégorie`}>
       {points.map((p) => (
         <li
           key={p.label}
-          className="group grid grid-cols-[minmax(0,9rem)_1fr_5.5rem] items-center gap-2 text-xs"
+          className="group grid grid-cols-[minmax(0,10rem)_1fr_6rem] items-center gap-3 rounded-chip py-[3px] text-[12.5px] hover:bg-hover"
           title={`${p.label} : ${fmt(p.value)} ${measure}`}
         >
-          <span className="truncate text-slate-700">{p.label}</span>
-          <span className="relative h-3 rounded-r bg-slate-100">
+          <span className="truncate text-fg-2">{p.label}</span>
+          <span className="relative h-3.5">
             <span
-              className="absolute inset-y-0 left-0 rounded-r bg-blue-500 transition group-hover:bg-blue-600"
+              className="absolute inset-y-0 left-0 rounded-r bg-s1 transition-[width] duration-500 group-hover:bg-[#6EA0FF]"
               style={{ width: `${Math.max(1, ((p.value - min) / span) * 100)}%` }}
             />
           </span>
-          <span className="text-right font-mono text-slate-700">{fmt(p.value)}</span>
+          <span className="num text-right text-fg">{fmt(p.value)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-const PALETTE = ["#2563eb", "#0d9488", "#d97706", "#7c3aed", "#db2777", "#0891b2", "#65a30d", "#dc2626"];
-const OTHER_COLOR = "#94a3b8";
+// Séries du design system (validées pour le daltonisme sur fond sombre), puis teintes plus claires des mêmes familles.
+const PALETTE = ["#4C8DFF", "#C0841F", "#139FB1", "#8B74F0", "#9EC2FF", "#E8B86A", "#7FE3F0", "#C7B8FF"];
+const OTHER_COLOR = "#7C88A0";
 
 function Line({ lines, measure }: { lines: ChartLine[]; measure: string }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -64,10 +65,10 @@ function Line({ lines, measure }: { lines: ChartLine[]; measure: string }) {
 
   return (
     <div className="relative">
-      <div className="mb-1 flex justify-between gap-2 font-mono text-[10px] text-slate-500">
+      <div className="num mb-1 flex justify-between gap-2 text-[11px] text-mute">
         <span>max {fmt(max)}</span>
         {hoverLabel ? (
-          <span className="truncate font-semibold text-slate-800">
+          <span className="truncate font-medium text-fg">
             {hoverLabel} :{" "}
             {lines
               .map((l) => {
@@ -84,7 +85,7 @@ function Line({ lines, measure }: { lines: ChartLine[]; measure: string }) {
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-44 w-full"
+        className="h-48 w-full"
         role="img"
         aria-label={`${measure} de ${xs[0]} à ${xs[xs.length - 1]}`}
         onMouseLeave={() => setHover(null)}
@@ -94,7 +95,7 @@ function Line({ lines, measure }: { lines: ChartLine[]; measure: string }) {
           setHover(Math.min(xs.length - 1, Math.max(0, Math.round(rel * (xs.length - 1)))));
         }}
       >
-        <line x1={pad.l} x2={W - pad.r} y1={y(min)} y2={y(min)} className="stroke-slate-200" strokeWidth={1} />
+        <line x1={pad.l} x2={W - pad.r} y1={y(min)} y2={y(min)} className="stroke-line-soft" strokeWidth={1} />
         {lines.map((l, li) => (
           <path
             key={l.name}
@@ -109,22 +110,22 @@ function Line({ lines, measure }: { lines: ChartLine[]; measure: string }) {
           />
         ))}
         {hover !== null && (
-          <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} className="stroke-slate-300" strokeDasharray="3 3" />
+          <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} className="stroke-[#2B3A5A]" strokeDasharray="3 3" />
         )}
         {hoverLabel &&
           lines.map((l, li) => {
             const p = l.points.find((q) => q.label === hoverLabel);
             return p ? (
-              <circle key={l.name} cx={x(hover ?? 0)} cy={y(p.value)} r={3.5} fill={color(l, li)} stroke="white" strokeWidth={1.5} />
+              <circle key={l.name} cx={x(hover ?? 0)} cy={y(p.value)} r={3.5} fill={color(l, li)} stroke="#0C1322" strokeWidth={1.5} />
             ) : null;
           })}
       </svg>
-      <div className="flex justify-between font-mono text-[10px] text-slate-500">
+      <div className="num flex justify-between text-[11px] text-mute">
         <span>{xs[0]}</span>
         <span>{xs[xs.length - 1]}</span>
       </div>
       {multi && (
-        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600" aria-label="Légende">
+        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-fg-3" aria-label="Légende">
           {lines.map((l, li) => (
             <li key={l.name} className="inline-flex items-center gap-1">
               <span className="inline-block h-2 w-3 rounded-sm" style={{ backgroundColor: color(l, li) }} aria-hidden />
@@ -155,19 +156,19 @@ export const SqlChart = memo(function SqlChart({ columns, rows, synthetic = fals
   const label = (c: string) => labels[c] ?? c;
 
   return (
-    <figure className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+    <figure className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <figcaption className="text-xs font-semibold text-slate-700">
+        <figcaption className="text-[13px] font-semibold text-fg">
           {label(current)}{" "}
           {spec.kind === "line"
             ? spec.segmentColumn
               ? `par ${label(spec.segmentColumn).toLowerCase()}, dans le temps`
               : "dans le temps"
             : `par ${label(spec.xColumn).toLowerCase()}`}
-          {synthetic && <span className="ml-2 font-normal text-amber-700">(stock synthétique)</span>}
+          {synthetic && <span className="ml-2 font-normal text-warn-fg">(stock synthétique)</span>}
         </figcaption>
         {spec.measures.length > 1 && (
-          <div className="flex gap-1" role="group" aria-label="Mesure affichée">
+          <div className="flex gap-0.5 rounded-ctl border border-[#1E2A40] bg-sunk p-[3px]" role="group" aria-label="Mesure affichée">
             {spec.measures.map((m) => (
               <button
                 key={m}
@@ -175,8 +176,8 @@ export const SqlChart = memo(function SqlChart({ columns, rows, synthetic = fals
                 onClick={() => setMeasure(m)}
                 aria-pressed={m === current}
                 className={cn(
-                  "rounded-md border px-2 py-0.5 text-[11px] font-medium transition",
-                  m === current ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 text-slate-600 hover:bg-slate-50",
+                  "h-6 rounded-chip px-2.5 text-[11.5px] font-medium transition-colors",
+                  m === current ? "bg-[#1A2540] text-white" : "text-fg-3 hover:text-white",
                 )}
               >
                 {label(m)}
@@ -191,7 +192,7 @@ export const SqlChart = memo(function SqlChart({ columns, rows, synthetic = fals
         <Line lines={lines} measure={label(current)} />
       )}
       {spec.truncated && (
-        <p className="text-[10px] text-slate-500">
+        <p className="text-[11px] text-mute">
           {spec.kind === "bar"
             ? `${points.length} plus grandes valeurs affichées`
             : spec.lines
