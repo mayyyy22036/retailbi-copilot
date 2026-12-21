@@ -82,13 +82,16 @@ services:
       retries: 10
 
   # ---------------------------------------------------------------- modèles (Text Embeddings Inference, CPU)
+  # --max-batch-tokens 2048 : par défaut TEI se prépare à des lots de 16 384 jetons (bge-m3 accepte 8 192 jetons
+  # par texte) et le « Warming up model » dépasse 4 Go de RAM (conteneur tué, code 137). Nos chunks et nos
+  # questions font bien moins de 2 048 jetons : rien n'est tronqué en pratique.
   # Premier lancement : téléchargement des poids depuis Hugging Face (~2,3 Go + ~1,1 Go) dans le volume
   # tei_models, d'où le start_period long. Les lancements suivants partent du cache (quelques secondes).
   embedder:
     <<: *hardening
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
     restart: unless-stopped
-    command: ["--model-id", "${EMBEDDING_MODEL_NAME:-BAAI/bge-m3}", "--max-client-batch-size", "32", "--auto-truncate"]
+    command: ["--model-id", "${EMBEDDING_MODEL_NAME:-BAAI/bge-m3}", "--max-client-batch-size", "32", "--max-batch-tokens", "2048", "--auto-truncate"]
     ports:
       - "127.0.0.1:8081:80"         # scripts du PC (scripts/check_tei_parity.py, demo_rerank)
     volumes:
@@ -106,7 +109,7 @@ services:
     <<: *hardening
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
     restart: unless-stopped
-    command: ["--model-id", "${RERANKER_MODEL_NAME:-BAAI/bge-reranker-base}", "--max-client-batch-size", "32", "--auto-truncate"]
+    command: ["--model-id", "${RERANKER_MODEL_NAME:-BAAI/bge-reranker-base}", "--max-client-batch-size", "32", "--max-batch-tokens", "2048", "--auto-truncate"]
     ports:
       - "127.0.0.1:8082:80"         # scripts du PC (scripts/check_tei_parity.py, demo_rerank)
     volumes:

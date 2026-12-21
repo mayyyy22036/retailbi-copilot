@@ -45,7 +45,8 @@ spec:
       containers:
         - name: tei
           image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
-          args: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--auto-truncate"]
+          # --max-batch-tokens 2048 : sans lui, le préchauffage vise 16 384 jetons et dépasse la limite mémoire
+          args: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--max-batch-tokens", "2048", "--auto-truncate"]
           ports:
             - containerPort: 80
           securityContext:

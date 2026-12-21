@@ -252,7 +252,7 @@ Ouvrir la PR vers `main`. La CI a maintenant 6 jobs : le 6e construit les deux i
 | Symptôme | Cause probable | Remède |
 | --- | --- | --- |
 | `embedder` reste `starting` longtemps | téléchargement des poids | `docker compose -f docker-compose.prod.yml logs -f embedder` ; attendre |
-| `embedder` redémarre en boucle (`OOMKilled`) | mémoire Docker insuffisante | augmenter la mémoire WSL 2 ou repli étape 5 |
+| `embedder` redémarre en boucle juste après « Warming up model » (`exited with code 137`) | préchauffage trop gros pour la limite de 4 Go (corrigé par `--max-batch-tokens 2048`) ou mémoire Docker insuffisante | vérifier que la branche est à jour ; sinon `docker info` (Total Memory) et augmenter la mémoire WSL 2, ou repli étape 5 |
 | `backend` `unhealthy`, `/ready` dit `qdrant: erreur` | Qdrant pas prêt ou collection vide | `docker compose ... logs qdrant` ; collection : `python scripts\ingest.py` |
 | `/ready` dit `postgres: erreur` | mot de passe lecture seule différent de la base | vérifier `POSTGRES_READONLY_PASSWORD` dans `.env` |
 | UI : « Failed to fetch » | ouverte sur 127.0.0.1 au lieu de localhost | ouvrir http://localhost:3000 |
