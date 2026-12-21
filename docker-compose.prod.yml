@@ -115,7 +115,12 @@ services:
     volumes:
       - tei_models:/data
     networks: [backend-net]
-    mem_limit: 2g
+    # chargement ONNX : pic au-dessus de 2 Go (tué en code 137 avec 2g sur un Docker de 7,6 Go)
+    mem_limit: 3g
+    # démarre après l'embedder : les deux pics de chargement ne s'additionnent pas
+    depends_on:
+      embedder:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://127.0.0.1:80/health"]
       interval: 15s

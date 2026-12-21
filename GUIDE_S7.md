@@ -53,7 +53,14 @@ Ajoutez à votre `.env` les 3 lignes de la fin de `.env.example` (section « Sé
 
 ## 2. Docker Desktop : mémoire
 
-TEI charge bge-m3 (~2,3 Go en mémoire) et le reranker (~1,1 Go). Il faut **au moins 8 Go** pour Docker. Avec WSL 2, Docker prend par défaut la moitié de la RAM du PC : sur un PC de 16 Go c'est suffisant. Sur 8 Go, prévoir le repli de l'étape 5.
+TEI charge bge-m3 (~2,3 Go de poids) et le reranker (~1,1 Go), avec des pics au chargement. Avec WSL 2, Docker ne prend par défaut que la moitié de la RAM du PC (`docker info | Select-String Memory`) : à 7,6 Go c'est juste. Sur un PC de 16 Go, donner plus de mémoire à WSL : créer `C:\Users\<vous>\.wslconfig` avec
+
+```ini
+[wsl2]
+memory=11GB
+```
+
+puis `wsl --shutdown` et relancer Docker Desktop. Le reranker attend que l'embedder soit prêt pour démarrer, afin que les deux pics ne s'additionnent pas.
 
 ## 3. Pile de production en local (Docker Compose)
 
