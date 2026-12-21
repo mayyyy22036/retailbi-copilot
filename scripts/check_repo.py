@@ -55,6 +55,11 @@ def is_env_file(name: str) -> bool:
     base = Path(name).name
     return base == ".env" or (base.startswith(".env") and not base.endswith((".example", ".ajout")))
 
+def is_number(value: str) -> bool:
+    """Un nombre (ex. TOKEN_CHARS_PER_TOKEN=4) est un réglage, pas un secret."""
+    return value.replace(".", "", 1).isdigit()
+
+
 
 def scan(path: str) -> list[str]:
     problems: list[str] = []
@@ -71,7 +76,8 @@ def scan(path: str) -> list[str]:
                 problems.append(f"{path}:{number} : {label} probable")
         if base.startswith(".env") or base.endswith(CONFIG_SUFFIXES):
             match = ASSIGNMENT.match(line)
-            if match and match.group(2) and not match.group(2).lower().startswith(PLACEHOLDERS):
+            value = match.group(2) if match else ""
+            if value and not value.lower().startswith(PLACEHOLDERS) and not is_number(value):
                 problems.append(f"{path}:{number} : {match.group(1)} a une valeur qui ressemble à un vrai secret")
     return problems
 
