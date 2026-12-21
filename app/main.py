@@ -185,3 +185,9 @@ app.include_router(chat_v1_router)
 from app.routers.analytics_v1 import router as analytics_router  # noqa: E402
 
 app.include_router(analytics_router)
+
+
+# --- Tracing (US-09), cache sémantique (US-10), KPI (US-19) : /api/v1/kpi, /api/v1/metrics, /api/v1/cache ---
+from app.routers.insights import router as insights_router  # noqa: E402
+
+app.include_router(insights_router)

@@ -1,0 +1,3 @@
+# Tracing, cache sémantique, KPI (US-09, US-10, US-19) : une seule dépendance en plus de l'API S4/S5.
+# Pas nécessaire pour la CI : les tests n'importent jamais le paquet redis (Redis simulé).
+redis>=5.0

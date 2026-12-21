@@ -1,0 +1,20 @@
+  backup-before-sync                        [m aa9b213 Moteur d'analyse BI (toute granularité, relances) et réponses en langage naturel
+* [32mfeat/analyses-avancees                    [m 115643e [[34morigin/feat/analyses-avancees[m] fix: prévision robuste aux pics, éval continue sans rapport périmé
+  feat/reponses-intelligentes               [m aa9b213 [[34morigin/feat/reponses-intelligentes[m: behind 6] Moteur d'analyse BI (toute granularité, relances) et réponses en langage naturel
+  feat/s4-sql-etoile                        [m c890404 [[34morigin/feat/s4-sql-etoile[m] S4: base PostgreSQL en étoile + dictionnaire retail, corpus ré-ingéré (97 chunks)
+  feat/s5-frontend                          [m e1928ad [[34morigin/feat/s5-frontend[m] feat(s5): frontend streaming, Source Drawer, graphiques SQL, confiance calibree, reranker int8
+  main                                      [m bc98895 [[34morigin/main[m: behind 9] Merge pull request #4 from mayyyy22036/feat/s4-api
+  s3-RAG-HYBRIDE                            [m bc7b0ca [[34morigin/s3-RAG-HYBRIDE[m] S3 : Ragas v1/v2, prompt v3, fiche d'evaluation
+  sauvegarde-avant-fusions                  [m bc98895 Merge pull request #4 from mayyyy22036/feat/s4-api
+  [31mremotes/origin/HEAD                       [m -> origin/main
+  [31mremotes/origin/backup                     [m bef52f7 merge: synchronize local and remote repositories
+  [31mremotes/origin/feat/analyses-avancees     [m 115643e fix: prévision robuste aux pics, éval continue sans rapport périmé
+  [31mremotes/origin/feat/reponses-intelligentes[m af4dc01 Merge branch 'main' into feat/reponses-intelligentes
+  [31mremotes/origin/feat/s4-api                [m 83bb0a0 S4 : API FastAPI, Text-to-SQL et évaluation
+  [31mremotes/origin/feat/s4-sql-etoile         [m c890404 S4: base PostgreSQL en étoile + dictionnaire retail, corpus ré-ingéré (97 chunks)
+  [31mremotes/origin/feat/s5-frontend           [m e1928ad feat(s5): frontend streaming, Source Drawer, graphiques SQL, confiance calibree, reranker int8
+  [31mremotes/origin/feat/s6-qualite-ci         [m ab1f0e8 S6 : tests async (mocks, SSE), Ruff, Mypy, CI GitHub Actions, Dockerfiles
+  [31mremotes/origin/lamis                      [m bef52f7 merge: synchronize local and remote repositories
+  [31mremotes/origin/main                       [m aaf952f Merge pull request #8 from mayyyy22036/feat/reponses-intelligentes
+  [31mremotes/origin/may                        [m bef52f7 merge: synchronize local and remote repositories
+  [31mremotes/origin/s3-RAG-HYBRIDE             [m bc7b0ca S3 : Ragas v1/v2, prompt v3, fiche d'evaluation

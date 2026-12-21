@@ -63,3 +63,5 @@ Thumbs.db
 docs/alertes/
 
 .venv-ci/
+logs/
+.env.langfuse
