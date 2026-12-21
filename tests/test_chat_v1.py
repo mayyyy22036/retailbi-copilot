@@ -16,11 +16,11 @@ for p in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(p))
 os.environ["PRELOAD_RAG"] = "0"
 
-from fakes_s4 import LLMCopilot, FailingLLM, ScriptedLLM
+from fakes_s4 import FailingLLM, LLMCopilot, ScriptedLLM
 
 from app import main
 from app.routers import chat_v1
-from app.services.text_to_sql import CopilotService, make_rag_retrieve
+from app.services.text_to_sql import make_rag_retrieve
 
 GOOD_SQL = (
     "```sql\nSELECT colour_group_name, count(*) AS units FROM fact_sales JOIN dim_article "
@@ -138,7 +138,7 @@ def test_make_rag_retrieve_sends_parent_id():
 # --- Traduction du flux -----------------------------------------------------------
 @pytest.mark.asyncio
 async def test_doc_answer_sequence():
-    service = CopilotService(
+    service = LLMCopilot(
         retrieve_two, ScriptedLLM("AUCUNE_REQUETE", "Un panier est un couple client-jour [1]."), AsyncMock()
     )
     events = await collect(chat_v1.translate(service.stream("Panier moyen ?")))

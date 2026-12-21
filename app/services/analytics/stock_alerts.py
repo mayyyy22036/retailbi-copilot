@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from app.services.analytics.common import date_key, from_key
-from app.services.analytics.forecast import FloatArray, holt_winters
+from app.services.analytics.forecast import FloatArray, forecast_model
 
 HISTORY_DAYS = 182
 FORECAST_HORIZON = 7
@@ -127,7 +127,7 @@ def compute_alerts(
 ) -> tuple[list[StockAlert], dict[int, float]]:
     """Calcule toutes les alertes. Renvoie aussi la prévision journalière de chaque article (pour l'explication)."""
     idx = {c: i for i, c in enumerate(stock_columns)}
-    daily = holt_winters(sales, horizon).daily_mean() if len(ids) else np.zeros(0)
+    daily = forecast_model(sales, horizon).daily_mean() if len(ids) else np.zeros(0)
     forecast_by_id = {aid: float(daily[i]) for i, aid in enumerate(ids)}
     row_of = {aid: i for i, aid in enumerate(ids)}
     alerts: list[StockAlert] = []

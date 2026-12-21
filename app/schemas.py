@@ -13,6 +13,7 @@ class ChatRequest(BaseModel):
     question: str = Field(
         min_length=3, max_length=500, examples=["Quelles couleurs se vendent le plus depuis 8 semaines ?"]
     )
+    session_id: str | None = Field(default=None, max_length=100, description="conversation (questions de suivi)")
     mode: Literal["auto", "sql", "doc"] = Field(
         default="auto",
         description="auto : le LLM choisit SQL ou documentation ; sql : chiffres seulement ; doc : RAG seul",

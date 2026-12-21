@@ -1,0 +1,67 @@
+{
+  "g01:307d48bc26": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.875,
+    "context_recall": 1.0
+  },
+  "g02:5a2ee6242d": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.852,
+    "context_recall": 1.0
+  },
+  "g03:b567b67710": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.771,
+    "context_recall": 1.0
+  },
+  "g04:da39a3ee5e": {
+    "faithfulness": null,
+    "answer_relevancy": 0.0,
+    "context_recall": 1.0
+  },
+  "g05:946c2e3913": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.983,
+    "context_recall": 1.0
+  },
+  "g08:f744c63ddf": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.972,
+    "context_recall": 1.0
+  },
+  "g09:6dd9dd5c3f": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.805,
+    "context_recall": 1.0
+  },
+  "g10:eebd19a570": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.93,
+    "context_recall": 1.0
+  },
+  "g11:412fe1c0af": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.807,
+    "context_recall": 1.0
+  },
+  "g12:ae52bd7e82": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.85,
+    "context_recall": 1.0
+  },
+  "g13:24f0416052": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.392,
+    "context_recall": 1.0
+  },
+  "g14:200440eacf": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.389,
+    "context_recall": 1.0
+  },
+  "g15:1199d0efa1": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.783,
+    "context_recall": 1.0
+  }
+}

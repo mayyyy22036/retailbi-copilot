@@ -18,7 +18,6 @@ os.environ["PRELOAD_RAG"] = "0"
 from fakes_s4 import LLMCopilot, ScriptedLLM, fake_retrieve
 
 from app import main
-from app.services.text_to_sql import CopilotService
 
 GOOD_SQL = (
     "```sql\nSELECT colour_group_name, count(*) AS units FROM fact_sales JOIN dim_article "

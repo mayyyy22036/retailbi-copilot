@@ -60,5 +60,6 @@ postgres_data/
 .vscode/
 .DS_Store
 Thumbs.db
+docs/alertes/
 
 .venv-ci/

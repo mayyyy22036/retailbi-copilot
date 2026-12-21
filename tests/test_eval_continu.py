@@ -145,3 +145,32 @@ def test_patch_chat_wraps_whatever_stream_expression(flux: str, newline: str) ->
     assert patch.patch_chat(once)[0] == once
     unchanged, msg = patch.patch_chat("autre contenu")
     assert unchanged == "autre contenu" and "[ATTENTION]" in msg
+
+
+def test_patch_chat_handles_loop_split_by_ruff_format() -> None:
+    chat = (
+        "from app.services.confidence import calibrate\n\n"
+        "        try:\n"
+        "            async for packet in translate(\n"
+        "                run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked\n"
+        "            ):\n"
+        "                if True:\n"
+        "                    yield packet\n"
+    )
+    once, msg = patch.patch_chat(chat)
+    assert "[OK]" in msg
+    assert (
+        "            if packets is None:\n"
+        "                packets = translate(run.stream(body.prompt, body.mode, session_id=body.session_id), "
+        "body.top_k, tracked)\n"
+        "            async for packet in packets:\n"
+        "                if True:\n"
+    ) in once
+    assert patch.patch_chat(once)[0] == once
+
+
+def test_stale_reports_are_ignored(tmp_path: Path) -> None:
+    path = tmp_path / "eval_text2sql.json"
+    path.write_text(json.dumps(TEXT2SQL), encoding="utf-8")
+    assert ev._load(path) == TEXT2SQL
+    assert ev._load(path, since=path.stat().st_mtime + 10) is None  # rapport d'un ancien run : pas recopié

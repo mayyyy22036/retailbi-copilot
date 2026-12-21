@@ -36,7 +36,10 @@ DEFAULT_GRID: tuple[tuple[float, float, float, float], ...] = tuple(
         (0.9,),  # phi : amortissement de la tendance (évite d'extrapoler une pente à l'infini)
     )
 )
-METHOD_LABEL = "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie)"
+METHOD_LABEL = (
+    "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie), "
+    "ajusté sur un historique dont les pics isolés sont écrêtés"
+)
 
 
 @dataclass(frozen=True)
@@ -131,6 +134,29 @@ def holt_winters(
     return ForecastResult(forecast=np.maximum(out, 0.0), params=params, fitted_mae=mae[best, cols])
 
 
+def winsorize(series: Any, window: int = 28, k: float = 3.0) -> FloatArray:
+    """Écrête les pics isolés (soldes, opérations) avant l'ajustement : médiane glissante + k x écart robuste.
+
+    Un pic d'un jour est imprévisible pour un modèle de lissage ; le laisser dans l'historique gonfle le niveau et
+    fait surestimer les jours suivants. Écart robuste = max(MAD, racine(médiane + 1)) : sur des petits volumes
+    (articles), la variation naturelle d'un comptage n'est pas prise pour un pic. Seul l'APPRENTISSAGE est écrêté :
+    l'erreur mesurée et les données affichées restent les vraies ventes.
+    """
+    y = _as_matrix(series).copy()
+    for t in range(y.shape[1]):
+        past = y[:, max(0, t - window) : t + 1]
+        med = np.median(past, axis=1)
+        mad = np.median(np.abs(past - med[:, None]), axis=1) * 1.4826
+        scale = np.maximum(mad, np.sqrt(med + 1.0))
+        y[:, t] = np.minimum(y[:, t], med + k * scale)
+    return y
+
+
+def forecast_model(series: Any, horizon: int, season: int = SEASON) -> ForecastResult:
+    """Modèle retenu (US-21) : Holt-Winters ajusté sur l'historique aux pics écrêtés."""
+    return holt_winters(winsorize(series), horizon, season)
+
+
 def naive_last_week(series: Any, horizon: int, season: int = SEASON) -> FloatArray:
     """Base naïve imposée : on répète la semaine précédente (jour pour jour)."""
     y = _as_matrix(series)
@@ -176,7 +202,7 @@ def backtest(
         cut = n_obs - k * horizon
         train, test = y[:, :cut], y[:, cut : cut + horizon]
         preds = {
-            "modele": holt_winters(train, horizon, season).forecast,
+            "modele": forecast_model(train, horizon, season).forecast,
             "naive_semaine_precedente": naive_last_week(train, horizon, season),
             "moyenne_mobile_28j": moving_average(train, horizon),
         }

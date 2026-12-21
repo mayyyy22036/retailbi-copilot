@@ -53,8 +53,8 @@ def patch_chat_v1() -> None:
         if pattern.search(text):
             text = pattern.sub(
                 "CopilotService(service.retrieve, tracked, service.executor, max_rows=service.max_rows,\n"
-                "                          calendar=getattr(service, \"calendar\", None),\n"
-                "                          planner=getattr(service, \"planner\", True))",
+                '                          calendar=getattr(service, "calendar", None),\n'
+                '                          planner=getattr(service, "planner", True))',
                 text,
                 count=1,
             )
@@ -88,7 +88,11 @@ def patch_chat_v1() -> None:
         if sig.search(text) and meta.search(text) and call.search(text):
             text = sig.sub(r"\1, labels: dict[str, str] | None = None)\2", text, count=1)
             text = meta.sub(r'\1, "labels": labels or {}}', text, count=1)
-            text = call.sub(r'sql_citation(\1,\n                                          dict(event.get("labels") or {}))', text, count=1)
+            text = call.sub(
+                r'sql_citation(\1,\n                                          dict(event.get("labels") or {}))',
+                text,
+                count=1,
+            )
             steps.append("[OK] chat_v1.py : sql_citation transmet labels")
         else:
             FAILED.append("chat_v1.py : sql_citation (signature, métadonnées ou appel) non trouvé")

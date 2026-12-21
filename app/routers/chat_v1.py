@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sse_starlette.sse import EventSourceResponse
 
+from app.routers.analytics_v1 import chat_hook as analytics_chat_hook
 from app.services.confidence import calibrate, load_calibration
 
 router = APIRouter(prefix="/api/v1", tags=["frontend-s5"])
@@ -156,7 +157,12 @@ def build_citations(chunks: list[dict[str, Any]], contexts: list[str], top_k: in
 
 
 def sql_citation(
-    sql: str, tables: list[str], columns: list[str], rows: list[list[Any]], synthetic: bool
+    sql: str,
+    tables: list[str],
+    columns: list[str],
+    rows: list[list[Any]],
+    synthetic: bool,
+    labels: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """La « source » d'une réponse chiffrée est la requête exécutée et son résultat."""
     return {
@@ -172,6 +178,7 @@ def sql_citation(
             "rows": rows[:50],
             "row_count": len(rows),
             "synthetic": synthetic,
+            "labels": labels or {},
         },
     }
 
@@ -237,9 +244,14 @@ def with_tracking(service: Any) -> tuple[Any, TrackedLLM | None]:
     if not isinstance(service, CopilotService):
         return service, None
     tracked = TrackedLLM(service.llm)
-    return CopilotService(service.retrieve, tracked, service.executor, max_rows=service.max_rows,
-                          calendar=getattr(service, "calendar", None),
-                          planner=getattr(service, "planner", True)), tracked
+    return CopilotService(
+        service.retrieve,
+        tracked,
+        service.executor,
+        max_rows=service.max_rows,
+        calendar=getattr(service, "calendar", None),
+        planner=getattr(service, "planner", True),
+    ), tracked
 
 
 # --------------------------------------------------------------------------- #
@@ -282,10 +294,16 @@ async def translate(
                 "rows": rows,
                 "row_count": event.get("row_count", len(rows)),
                 "synthetic": synthetic,
+                "labels": dict(event.get("labels") or {}),
+                "truncated": bool(event.get("truncated")),
             }
             if sql_info:
-                citations = [sql_citation(sql_info["sql"], sql_info["tables"], columns, rows, synthetic,
-                                          dict(event.get("labels") or {})), *citations]
+                citations = [
+                    sql_citation(
+                        sql_info["sql"], sql_info["tables"], columns, rows, synthetic, dict(event.get("labels") or {})
+                    ),
+                    *citations,
+                ]
                 yield {"type": "sources", "citations": citations}
             yield {"type": "status", "step": "generating", "message": "Rédaction de la réponse..."}
         elif kind == "token":
@@ -326,7 +344,10 @@ async def chat_stream_v1(
     async def events() -> AsyncIterator[dict[str, str]]:
         run, tracked = with_tracking(service)
         try:
-            async for packet in translate(run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked):
+            packets = analytics_chat_hook(body.prompt) if body.mode != "doc" else None
+            if packets is None:
+                packets = translate(run.stream(body.prompt, body.mode, session_id=body.session_id), body.top_k, tracked)
+            async for packet in packets:
                 if await request.is_disconnected():  # bouton Stop : le navigateur a coupé, on arrête le LLM
                     logger.warning("Stop : client déconnecté, génération arrêtée (%s)", body.session_id)
                     break

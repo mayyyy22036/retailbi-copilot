@@ -12,10 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.services.analytics.forecast import (
     backtest,
+    forecast_model,
     holt_winters,
     moving_average,
     naive_last_week,
     series_mae,
+    winsorize,
 )
 
 
@@ -80,3 +82,23 @@ def test_backtest_needs_enough_history() -> None:
 def test_invalid_horizon() -> None:
     with pytest.raises(ValueError):
         holt_winters(np.ones(30), horizon=0)
+
+
+def test_winsorize_caps_isolated_spikes_only() -> None:
+    y = np.tile([100.0, 110, 120, 105, 130, 150, 90], 6)
+    spiky = y.copy()
+    spiky[30] = 1000.0
+    capped = winsorize(spiky)[0]
+    assert capped[30] < 250 and np.array_equal(np.delete(capped, 30), np.delete(y, 30))
+    counts = np.array([0, 1, 0, 2, 0, 0, 3, 1, 0, 0, 2, 0, 1, 0] * 3, dtype=float)
+    np.testing.assert_array_equal(winsorize(counts)[0], counts)  # petits volumes : rien n'est écrêté
+
+
+def test_model_beats_naive_when_history_has_promotion_spikes() -> None:
+    rng = np.random.default_rng(7)
+    t = np.arange(182)
+    base = 2500 * (1 + 0.12 * np.sin(2 * np.pi * t / 7)) * (1 + 0.15 * np.sin(2 * np.pi * t / 60))
+    spikes = np.where(rng.random((20, 182)) < 0.06, rng.uniform(1.5, 3, (20, 182)), 1.0)
+    report = backtest(rng.poisson(base * spikes).astype(float), horizon=7, folds=4)
+    assert report.beats_naive and report.wins_vs_naive_pct >= 70
+    assert forecast_model(np.ones(60), 7).forecast.shape == (1, 7)
