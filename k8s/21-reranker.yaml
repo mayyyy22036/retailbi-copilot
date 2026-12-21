@@ -1,0 +1,73 @@
+# Cross-Encoder bge-reranker-base (reranking Top-20 -> Top-5) servi par Text Embeddings Inference (Hugging Face, CPU) : Deployment + Service « reranker » (port 80)
+# Les poids sont téléchargés au premier démarrage dans un volume persistant (pas de re-téléchargement ensuite).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reranker-models
+  namespace: retailbi
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 3Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reranker
+  namespace: retailbi
+  labels: { app: reranker }
+spec:
+  selector: { app: reranker }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reranker
+  namespace: retailbi
+  labels: { app: reranker, app.kubernetes.io/part-of: retailbi-copilot }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate                        # volume ReadWriteOnce : un seul pod à la fois
+  selector:
+    matchLabels: { app: reranker }
+  template:
+    metadata:
+      labels: { app: reranker }
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: tei
+          image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
+          args: ["--model-id", "BAAI/bge-reranker-base", "--max-client-batch-size", "32", "--auto-truncate"]
+          ports:
+            - containerPort: 80
+          securityContext:
+            allowPrivilegeEscalation: false
+          # premier démarrage = téléchargement des poids : jusqu'à 15 min avant que les autres sondes prennent le relais
+          startupProbe:
+            httpGet: { path: /health, port: 80 }
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: { path: /health, port: 80 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 80 }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 2Gi }
+          volumeMounts:
+            - { name: models, mountPath: /data }
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: reranker-models

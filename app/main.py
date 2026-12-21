@@ -20,7 +20,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
 
@@ -49,6 +49,7 @@ class AppState:
         self.engine: Any = None
         self.service: CopilotService | None = None
         self._lock = asyncio.Lock()
+        self.warmup: asyncio.Task[CopilotService] | None = None  # chargement lancé par /ready (Kubernetes)
 
     async def get_service(self) -> CopilotService:
         async with self._lock:
@@ -89,7 +90,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-Admin-Token"],  # X-Admin-Token : vidage du cache depuis l'écran Réglages
+    # X-Admin-Token : vidage du cache depuis l'écran Réglages ; X-Session-Id : affinité de session (Ingress K8s)
+    allow_headers=["Content-Type", "X-Admin-Token", "X-Session-Id"],
 )
 
 
@@ -135,6 +137,23 @@ async def health() -> HealthResponse:
         rag_loaded=state.service is not None,
         llm_provider=os.getenv("LLM_PROVIDER", "mistral"),
     )
+
+
+@app.get("/ready", response_model=HealthResponse)
+async def ready(response: Response) -> HealthResponse:
+    """Sonde de disponibilité (readinessProbe Kubernetes, healthcheck Docker) : 200 seulement si PostgreSQL,
+    Qdrant ET le moteur RAG sont prêts, sinon 503 (le pod ne reçoit pas de trafic, sans être redémarré).
+    /health reste la sonde de vie (livenessProbe) : elle répond 200 tant que le processus tourne.
+    Si le moteur n'est pas chargé (préchargement raté, Qdrant pas encore prêt), /ready relance le chargement
+    en tâche de fond : le pod devient prêt de lui-même dès que ses dépendances répondent.
+    """
+    if state.service is None and (state.warmup is None or state.warmup.done()):
+        state.warmup = asyncio.create_task(state.get_service())
+        state.warmup.add_done_callback(lambda t: t.cancelled() or t.exception())  # évite « exception never retrieved »
+    report = await health()
+    if report.status != "ok" or not report.rag_loaded:
+        response.status_code = 503
+    return report
 
 
 @app.get("/schema")

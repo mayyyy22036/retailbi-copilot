@@ -1,0 +1,41 @@
+# Moindre privilège réseau : tout trafic ENTRANT est refusé dans le namespace, sauf ce qui est listé.
+# (Appliqué par les CNI qui gèrent NetworkPolicy : kindnet récent, Calico, Cilium. Docker Desktop les ignore.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: retailbi
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+# Données et modèles : joignables uniquement depuis l'API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: data-from-backend-only
+  namespace: retailbi
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app, operator: In, values: [db, qdrant, redis, embedder, reranker] }
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: backend } }
+---
+# API et frontend : joignables depuis le contrôleur Ingress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-ingress
+  namespace: retailbi
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app, operator: In, values: [backend, frontend] }
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress-nginx }

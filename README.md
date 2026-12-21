@@ -4,7 +4,7 @@ Assistant décisionnel pour la mode retail : on pose une question en français, 
 
 Projet fédérateur M2 AI-BD_BI, thème **BI Copilot** (Text-to-SQL assisté par RAG hybride).
 
-> Statut : **Séance 1 — cadrage terminé.** Le code arrive séance par séance (voir la feuille de route).
+> Statut : **Séance 7 — livraison.** Pile complète conteneurisée (`docker-compose.prod.yml`) et manifestes Kubernetes (`k8s/`). Guide : [GUIDE_S7.md](GUIDE_S7.md).
 
 ## Le problème
 
@@ -72,6 +72,19 @@ docker compose ps               # qdrant et db doivent être "healthy"
 
 Les ports ne sont publiés que sur `127.0.0.1`.
 
+### Production locale conteneurisée (séance 7)
+
+```bash
+docker compose -f docker-compose.prod.yml up --build -d
+docker compose -f docker-compose.prod.yml ps   # 7 services "Up (healthy)"
+```
+
+- Interface : http://localhost:3000 · Swagger : http://localhost:8000/docs · disponibilité : http://localhost:8000/ready
+- 7 services : `qdrant`, `db`, `redis`, `embedder` (bge-m3) et `reranker` (bge-reranker-base) servis par
+  Text Embeddings Inference, `backend` (image < 350 Mo, UID 10001, système de fichiers en lecture seule), `frontend`.
+- Kubernetes (option d'excellence) : `kubectl apply -k k8s/` (StatefulSets PostgreSQL et Qdrant, Deployments,
+  Services, Ingress SSE, HPA, PDB, NetworkPolicy). Pas à pas complet dans [GUIDE_S7.md](GUIDE_S7.md).
+
 ### Ingestion du corpus (séance 2)
 
 ```bash
@@ -92,7 +105,11 @@ Le script de démo (4 min) est dans `docs/demo_s2.md`.
 ```
 fashionbi-copilot/
 ├── README.md
-├── docker-compose.yml
+├── docker-compose.yml       # développement : Qdrant + PostgreSQL
+├── docker-compose.prod.yml  # production locale : 7 services (S7)
+├── Dockerfile.backend       # API, multi-stage, < 350 Mo, UID 10001 (S7)
+├── Dockerfile.frontend      # Next.js standalone, UID 10001 (S7)
+├── k8s/                     # manifestes Kubernetes + scripts (Secret, copie des données, charge)
 ├── .env.example            # modèle de variables (jamais de vrai secret)
 ├── .gitignore              # étanche : .env, données, caches
 ├── data/raw/               # README + échantillon (CSV complets locaux) + corpus/ (3 documents RAG)
@@ -100,7 +117,7 @@ fashionbi-copilot/
 ├── src/rag_core/           # chunking, embeddings, accès Qdrant
 ├── docs/                   # fiche de cadrage, backlog MoSCoW, choix de la base vectorielle, pitch
 ├── scripts/                # make_sample.py (S1) ; ingest.py, search_test.py, benchmark_chunking.py, check_dictionary.py (S2)
-├── backend/                # FastAPI (S4)
+├── app/                    # API FastAPI (S4-S7)
 ├── frontend/               # Next.js (S5)
 ├── tests/                  # Pytest (chunking, pipeline d'indexation)
 └── .github/workflows/      # CI (S6)
@@ -125,7 +142,7 @@ Les deux membres relisent mutuellement chaque *pull request*.
 | S4 | Backend | API FastAPI, streaming SSE, Text-to-SQL |
 | S5 | Frontend | Chat en streaming, Source Drawer |
 | S6 | Qualité | Tests, CI verte, couverture ≥ 80 % |
-| S7 | Livraison | Docker Compose de production, soutenance |
+| S7 | Livraison | Images multi-stage, Docker Compose de production, manifestes Kubernetes, soutenance |
 
 ## Conventions Git
 

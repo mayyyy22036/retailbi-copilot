@@ -88,13 +88,55 @@ class SentenceTransformerEmbedder:
         return vectors.tolist()
 
 
+class TeiEmbedder:
+    """Embeddings servis par Text Embeddings Inference (TEI, Hugging Face) : POST {url}/embed.
+
+    Utilisé en production (séance 7) : le modèle bge-m3 tourne dans son propre conteneur, l'image de l'API
+    n'embarque donc ni torch ni sentence-transformers (image < 350 Mo). TEI applique le même pooling (CLS) et
+    la même normalisation L2 que sentence-transformers : les vecteurs déjà indexés dans Qdrant restent valables.
+    """
+
+    def __init__(self, url: str, model_name: str = DEFAULT_MODEL, batch_size: int = 32,
+                 timeout: float = 60.0, transport: object | None = None) -> None:
+        import httpx
+
+        self.url = url.rstrip("/")
+        self.name = model_name
+        self.batch_size = batch_size  # TEI refuse par défaut plus de 32 textes par requête
+        self._client = httpx.Client(timeout=timeout, transport=transport)  # type: ignore[arg-type]
+        self._dimension: int | None = None
+
+    @property
+    def dimension(self) -> int:
+        if self._dimension is None:
+            self._dimension = len(self.encode(["dimension"])[0])
+        return self._dimension
+
+    def encode(self, texts: list[str]) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), self.batch_size):
+            batch = texts[start : start + self.batch_size]
+            resp = self._client.post(f"{self.url}/embed",
+                                     json={"inputs": batch, "normalize": True, "truncate": True})
+            resp.raise_for_status()
+            vectors.extend([float(v) for v in vec] for vec in resp.json())
+        if vectors and self._dimension is None:
+            self._dimension = len(vectors[0])
+        return vectors
+
+
 def load_embedder(spec: str | None = None) -> Embedder:
     """``spec`` : nom d'un modèle sentence-transformers, ``hash`` ou ``hash:<dimension>``.
 
     Sans argument, utilise la variable EMBEDDING_MODEL_NAME, sinon BAAI/bge-m3.
+    Si EMBEDDING_SERVICE_URL est défini (ex. http://embedder:80), le modèle est appelé par HTTP (TEI)
+    au lieu d'être chargé dans le processus.
     """
     spec = spec or os.getenv("EMBEDDING_MODEL_NAME") or DEFAULT_MODEL
     if spec.lower().startswith("hash"):
         _, _, dimension = spec.partition(":")
         return HashEmbedder(int(dimension) if dimension else 384)
+    service_url = os.getenv("EMBEDDING_SERVICE_URL", "").strip()
+    if service_url:
+        return TeiEmbedder(service_url, model_name=spec)
     return SentenceTransformerEmbedder(spec)

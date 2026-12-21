@@ -1,0 +1,124 @@
+# API FastAPI + SSE : Deployment (2 répliques minimum, HPA jusqu'à 6) + Service « backend »
+# Image locale retailbi-backend:slim (< 350 Mo, UID 10001) : voir GUIDE_S7.md pour la charger dans le cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: retailbi
+  labels: { app: backend }
+spec:
+  type: ClusterIP
+  selector: { app: backend }
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: retailbi
+  labels: { app: backend, app.kubernetes.io/part-of: retailbi-copilot }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # mise à jour sans coupure
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      terminationGracePeriodSeconds: 30   # laisse finir les flux SSE en cours (uvicorn --timeout-graceful-shutdown 20)
+      automountServiceAccountToken: false # l'API n'appelle pas l'API Kubernetes
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: retailbi-backend:slim
+          imagePullPolicy: IfNotPresent    # image construite localement, jamais tirée d'un registre
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - secretRef: { name: retailbi-secrets }
+            - configMapRef: { name: retailbi-config }   # en dernier : gagne sur le .env
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          # Démarrage (chargement du moteur RAG + index BM25) : /health répond dès que uvicorn écoute
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          # Vie : le processus répond (redémarrage du conteneur sinon)
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Disponibilité : PostgreSQL + Qdrant + moteur RAG prêts, sinon retiré du Service (pas redémarré)
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:                       # laisse le temps au Service de retirer le pod avant l'arrêt
+              exec: { command: ["sleep", "5"] }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }   # base du calcul HPA (70 % de 250m)
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: logs, mountPath: /srv/logs }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
+---
+# Autoscaling horizontal : 2 à 6 pods selon le CPU (metrics-server requis)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend
+  namespace: retailbi
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Pods, value: 2, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 120      # évite le yo-yo après un pic
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+# Pendant une maintenance du nœud (drain), au moins 1 pod API reste en service
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: backend
+  namespace: retailbi
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: backend }

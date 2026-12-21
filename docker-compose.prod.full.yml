@@ -1,0 +1,36 @@
+# ==============================================================================
+# REPLI (séance 7) : si les conteneurs Text Embeddings Inference ne démarrent pas sur le PC de démo,
+# l'API charge bge-m3 et le reranker elle-même (image « full », torch CPU, ~1,5 Go), comme en développement.
+#   docker compose -f docker-compose.prod.yml -f docker-compose.prod.full.yml up --build -d
+# embedder et reranker sont alors désactivés (profil « tei » jamais activé).
+# ==============================================================================
+services:
+  embedder:
+    profiles: ["tei"]
+  reranker:
+    profiles: ["tei"]
+
+  backend:
+    build:
+      target: runtime-full
+    image: retailbi-backend:full
+    environment:
+      EMBEDDING_SERVICE_URL: ""
+      RERANKER_SERVICE_URL: ""
+      RERANKER_QUANTIZE: "1"
+    volumes:
+      - hf_models:/models           # poids téléchargés au premier démarrage (HF_HOME=/models)
+    read_only: false                # torch et transformers écrivent des caches à l'exécution
+    mem_limit: 6g
+    depends_on: !override
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      start_period: 900s
+
+volumes:
+  hf_models:

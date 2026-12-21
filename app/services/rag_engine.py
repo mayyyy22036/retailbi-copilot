@@ -247,9 +247,47 @@ class OverlapReranker:
         return out
 
 
+class TeiReranker:
+    """Cross-Encoder servi par Text Embeddings Inference (TEI) : POST {url}/rerank.
+
+    Même modèle (bge-reranker-base) et même échelle de score que CrossEncoder.predict (sigmoïde du logit),
+    donc la calibration de confiance (data/confidence_calibration.json) reste valable.
+    """
+
+    def __init__(self, url: str, model_name: str = DEFAULT_RERANKER, timeout: float = 60.0,
+                 transport: Any = None) -> None:
+        import httpx
+
+        self.url = url.rstrip("/")
+        self.name = f"{model_name} (TEI)"
+        self._client = httpx.Client(timeout=timeout, transport=transport)
+
+    def predict(self, pairs: list[tuple[str, str]]) -> list[float]:
+        scores = [0.0] * len(pairs)
+        by_query: dict[str, list[int]] = {}
+        for i, (query, _) in enumerate(pairs):
+            by_query.setdefault(query, []).append(i)
+        for query, all_indices in by_query.items():
+            for start in range(0, len(all_indices), 32):  # TEI refuse par défaut plus de 32 textes par requête
+                indices = all_indices[start : start + 32]
+                resp = self._client.post(f"{self.url}/rerank", json={
+                    "query": query, "texts": [pairs[i][1] for i in indices], "raw_scores": False, "truncate": True,
+                })
+                resp.raise_for_status()
+                for item in resp.json():  # TEI renvoie les passages triés par score : on remet l'ordre d'origine
+                    scores[indices[int(item["index"])]] = float(item["score"])
+        return scores
+
+
 def load_reranker(spec: str | None = None) -> Reranker:
+    """RERANKER_SERVICE_URL défini (ex. http://reranker:80) : reranker appelé par HTTP (TEI), sinon chargé ici."""
     spec = spec or os.getenv("RERANKER_MODEL_NAME") or DEFAULT_RERANKER
-    return OverlapReranker() if spec == "overlap" else CrossEncoderReranker(spec)
+    if spec == "overlap":
+        return OverlapReranker()
+    service_url = os.getenv("RERANKER_SERVICE_URL", "").strip()
+    if service_url:
+        return TeiReranker(service_url, model_name=spec)
+    return CrossEncoderReranker(spec)
 
 
 # --------------------------------------------------------------------------- #

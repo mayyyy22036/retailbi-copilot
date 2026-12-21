@@ -1,0 +1,4 @@
+# Image « full » (cible Docker runtime-full) : modèles chargés DANS le processus de l'API, comme en développement.
+# Solution de repli si les conteneurs TEI ne démarrent pas. torch CPU est installé à part (voir Dockerfile.backend).
+-r requirements-backend.txt
+sentence-transformers>=2.7,<6

@@ -1,0 +1,23 @@
+# Configuration NON secrète. Les secrets (mots de passe, clés LLM) sont dans le Secret « retailbi-secrets »,
+# créé depuis .env par :  python k8s/make_secret.py | kubectl apply -f -
+# Les deux sont injectés dans l'API (envFrom) ; en cas de doublon, cette ConfigMap gagne (dernière source) :
+# les adresses 127.0.0.1 du .env sont remplacées par les noms de Services du cluster.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: retailbi-config
+  namespace: retailbi
+data:
+  POSTGRES_HOST: "db"
+  POSTGRES_PORT: "5432"
+  QDRANT_HOST: "qdrant"
+  QDRANT_PORT: "6333"
+  QDRANT_URL: "http://qdrant:6333"
+  REDIS_URL: "redis://redis:6379/0"
+  EMBEDDING_SERVICE_URL: "http://embedder"
+  RERANKER_SERVICE_URL: "http://reranker"
+  CORS_ORIGINS: "http://retailbi.localhost"
+  PRELOAD_RAG: "1"
+  TRACE_FILE: "/srv/logs/traces.jsonl"
+  LANGFUSE_HOST: ""            # tracing Langfuse coupé dans le cluster (traces JSONL gardées)
+  WEB_CONCURRENCY: "1"         # 1 worker par pod : c'est le HPA qui ajoute des pods

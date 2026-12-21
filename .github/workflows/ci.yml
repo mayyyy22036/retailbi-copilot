@@ -106,3 +106,32 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+
+  images:
+    name: 6. Images Docker (multi-stage, < 350 Mo, rootless)
+    needs: [tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image API (cible slim) et l'image frontend
+        run: |
+          docker build -f Dockerfile.backend -t retailbi-backend:slim .
+          docker build -f Dockerfile.frontend -t retailbi-frontend:ci .
+      - name: Taille < 350 Mo et utilisateur 10001
+        run: |
+          for img in retailbi-backend:slim retailbi-frontend:ci; do
+            size=$(docker image inspect "$img" --format '{{.Size}}')
+            uid=$(docker run --rm --entrypoint id "$img" -u)
+            echo "$img : $((size / 1000000)) Mo, UID $uid" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$size" -lt 350000000 || { echo "::error::$img dépasse 350 Mo"; exit 1; }
+            test "$uid" = "10001" || { echo "::error::$img ne tourne pas en UID 10001"; exit 1; }
+          done
+      - name: L'API démarre et importe toutes ses dépendances (sans torch)
+        run: |
+          docker run --rm --entrypoint python retailbi-backend:slim -c \
+            "import app.main, app.services.rag_engine, redis.asyncio; import importlib.util as u; assert u.find_spec('torch') is None; print('ok')"
+      - name: Manifestes Kubernetes valides (kubeconform, schémas stricts)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          kubectl kustomize k8s > rendered.yaml
+          ./kubeconform -strict -summary rendered.yaml
