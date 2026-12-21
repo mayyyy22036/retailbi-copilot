@@ -73,8 +73,29 @@ export type ServerPacket =
       answer_kind: "sql" | "doc";
       average_confidence: number | null;
       timings: Record<string, number>;
+      /** Réponse reprise du cache (exact ou sémantique), sinon absent. */
+      cache?: CacheInfo;
+      /** Jetons et coût ESTIMÉS par l'API (US-09). */
+      usage?: UsageInfo;
+      trace_id?: string;
     }
   | { type: "error"; stage: string; message: string };
+
+export interface CacheInfo {
+  hit: boolean;
+  kind?: "exact" | "semantic";
+  similarity?: number;
+  matchedQuestion?: string;
+  ageS?: number;
+}
+
+export interface UsageInfo {
+  inputTokens: number;
+  outputTokens: number;
+  estimated: boolean;
+  costUsd: number;
+  model?: string | null;
+}
 
 export type MessageStatus = "streaming" | "done" | "stopped" | "error";
 
@@ -91,10 +112,15 @@ export interface Telemetry {
   retrievalTimings?: Record<string, number>;
   tokenCount: number;
   averageConfidence?: number | null;
+  cache?: CacheInfo;
+  usage?: UsageInfo;
+  traceId?: string;
 }
 
 export interface ChatMessage {
   id: string;
+  /** Heure d'envoi (ms depuis l'époque), pour l'historique de la session. */
+  createdAt?: number;
   role: "user" | "assistant";
   content: string;
   status?: MessageStatus;

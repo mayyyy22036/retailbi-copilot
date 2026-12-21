@@ -56,7 +56,11 @@ export interface UseChatStream {
   clear: () => void;
 }
 
-export function useChatStream(endpoint: string = CHAT_STREAM_URL, sessionId: string = "default-session"): UseChatStream {
+export function useChatStream(
+  endpoint: string = CHAT_STREAM_URL,
+  sessionId: string = "default-session",
+  topK: number = 5,
+): UseChatStream {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streamState, setStreamState] = useState<StreamState>({ status: "idle", statusMessage: "" });
   const [selectedCitation, setSelectedCitation] = useState<ChunkCitation | null>(null);
@@ -128,8 +132,16 @@ export function useChatStream(endpoint: string = CHAT_STREAM_URL, sessionId: str
       const assistantId = newId("asst");
       setMessages((prev) => [
         ...prev,
-        { id: newId("user"), role: "user", content: prompt },
-        { id: assistantId, role: "assistant", content: "", status: "streaming", citations: [], telemetry: { tokenCount: 0 } },
+        { id: newId("user"), role: "user", content: prompt, createdAt: Date.now() },
+        {
+          id: assistantId,
+          role: "assistant",
+          content: "",
+          status: "streaming",
+          citations: [],
+          telemetry: { tokenCount: 0 },
+          createdAt: Date.now(),
+        },
       ]);
       setStreamState({ status: "searching", statusMessage: "Connexion à l'API..." });
 
@@ -191,6 +203,9 @@ export function useChatStream(endpoint: string = CHAT_STREAM_URL, sessionId: str
               stageTimings: packet.timings,
               averageConfidence: packet.average_confidence,
               tokenCount: tokenCountRef.current,
+              ...(packet.cache ? { cache: packet.cache } : {}),
+              ...(packet.usage ? { usage: packet.usage } : {}),
+              ...(packet.trace_id ? { traceId: packet.trace_id } : {}),
             });
             setStreamState({ status: "done", statusMessage: "Réponse terminée." });
             break;
@@ -208,7 +223,7 @@ export function useChatStream(endpoint: string = CHAT_STREAM_URL, sessionId: str
         await fetchEventSource(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: EventStreamContentType },
-          body: JSON.stringify({ prompt, session_id: sessionId, top_k: 5 }),
+          body: JSON.stringify({ prompt, session_id: sessionId, top_k: topK }),
           signal: controller.signal,
           openWhenHidden: true,
           async onopen(response) {
@@ -248,7 +263,7 @@ export function useChatStream(endpoint: string = CHAT_STREAM_URL, sessionId: str
         if (activeIdRef.current === assistantId) activeIdRef.current = null;
       }
     },
-    [endpoint, sessionId, flush, scheduleFlush, patchMessage, patchTelemetry],
+    [endpoint, sessionId, topK, flush, scheduleFlush, patchMessage, patchTelemetry],
   );
 
   const retryLast = useCallback(() => {

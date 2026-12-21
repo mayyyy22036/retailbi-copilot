@@ -7,10 +7,85 @@ body {
   height: 100%;
 }
 
+body {
+  @apply bg-bg font-sans text-sm text-fg antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+* {
+  scrollbar-color: #243049 transparent;
+  scrollbar-width: thin;
+}
+
+::placeholder {
+  color: #7c88a0;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-panel border border-line bg-panel;
+  }
+  .panel-head {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-[18px] py-3.5;
+  }
+  .panel-title {
+    @apply text-[14px] font-semibold text-fg;
+  }
+  .eyebrow {
+    @apply text-[10.5px] font-semibold uppercase tracking-[.08em] text-mute;
+  }
+  .btn {
+    @apply inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-ctl border border-line-strong bg-[#0F1729] px-3 text-[13px] font-medium text-fg transition-colors hover:border-line-hover hover:bg-[#141F36] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-white hover:border-brand-hover hover:bg-brand-hover;
+  }
+  .btn-ai {
+    @apply border-ai-line bg-ai-bg text-ai-fg hover:border-[#5646A0] hover:bg-ai-hover;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-fg-3 hover:border-line hover:bg-hover hover:text-fg;
+  }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-ctl border border-transparent text-fg-3 transition-colors hover:border-line hover:bg-hover hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-40;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-chip px-2 py-0.5 text-[11px] font-medium;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .skeleton {
+    @apply animate-shimmer rounded-chip;
+    background: linear-gradient(90deg, #111a2b 0, #1a2540 40%, #111a2b 80%);
+    background-size: 300% 100%;
+  }
+  .data-table {
+    @apply w-full border-separate border-spacing-0 text-[12.5px];
+  }
+  /* :where() garde la spécificité d'une seule classe : les utilitaires (text-right, font-normal...) gagnent. */
+  .data-table :where(th, td) {
+    @apply border-b border-line-soft px-3.5 py-2 text-left align-middle font-medium;
+  }
+  .data-table :where(thead th) {
+    @apply bg-sunk text-[11px] text-mute;
+  }
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-[#0F1829];
+  }
+  .data-table :where(tbody tr:last-child td, tbody tr:last-child th) {
+    @apply border-b-0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse,
   .animate-spin,
-  .animate-slide-in {
-    animation: none;
+  .animate-slide-in,
+  .animate-rise,
+  .animate-shimmer,
+  .animate-dot,
+  .animate-flow {
+    animation: none !important;
   }
 }

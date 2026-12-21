@@ -1,4 +1,4 @@
-import type { ChunkCitation, JsonValue, ServerPacket, StreamStep } from "./types";
+import type { CacheInfo, ChunkCitation, JsonValue, ServerPacket, StreamStep, UsageInfo } from "./types";
 
 const STEPS: readonly StreamStep[] = ["searching", "reranking", "sql", "generating"];
 
@@ -15,6 +15,35 @@ function isCitation(value: unknown): value is ChunkCitation {
     (value.score === null || typeof value.score === "number") &&
     isRecord(value.metadata)
   );
+}
+
+function stringRecord(value: unknown): Record<string, string> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter((e): e is [string, string] => typeof e[1] === "string"));
+}
+
+/** Champ `cache` du paquet done (fil observabilité) : seulement s'il s'agit d'un hit. */
+export function parseCache(value: unknown): CacheInfo | undefined {
+  if (!isRecord(value) || value.hit !== true) return undefined;
+  return {
+    hit: true,
+    ...(value.kind === "exact" || value.kind === "semantic" ? { kind: value.kind } : {}),
+    ...(typeof value.similarity === "number" ? { similarity: value.similarity } : {}),
+    ...(typeof value.matched_question === "string" ? { matchedQuestion: value.matched_question } : {}),
+    ...(typeof value.age_s === "number" ? { ageS: value.age_s } : {}),
+  };
+}
+
+export function parseUsage(value: unknown): UsageInfo | undefined {
+  if (!isRecord(value)) return undefined;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return {
+    inputTokens: n(value.input_tokens),
+    outputTokens: n(value.output_tokens),
+    estimated: value.estimated !== false,
+    costUsd: n(value.cost_usd),
+    model: typeof value.model === "string" ? value.model : null,
+  };
 }
 
 /**
@@ -57,6 +86,8 @@ export function parsePacket(raw: string): ServerPacket | null {
             rows: data.rows as JsonValue[][],
             row_count: typeof data.row_count === "number" ? data.row_count : data.rows.length,
             synthetic: data.synthetic === true,
+            labels: stringRecord(data.labels),
+            truncated: data.truncated === true,
           }
         : null;
     case "token":
@@ -69,6 +100,9 @@ export function parsePacket(raw: string): ServerPacket | null {
         answer_kind: data.answer_kind === "sql" ? "sql" : "doc",
         average_confidence: typeof data.average_confidence === "number" ? data.average_confidence : null,
         timings: isRecord(data.timings) ? (data.timings as Record<string, number>) : {},
+        ...(parseCache(data.cache) ? { cache: parseCache(data.cache) } : {}),
+        ...(parseUsage(data.usage) ? { usage: parseUsage(data.usage) } : {}),
+        ...(typeof data.trace_id === "string" ? { trace_id: data.trace_id } : {}),
       };
     case "error":
       return {

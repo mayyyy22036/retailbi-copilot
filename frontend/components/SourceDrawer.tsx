@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Volet latéral (slide-over) d'inspection d'une source : extrait exact envoyé au LLM, chunk retenu,
- * score Cross-Encoder normalisé, scores bruts de chaque étape ; pour le SQL : requête et résultat.
+ * Volet latéral d'inspection d'une source : extrait exact envoyé au modèle, passage retrouvé, score de pertinence
+ * et scores bruts de chaque étape de la recherche ; pour une réponse chiffrée : requête validée et résultat.
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Check, CheckCircle2, Copy, Database, FileText, X } from "lucide-react";
+import { Check, Copy, Database, FileText, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { confidenceLevel } from "@/lib/citations";
@@ -15,17 +15,18 @@ import type { ChunkCitation } from "@/lib/types";
 
 import { SqlChart } from "./SqlChart";
 import { SqlResultPanel } from "./SqlResultPanel";
+import { Chip } from "./ui/primitives";
 
-const LEVEL = {
-  high: { label: "Élevée", bar: "bg-emerald-500", badge: "border-emerald-300 bg-emerald-100 text-emerald-800" },
-  medium: { label: "Moyenne", bar: "bg-amber-500", badge: "border-amber-300 bg-amber-100 text-amber-800" },
-  low: { label: "Faible", bar: "bg-rose-500", badge: "border-rose-300 bg-rose-100 text-rose-800" },
+export const LEVEL = {
+  high: { label: "Élevée", bar: "bg-ok", tone: "ok" },
+  medium: { label: "Moyenne", bar: "bg-warn", tone: "warn" },
+  low: { label: "Faible", bar: "bg-bad", tone: "bad" },
 } as const;
 
 const SCORE_NAMES: Record<string, string> = {
   cross: "Cross-Encoder brut (bge-reranker-base)",
-  cosine: "Cosinus dense (bge-m3)",
-  bm25: "BM25",
+  cosine: "Similarité dense (bge-m3)",
+  bm25: "BM25 (mots-clés)",
   rrf: "Fusion RRF",
 };
 
@@ -35,9 +36,9 @@ interface SourceDrawerProps {
 }
 
 function referenceText(c: ChunkCitation): string {
-  if (c.metadata.kind === "sql") return `RetailBI-Copilot · requête SQL (lecture seule)\n${c.content_snippet}`;
+  if (c.metadata.kind === "sql") return `Retail Intelligence · requête SQL (lecture seule)\n${c.content_snippet}`;
   const section = c.metadata.section ? ` · section « ${c.metadata.section} »` : "";
-  return `[${c.index}] ${c.document_id}${section} · chunk ${c.chunk_id} · score Cross-Encoder ${fmtPercent(c.score)}`;
+  return `[${c.index}] ${c.document_id}${section} · passage ${c.chunk_id} · pertinence ${fmtPercent(c.score)}`;
 }
 
 export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
@@ -71,57 +72,46 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <button
-        type="button"
-        aria-label="Fermer le volet"
-        onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-slate-900/40 backdrop-blur-[2px]"
-      />
-      <aside className="absolute inset-y-0 right-0 flex w-full max-w-lg animate-slide-in flex-col bg-white shadow-2xl">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
-          <div className="flex items-center gap-2">
-            {isSql ? (
-              <Database className="h-5 w-5 text-indigo-600" aria-hidden />
-            ) : (
-              <FileText className="h-5 w-5 text-blue-600" aria-hidden />
-            )}
-            <h2 id="drawer-title" className="text-base font-semibold">
-              {isSql ? "Preuve chiffrée : requête exécutée" : `Preuve documentaire [${citation.index}]`}
-            </h2>
+      <button type="button" aria-label="Fermer le volet" onClick={onClose} className="absolute inset-0 h-full w-full cursor-default bg-[#03060C]/70 backdrop-blur-[2px]" />
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-xl animate-slide-in flex-col border-l border-line bg-panel shadow-pop">
+        <header className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className={cn("flex h-7 w-7 items-center justify-center rounded-ctl", isSql ? "bg-cyan-bg text-cyan-fg" : "bg-brand-soft text-brand-fg")}>
+              {isSql ? <Database className="h-4 w-4" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
+            </span>
+            <div className="min-w-0">
+              <p className="eyebrow">{isSql ? "Preuve chiffrée" : `Source ${citation.index}`}</p>
+              <h2 id="drawer-title" className="truncate text-[15px] font-semibold text-fg">
+                {isSql ? "Requête exécutée sur la base" : citation.document_id}
+              </h2>
+            </div>
           </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer"
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          >
-            <X className="h-5 w-5" />
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer" className="icon-btn">
+            <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="flex-1 space-y-6 overflow-y-auto p-6">
+        <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {meta.kind === "document" && (
             <>
-              <section className="space-y-3 rounded-xl border border-slate-200 p-4 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <section className="space-y-3 rounded-panel border border-line bg-sunk p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="eyebrow">
                     {meta.score_kind === "cosinus"
-                      ? "Pertinence (cosinus, pas de reranker)"
+                      ? "Pertinence (similarité, sans reranker)"
                       : meta.score_kind === "cross-encoder-calibre"
-                        ? "Pertinence Cross-Encoder (calibrée sur le golden)"
-                        : "Pertinence Cross-Encoder (score brut)"}
+                        ? "Pertinence (calibrée sur le jeu de référence)"
+                        : "Pertinence (score du reranker)"}
                   </span>
                   {level && (
-                    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold", level.badge)}>
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                    <Chip tone={level.tone} className="num">
                       {fmtPercent(citation.score)} · {level.label}
-                    </span>
+                    </Chip>
                   )}
                 </div>
                 {citation.score !== null && level && (
                   <div
-                    className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[#141D30]"
                     role="meter"
                     aria-valuemin={0}
                     aria-valuemax={100}
@@ -131,36 +121,34 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
                     <div className={cn("h-full rounded-full", level.bar)} style={{ width: `${Math.max(2, citation.score * 100)}%` }} />
                   </div>
                 )}
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                  <dt className="text-slate-500">Document</dt>
-                  <dd className="break-all font-semibold text-slate-800">{citation.document_id}</dd>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+                  <dt className="text-mute">Document</dt>
+                  <dd className="break-all font-medium text-fg">{citation.document_id}</dd>
                   {meta.section && (
                     <>
-                      <dt className="text-slate-500">Section</dt>
-                      <dd className="font-semibold text-slate-800">{meta.section}</dd>
+                      <dt className="text-mute">Section</dt>
+                      <dd className="font-medium text-fg">{meta.section}</dd>
                     </>
                   )}
-                  <dt className="text-slate-500">Chunk</dt>
-                  <dd className="break-all font-mono text-slate-700">{citation.chunk_id}</dd>
+                  <dt className="text-mute">Passage</dt>
+                  <dd className="break-all font-mono text-fg-3">{citation.chunk_id}</dd>
                   {meta.parent_id && (
                     <>
-                      <dt className="text-slate-500">Section parente</dt>
-                      <dd className="break-all font-mono text-slate-700">{meta.parent_id}</dd>
+                      <dt className="text-mute">Section parente</dt>
+                      <dd className="break-all font-mono text-fg-3">{meta.parent_id}</dd>
                     </>
                   )}
                 </dl>
                 {meta.raw_scores && Object.keys(meta.raw_scores).length > 0 && (
-                  <table className="w-full border-t border-slate-100 pt-2 text-xs">
-                    <caption className="pt-2 text-left text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                      Scores bruts par étape
-                    </caption>
+                  <table className="w-full text-xs">
+                    <caption className="eyebrow pb-1.5 pt-2 text-left">Scores bruts par étape</caption>
                     <tbody>
                       {Object.entries(meta.raw_scores).map(([name, value]) => (
-                        <tr key={name}>
-                          <th scope="row" className="py-0.5 pr-3 text-left font-normal text-slate-500">
+                        <tr key={name} className="border-t border-line-soft">
+                          <th scope="row" className="py-1 pr-3 text-left font-normal text-fg-3">
                             {SCORE_NAMES[name] ?? name}
                           </th>
-                          <td className="py-0.5 text-right font-mono text-slate-800">{value.toFixed(4)}</td>
+                          <td className="num py-1 text-right text-fg">{value.toFixed(4)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -170,18 +158,16 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
 
               {meta.chunk_content && (
                 <section className="space-y-2">
-                  <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">Chunk retrouvé (indexé dans Qdrant)</h3>
-                  <p className="whitespace-pre-wrap rounded-xl border border-blue-200 bg-blue-50 p-3 font-mono text-xs leading-relaxed text-slate-800">
+                  <h3 className="eyebrow">Passage retrouvé dans l&apos;index</h3>
+                  <p className="whitespace-pre-wrap rounded-panel border border-brand/30 bg-brand-soft/40 p-3.5 text-[12.5px] leading-relaxed text-fg-2">
                     {meta.chunk_content}
                   </p>
                 </section>
               )}
 
               <section className="space-y-2">
-                <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                  Extrait [{citation.index}] envoyé au LLM (section parente)
-                </h3>
-                <p className="select-text whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
+                <h3 className="eyebrow">Extrait [{citation.index}] transmis au modèle</h3>
+                <p className="select-text whitespace-pre-wrap rounded-panel border border-line bg-code p-4 font-mono text-xs leading-relaxed text-fg-2">
                   {citation.content_snippet}
                 </p>
               </section>
@@ -189,10 +175,10 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
           )}
 
           {meta.kind === "sql" && (
-            <section className="space-y-3">
-              <p className="text-xs text-slate-600">
-                Requête écrite par le moteur d&apos;analyse (ou par le LLM), validée (SELECT seul, liste blanche, LIMIT) puis exécutée avec le rôle
-                PostgreSQL en lecture seule <span className="font-mono">retailbi_reader</span>.
+            <section className="space-y-4">
+              <p className="text-[12.5px] leading-relaxed text-fg-3">
+                Requête écrite par le moteur d&apos;analyse, validée (lecture seule, tables autorisées, limite de lignes) puis exécutée avec
+                un rôle PostgreSQL qui ne peut rien modifier.
               </p>
               <SqlChart columns={meta.columns} rows={meta.rows} synthetic={meta.synthetic} labels={meta.labels} />
               <SqlResultPanel
@@ -209,20 +195,12 @@ export function SourceDrawer({ citation, onClose }: SourceDrawerProps) {
           )}
         </div>
 
-        <footer className="flex gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
-          <button
-            type="button"
-            onClick={() => void copy()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          >
+        <footer className="flex gap-3 border-t border-line px-6 py-4">
+          <button type="button" onClick={() => void copy()} className="btn btn-primary flex-1 justify-center">
             {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
             {copied ? "Référence copiée" : "Copier la référence"}
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
-          >
+          <button type="button" onClick={onClose} className="btn">
             Fermer
           </button>
         </footer>

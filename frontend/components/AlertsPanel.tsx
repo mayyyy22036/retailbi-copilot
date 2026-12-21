@@ -5,7 +5,7 @@
  * Le seuil (jours) se règle ici ; « Expliquer » envoie la question au chat, qui répond en streaming avec la
  * requête SQL, les chiffres, la prévision et les sources (US-22). Le stock est SYNTHÉTIQUE : c'est affiché.
  *
- * Intégration (ChatWindow.tsx) :  <AlertsPanel onExplain={sendMessage} disabled={isBusy} />
+ * Branché dans Analytics Lab (ancre #alertes) : « Expliquer » ouvre le Copilote avec la question.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -22,9 +22,9 @@ import {
 } from "@/lib/analytics";
 
 const LEVEL_STYLE: Record<AlertLevel, { label: string; className: string }> = {
-  rupture: { label: "Rupture", className: "bg-rose-100 text-rose-800 ring-rose-200" },
-  critique: { label: "Critique", className: "bg-orange-100 text-orange-800 ring-orange-200" },
-  alerte: { label: "Alerte", className: "bg-amber-50 text-amber-800 ring-amber-200" },
+  rupture: { label: "Rupture", className: "bg-bad-bg text-bad-fg" },
+  critique: { label: "Critique", className: "bg-warn-bg text-warn-fg" },
+  alerte: { label: "Alerte", className: "bg-[#121A2B] text-fg-2" },
 };
 const THRESHOLDS = [3, 7, 14, 21];
 
@@ -59,23 +59,23 @@ export function AlertsPanel({ onExplain, disabled = false, defaultThreshold = 7 
   }, [threshold, reloadKey]);
 
   return (
-    <section aria-labelledby="alerts-title" className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
-        <AlertTriangle className="h-4 w-4 text-orange-500" aria-hidden />
-        <h2 id="alerts-title" className="text-sm font-semibold text-slate-800">
+    <section id="alertes" aria-labelledby="alerts-title" className="panel min-w-0 scroll-mt-20">
+      <header className="panel-head justify-start">
+        <AlertTriangle className="h-4 w-4 text-warn-fg" aria-hidden />
+        <h2 id="alerts-title" className="panel-title">
           Alertes de rupture
         </h2>
         {data && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+          <span className="chip num bg-[#121A2B] text-fg-3">
             {data.alert_count} / {data.tracked_articles} articles
           </span>
         )}
-        <label className="ml-auto flex items-center gap-1 text-xs text-slate-500">
+        <label className="ml-auto flex items-center gap-1.5 text-xs text-mute">
           Seuil
           <select
             value={threshold}
             onChange={(e) => setThreshold(Number(e.target.value))}
-            className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs text-slate-700"
+            className="h-7 rounded-ctl border border-line-strong bg-sunk px-1.5 text-xs text-fg"
           >
             {THRESHOLDS.map((t) => (
               <option key={t} value={t}>
@@ -87,61 +87,61 @@ export function AlertsPanel({ onExplain, disabled = false, defaultThreshold = 7 
         <button
           type="button"
           onClick={reload}
-          className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+          className="icon-btn h-7 w-7"
           aria-label="Actualiser les alertes"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         </button>
       </header>
 
-      {error && <p className="px-4 py-3 text-sm text-rose-700">Alertes indisponibles ({error}).</p>}
+      {error && <p role="alert" className="px-[18px] py-3 text-sm text-bad-fg">Alertes indisponibles ({error}).</p>}
       {!error && data && data.alerts.length === 0 && (
-        <p className="px-4 py-3 text-sm text-slate-500">Aucun article sous {threshold} jours de couverture.</p>
+        <p className="px-[18px] py-3 text-sm text-mute">Aucun article sous {threshold} jours de couverture.</p>
       )}
 
       {data && data.alerts.length > 0 && (
-        <div className="max-h-80 overflow-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <div className="max-h-96 overflow-auto">
+          <table className="data-table min-w-[640px]">
+            <thead className="sticky top-0">
               <tr>
-                <th className="px-4 py-2 font-medium">Article</th>
-                <th className="px-2 py-2 font-medium">Niveau</th>
-                <th className="px-2 py-2 text-right font-medium">Stock</th>
-                <th className="px-2 py-2 text-right font-medium">Ventes prévues</th>
-                <th className="px-2 py-2 text-right font-medium">Couverture</th>
-                <th className="px-4 py-2" />
+                <th scope="col">Article</th>
+                <th scope="col">Niveau</th>
+                <th scope="col" className="text-right">Stock simulé</th>
+                <th scope="col" className="text-right">Ventes prévues</th>
+                <th scope="col" className="text-right">Couverture</th>
+                <th scope="col"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {data.alerts.map((alert) => (
-                <tr key={alert.article_id} className="hover:bg-slate-50">
-                  <td className="px-4 py-2">
-                    <div className="font-medium text-slate-800">{alert.name}</div>
-                    <div className="text-xs text-slate-500">
+                <tr key={alert.article_id}>
+                  <td>
+                    <div className="font-medium text-fg">{alert.name}</div>
+                    <div className="text-xs font-normal text-mute">
                       {alert.article_id} · {alert.category} · {alert.colour}
                     </div>
                   </td>
-                  <td className="px-2 py-2">
+                  <td>
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-medium ring-1",
+                        "chip",
                         LEVEL_STYLE[alert.level].className,
                       )}
                     >
                       {LEVEL_STYLE[alert.level].label}
                     </span>
                   </td>
-                  <td className="px-2 py-2 text-right tabular-nums">{alert.stock_estimated}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{formatDaily(alert.forecast_daily)}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">
+                  <td className="num text-right text-fg">{alert.stock_estimated}</td>
+                  <td className="num text-right text-fg">{formatDaily(alert.forecast_daily)}</td>
+                  <td className="num text-right text-fg">
                     {alert.level === "rupture" ? "0 j" : formatDays(alert.coverage_days)}
                   </td>
-                  <td className="px-4 py-2 text-right">
+                  <td className="text-right">
                     <button
                       type="button"
                       disabled={disabled}
                       onClick={() => onExplain(explainPrompt(alert))}
-                      className="rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                      className="btn btn-ai h-7 text-xs"
                     >
                       Expliquer
                     </button>
@@ -154,8 +154,8 @@ export function AlertsPanel({ onExplain, disabled = false, defaultThreshold = 7 
       )}
 
       {data && (
-        <footer className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
-          Données au {data.reference_date} · stock <strong>synthétique</strong> (généré, H&amp;M ne publie pas de stock)
+        <footer className="border-t border-line-soft px-[18px] py-2.5 text-xs text-mute">
+          Données au {data.reference_date} · stock <strong className="font-semibold text-warn-fg">synthétique</strong> (généré, H&amp;M ne publie pas de stock)
           · la décision de réapprovisionner reste humaine.
         </footer>
       )}
