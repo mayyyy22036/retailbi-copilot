@@ -1,0 +1,226 @@
+# ==============================================================================
+# Docker Compose de PRODUCTION LOCALE — RetailBI-Copilot (séance 7)
+#   docker compose -f docker-compose.prod.yml up --build -d
+#   docker compose -f docker-compose.prod.yml ps         -> tous les services « Up (healthy) »
+#
+# 7 services sur un réseau interne :
+#   qdrant, db (PostgreSQL 16), redis (cache sémantique)       : données
+#   embedder (bge-m3), reranker (bge-reranker-base)            : modèles servis par Text Embeddings Inference
+#   backend (FastAPI + SSE, image < 350 Mo, UID 10001)         : http://localhost:8000/docs
+#   frontend (Next.js standalone, UID 10001)                   : http://localhost:3000
+#
+# Même nom de projet (« fashionbi ») et mêmes noms de volumes que docker-compose.yml : la base déjà chargée
+# (schéma en étoile, rôle lecture seule) et la collection Qdrant déjà ingérée sont RÉUTILISÉES telles quelles.
+# Secrets : uniquement dans .env (jamais commité). Aucun mot de passe en dur ici.
+# Ports publiés sur 127.0.0.1 seulement. PostgreSQL et Qdrant restent joignables depuis le PC pour les
+# scripts (ingest, eval_continu), comme avec le compose de développement.
+# ==============================================================================
+
+name: fashionbi
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  # ---------------------------------------------------------------- données
+  qdrant:
+    <<: *hardening
+    image: qdrant/qdrant:v1.9.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QDRANT_REST_PORT:-6333}:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      QDRANT__LOG_LEVEL: INFO
+    networks: [backend-net]
+    healthcheck:
+      # l'image Qdrant n'a ni curl ni wget : requête HTTP brute via bash
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && echo -e \"GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && cat <&3 | grep -q \"200 OK\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db:
+    <<: *hardening
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Définir POSTGRES_USER dans le fichier .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans le fichier .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Définir POSTGRES_DB dans le fichier .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [backend-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    <<: *hardening
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # cache = données jetables : pas de persistance, éviction LRU au-delà de 256 Mo
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [backend-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------- modèles (Text Embeddings Inference, CPU)
+  # --max-batch-tokens 2048 : par défaut TEI se prépare à des lots de 16 384 jetons (bge-m3 accepte 8 192 jetons
+  # par texte) et le « Warming up model » dépasse 4 Go de RAM (conteneur tué, code 137). Nos chunks et nos
+  # questions font bien moins de 2 048 jetons : rien n'est tronqué en pratique.
+  # Premier lancement : téléchargement des poids depuis Hugging Face (~2,3 Go + ~1,1 Go) dans le volume
+  # tei_models, d'où le start_period long. Les lancements suivants partent du cache (quelques secondes).
+  embedder:
+    <<: *hardening
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
+    restart: unless-stopped
+    command: ["--model-id", "${EMBEDDING_MODEL_NAME:-BAAI/bge-m3}", "--max-client-batch-size", "32", "--max-batch-tokens", "2048", "--auto-truncate"]
+    ports:
+      - "127.0.0.1:8081:80"         # scripts du PC (scripts/check_tei_parity.py, demo_rerank)
+    volumes:
+      - tei_models:/data
+    networks: [backend-net]
+    mem_limit: 4g
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 900s
+
+  reranker:
+    <<: *hardening
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
+    restart: unless-stopped
+    command: ["--model-id", "${RERANKER_MODEL_NAME:-BAAI/bge-reranker-base}", "--max-client-batch-size", "32", "--max-batch-tokens", "2048", "--auto-truncate"]
+    ports:
+      - "127.0.0.1:8082:80"         # scripts du PC (scripts/check_tei_parity.py, demo_rerank)
+    volumes:
+      - tei_models:/data
+    networks: [backend-net]
+    # chargement ONNX : pic au-dessus de 2 Go (tué en code 137 avec 2g sur un Docker de 7,6 Go)
+    mem_limit: 3g
+    # démarre après l'embedder : les deux pics de chargement ne s'additionnent pas
+    depends_on:
+      embedder:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 900s
+
+  # ---------------------------------------------------------------- application
+  backend:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      target: runtime
+    image: retailbi-backend:slim
+    restart: unless-stopped
+    # Les valeurs de .env (clés LLM, mots de passe, réglages du cache...) arrivent ici...
+    env_file:
+      - path: .env
+        required: true
+    # ...puis ces valeurs les REMPLACENT : dans le réseau Docker, les services s'appellent par leur nom,
+    # pas 127.0.0.1 (valeurs du .env pensées pour lancer l'API à la main sur le PC).
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6333"
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      EMBEDDING_SERVICE_URL: http://embedder:80
+      RERANKER_SERVICE_URL: http://reranker:80
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      TRACE_FILE: /srv/logs/traces.jsonl
+      PRELOAD_RAG: "1"
+      # Langfuse tourne dans son propre compose (docker-compose.langfuse.yml) sur le PC : on le joint via
+      # host.docker.internal. Laisser LANGFUSE_HOST_DOCKER vide dans .env pour couper le tracing Langfuse.
+      LANGFUSE_HOST: ${LANGFUSE_HOST_DOCKER-http://host.docker.internal:3001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - api_logs:/srv/logs          # traces.jsonl (scripts/latency_report.py : voir GUIDE_S7.md)
+    # Système de fichiers en lecture seule : seul /srv/logs (volume) et /tmp (mémoire) sont inscriptibles
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 1g
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      embedder:
+        condition: service_healthy
+      reranker:
+        condition: service_healthy
+    networks: [backend-net]
+    healthcheck:
+      # /ready : 200 seulement si PostgreSQL, Qdrant et le moteur RAG sont prêts
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  frontend:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # adresse de l'API vue par le NAVIGATEUR (figée au build)
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    image: retailbi-frontend:compose
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    cap_drop: [ALL]
+    mem_limit: 512m
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [backend-net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  qdrant_data:      # = fashionbi_qdrant_data (déjà rempli par scripts/ingest.py)
+  postgres_data:    # = fashionbi_postgres_data (déjà rempli par scripts/load_star.py)
+  tei_models:       # poids bge-m3 et bge-reranker-base (téléchargés une fois)
+  api_logs:
+
+networks:
+  backend-net:
+    driver: bridge

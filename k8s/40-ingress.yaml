@@ -1,0 +1,37 @@
+# Ingress (contrôleur ingress-nginx) : un seul point d'entrée HTTP pour le navigateur
+#   http://retailbi.localhost      -> frontend
+#   http://api.retailbi.localhost  -> API (SSE, /docs, /health)
+# *.localhost pointe vers 127.0.0.1 sans toucher au fichier hosts (Chrome, Edge, Firefox, curl récents).
+# Deux hôtes plutôt que /api : le frontend appelle aussi /health et /sql à la racine de l'API.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: retailbi
+  namespace: retailbi
+  annotations:
+    # SSE : pas de mise en tampon (sinon les jetons arrivent par paquets), connexions longues autorisées
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+    # Affinité par conversation : la mémoire des relances (« et pour Menswear ? ») vit dans le processus de
+    # l'API ; le frontend envoie X-Session-Id et nginx route chaque conversation vers le même pod (hachage
+    # cohérent), tout en répartissant les conversations différentes entre les pods.
+    nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_session_id"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: retailbi.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: frontend, port: { number: 3000 } }
+    - host: api.retailbi.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: backend, port: { number: 8000 } }

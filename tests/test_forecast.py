@@ -14,8 +14,10 @@ from app.services.analytics.forecast import (
     backtest,
     forecast_model,
     holt_winters,
+    hw_clipped,
     moving_average,
     naive_last_week,
+    seasonal_moving_average,
     series_mae,
     winsorize,
 )
@@ -102,3 +104,49 @@ def test_model_beats_naive_when_history_has_promotion_spikes() -> None:
     report = backtest(rng.poisson(base * spikes).astype(float), horizon=7, folds=4)
     assert report.beats_naive and report.wins_vs_naive_pct >= 70
     assert forecast_model(np.ones(60), 7).forecast.shape == (1, 7)
+
+
+def test_seasonal_moving_average_keeps_weekday_alignment() -> None:
+    pattern = np.array([10, 12, 14, 16, 20, 30, 8], dtype=float)
+    y = np.tile(pattern, 9)[3:]  # l'historique ne commence pas un « lundi »
+    expected = np.tile(pattern, 3)[(len(y) + 3) % 7 :][:9]
+    np.testing.assert_allclose(seasonal_moving_average(y, 9)[0], expected)
+
+
+def mean_reverting_total(seed: int = 9) -> np.ndarray:
+    """Total sans cycle net, à écarts qui durent quelques jours puis se résorbent (cas du total réel)."""
+    rng = np.random.default_rng(seed)
+    gap = np.zeros(182)
+    for i in range(1, 182):
+        gap[i] = 0.6 * gap[i - 1] + rng.normal(0, 250)
+    return np.maximum(2100 + gap + rng.normal(0, 80, 182), 0)
+
+
+def test_selection_rescues_a_series_where_holt_winters_loses_to_naive() -> None:
+    y = mean_reverting_total()
+    folds = []
+    for k in range(4, 0, -1):  # Holt-Winters seul, mêmes plis que le backtest
+        cut = len(y) - 7 * k
+        folds.append(np.abs(hw_clipped(y[:cut], 7).forecast[0] - y[cut : cut + 7]).mean())
+    report = backtest(y, horizon=7, folds=4, level="total")
+    assert np.mean(folds) > report.mae["naive_semaine_precedente"]  # Holt-Winters seul perd
+    assert report.beats_naive and report.mae["modele"] < np.mean(folds)  # la sélection gagne
+    assert report.methods_chosen_pct["moyenne_28j"] > 0
+    assert sum(report.methods_chosen_pct.values()) == pytest.approx(100.0)
+    weekly = np.tile([10, 12, 14, 16, 40, 60, 8], 26).astype(float) * 50
+    assert forecast_model(weekly, 7).methods[0] != "moyenne_28j"  # cycle marqué : pas de moyenne plate
+
+
+def test_selection_uses_only_the_history_it_receives() -> None:
+    y = seasonal_series(n_series=6, n_days=120)
+    a = forecast_model(y[:, :100], 7)
+    changed = y.copy()
+    changed[:, 100:] *= 50  # le « futur » change : la prévision faite à la date 100 ne doit pas bouger
+    b = forecast_model(changed[:, :100], 7)
+    np.testing.assert_array_equal(a.forecast, b.forecast)
+    assert a.methods == b.methods and len(a.methods) == 6
+
+
+def test_short_history_uses_holt_winters_only() -> None:
+    result = forecast_model(np.ones(30), 7)
+    assert result.methods == ["holt_winters"]

@@ -1,0 +1,59 @@
+# Qdrant v1.9 (base vectorielle HNSW) : StatefulSet + volume persistant + Service « qdrant »
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: retailbi
+  labels: { app: qdrant }
+spec:
+  selector: { app: qdrant }
+  ports:
+    - name: http
+      port: 6333
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qdrant
+  namespace: retailbi
+  labels: { app: qdrant, app.kubernetes.io/part-of: retailbi-copilot }
+spec:
+  serviceName: qdrant
+  replicas: 1
+  selector:
+    matchLabels: { app: qdrant }
+  template:
+    metadata:
+      labels: { app: qdrant }
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.9.0
+          ports:
+            - containerPort: 6333
+          env:
+            - name: QDRANT__LOG_LEVEL
+              value: INFO
+          readinessProbe:
+            httpGet: { path: /readyz, port: 6333 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /livez, port: 6333 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - name: storage
+              mountPath: /qdrant/storage
+  volumeClaimTemplates:
+    - metadata:
+        name: storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi

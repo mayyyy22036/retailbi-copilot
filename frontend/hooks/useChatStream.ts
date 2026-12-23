@@ -222,7 +222,9 @@ export function useChatStream(
       try {
         await fetchEventSource(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: EventStreamContentType },
+          // X-Session-Id : en Kubernetes, l'Ingress envoie toutes les questions d'une conversation au même pod
+          // (mémoire des relances gardée dans le processus de l'API).
+          headers: { "Content-Type": "application/json", Accept: EventStreamContentType, "X-Session-Id": sessionId },
           body: JSON.stringify({ prompt, session_id: sessionId, top_k: topK }),
           signal: controller.signal,
           openWhenHidden: true,

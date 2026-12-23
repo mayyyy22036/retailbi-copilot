@@ -1,0 +1,10 @@
+# Espace de noms dédié : toutes les ressources de RetailBI-Copilot, supprimables d'un coup
+#   kubectl delete namespace retailbi
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: retailbi
+  labels:
+    app.kubernetes.io/part-of: retailbi-copilot
+    # Pod Security Admission : refuse les pods privilégiés, hostPath, hostNetwork... dans ce namespace
+    pod-security.kubernetes.io/enforce: baseline

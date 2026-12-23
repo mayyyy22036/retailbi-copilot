@@ -1,8 +1,11 @@
 # syntax=docker/dockerfile:1
-# Image du frontend Next.js 14 (préparée en séance 6, utilisée en séance 7).
+# ==============================================================================
+# Image du frontend Next.js 14 (séance 7) : multi-stage, sortie « standalone », rootless (UID 10001).
 # Construire depuis la racine du dépôt :
-#   docker build -f Dockerfile.frontend --build-arg NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 -t retailbi-frontend .
-# NEXT_PUBLIC_API_URL est lue AU BUILD (adresse de l'API vue par le navigateur, pas par le conteneur).
+#   docker build -f Dockerfile.frontend -t retailbi-frontend:compose .
+#   docker build -f Dockerfile.frontend --build-arg NEXT_PUBLIC_API_URL=http://api.retailbi.localhost -t retailbi-frontend:k8s .
+# NEXT_PUBLIC_API_URL est figée AU BUILD : c'est l'adresse de l'API vue par le NAVIGATEUR (pas par le conteneur).
+# ==============================================================================
 
 # ---------- Étape 1 : dépendances ----------
 FROM node:20-alpine AS deps
@@ -13,25 +16,29 @@ RUN npm ci --no-audit --no-fund
 # ---------- Étape 2 : build ----------
 FROM node:20-alpine AS builder
 WORKDIR /app
-ARG NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ARG NEXT_PUBLIC_CHAT_STREAM_PATH=/api/v1/chat/stream
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_CHAT_STREAM_PATH=$NEXT_PUBLIC_CHAT_STREAM_PATH \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_OUTPUT=standalone
 COPY --from=deps /app/node_modules ./node_modules
 COPY frontend/ ./
-RUN npm run build && npm prune --omit=dev
+RUN npm run build && mkdir -p public
 
-# ---------- Étape 3 : exécution ----------
+# ---------- Étape 3 : exécution (serveur standalone : ni npm ni node_modules complet) ----------
 FROM node:20-alpine AS runtime
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-COPY --from=builder --chown=node /app/package.json ./
-COPY --from=builder --chown=node /app/node_modules ./node_modules
-COPY --from=builder --chown=node /app/.next ./.next
-COPY --from=builder --chown=node /app/next.config.mjs ./
-USER node
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+RUN addgroup -S -g 10001 nextjs && adduser -S -u 10001 -G nextjs -H nextjs
+COPY --from=builder --chown=10001:10001 /app/.next/standalone ./
+COPY --from=builder --chown=10001:10001 /app/.next/static ./.next/static
+COPY --from=builder --chown=10001:10001 /app/public ./public
+USER 10001:10001
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

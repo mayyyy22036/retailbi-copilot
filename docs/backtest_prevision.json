@@ -3,8 +3,8 @@
   "history_days": 182,
   "folds": 4,
   "horizon_days": 7,
-  "all_levels_beat_naive": false,
-  "duration_s": 1.05,
+  "all_levels_beat_naive": true,
+  "duration_s": 9.78,
   "levels": [
     {
       "level": "total",
@@ -12,19 +12,24 @@
       "folds": 4,
       "horizon_days": 7,
       "mae": {
-        "modele": 250.7478,
+        "modele": 220.6517,
         "naive_semaine_precedente": 235.3571,
         "moyenne_mobile_28j": 192.4031
       },
       "mae_weekly_total": {
-        "modele": 657.599,
+        "modele": 629.263,
         "naive_semaine_precedente": 862.5,
         "moyenne_mobile_28j": 484.5
       },
-      "wins_vs_naive_pct": 0.0,
-      "improvement_vs_naive_pct": -6.5,
-      "beats_naive": false,
-      "method": "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie), ajusté sur un historique dont les pics isolés sont écrêtés"
+      "wins_vs_naive_pct": 100.0,
+      "improvement_vs_naive_pct": 6.2,
+      "beats_naive": true,
+      "method": "pour chaque série, la méthode qui a le mieux prévu ses 6 semaines précédentes parmi : lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie, pics isolés écrêtés), moyenne des 28 derniers jours, moyenne des 28 derniers jours avec profil de la semaine",
+      "methods_chosen_pct": {
+        "holt_winters": 50.0,
+        "moyenne_28j": 50.0,
+        "moyenne_28j_profil": 0.0
+      }
     },
     {
       "level": "catégories",
@@ -32,19 +37,24 @@
       "folds": 4,
       "horizon_days": 7,
       "mae": {
-        "modele": 6.2268,
+        "modele": 6.7127,
         "naive_semaine_precedente": 6.9991,
         "moyenne_mobile_28j": 10.0872
       },
       "mae_weekly_total": {
-        "modele": 25.659,
+        "modele": 29.392,
         "naive_semaine_precedente": 26.643,
         "moyenne_mobile_28j": 59.941
       },
-      "wins_vs_naive_pct": 83.1,
-      "improvement_vs_naive_pct": 11.0,
+      "wins_vs_naive_pct": 74.0,
+      "improvement_vs_naive_pct": 4.1,
       "beats_naive": true,
-      "method": "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie), ajusté sur un historique dont les pics isolés sont écrêtés"
+      "method": "pour chaque série, la méthode qui a le mieux prévu ses 6 semaines précédentes parmi : lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie, pics isolés écrêtés), moyenne des 28 derniers jours, moyenne des 28 derniers jours avec profil de la semaine",
+      "methods_chosen_pct": {
+        "holt_winters": 64.3,
+        "moyenne_28j": 24.0,
+        "moyenne_28j_profil": 11.7
+      }
     },
     {
       "level": "articles",
@@ -52,19 +62,24 @@
       "folds": 4,
       "horizon_days": 7,
       "mae": {
-        "modele": 0.6807,
+        "modele": 0.6876,
         "naive_semaine_precedente": 0.7853,
         "moyenne_mobile_28j": 0.7172
       },
       "mae_weekly_total": {
-        "modele": 2.634,
+        "modele": 2.71,
         "naive_semaine_precedente": 2.562,
         "moyenne_mobile_28j": 2.938
       },
-      "wins_vs_naive_pct": 61.8,
-      "improvement_vs_naive_pct": 13.3,
+      "wins_vs_naive_pct": 59.6,
+      "improvement_vs_naive_pct": 12.4,
       "beats_naive": true,
-      "method": "lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie), ajusté sur un historique dont les pics isolés sont écrêtés"
+      "method": "pour chaque série, la méthode qui a le mieux prévu ses 6 semaines précédentes parmi : lissage exponentiel saisonnier (Holt-Winters additif, cycle de 7 jours, tendance amortie, pics isolés écrêtés), moyenne des 28 derniers jours, moyenne des 28 derniers jours avec profil de la semaine",
+      "methods_chosen_pct": {
+        "holt_winters": 55.2,
+        "moyenne_28j": 32.9,
+        "moyenne_28j_profil": 11.9
+      }
     }
   ]
 }

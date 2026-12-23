@@ -1,37 +1,88 @@
 # syntax=docker/dockerfile:1
-# Image de l'API FastAPI RetailBI-Copilot (préparée en séance 6, utilisée en séance 7).
+# ==============================================================================
+# Image de l'API FastAPI RetailBI-Copilot (séance 7) : multi-stage, rootless (UID/GID 10001).
 # Construire depuis la racine du dépôt :
-#   docker build -f Dockerfile.backend -t retailbi-backend .
-# Les secrets (.env) ne sont JAMAIS copiés dans l'image : ils sont passés au lancement (env_file du compose).
+#   docker build -f Dockerfile.backend -t retailbi-backend:slim .                        (défaut, < 350 Mo)
+#   docker build -f Dockerfile.backend --target runtime-full -t retailbi-backend:full .  (repli, ~1,5 Go)
+#
+# - runtime (défaut) : Alpine, SANS torch. bge-m3 et bge-reranker-base tournent dans des conteneurs
+#   Text Embeddings Inference (EMBEDDING_SERVICE_URL, RERANKER_SERVICE_URL) : l'API reste légère, démarre vite
+#   et se réplique sans recharger 3 Go de modèles par pod (HPA).
+# - runtime-full : Debian slim, modèles chargés dans l'API (sentence-transformers + torch CPU), comme en dev.
+# Les secrets (.env) ne sont JAMAIS copiés dans l'image (.dockerignore) : ils arrivent au lancement.
+# ==============================================================================
 
-# ---------- Étape 1 : construction des dépendances ----------
-FROM python:3.11-slim AS builder
+# ---------- Étape 1 : dépendances de l'image slim (roues musllinux précompilées, aucun compilateur) ----------
+FROM python:3.11-alpine AS builder
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ONLY_BINARY=:all:
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+COPY requirements-backend.txt .
+RUN pip install -r requirements-backend.txt
+# Allègement (aucun effet à l'exécution) :
+#  - grpcio-tools sert seulement à GÉNÉRER du code gRPC (qdrant-client l'installe, ne l'importe jamais) ;
+#  - pip/setuptools/wheel du venv, tests embarqués des paquets, stubs de typage ;
+#  - bytecode précompilé (__pycache__, ~50 Mo) : Python recompile en mémoire au démarrage (1 à 2 s de plus).
+RUN pip uninstall -y grpcio-tools pip setuptools wheel >/dev/null 2>&1 || true
+RUN find /opt/venv -depth \( -name "__pycache__" -o -name "tests" -o -name "*.pyi" \) -prune -exec rm -rf {} +
+
+# ---------- Étape 1 bis : dépendances de l'image full (torch CPU : ~200 Mo au lieu de plusieurs Go avec CUDA) ----------
+FROM python:3.11-slim AS builder-full
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-# torch en version CPU (environ 200 Mo au lieu de plusieurs Go avec CUDA)
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch
-COPY requirements-backend.txt .
-RUN pip install -r requirements-backend.txt
+COPY requirements-backend.txt requirements-backend-full.txt ./
+RUN pip install -r requirements-backend-full.txt
 
-# ---------- Étape 2 : image d'exécution ----------
-FROM python:3.11-slim AS runtime
+# ---------- Image full (repli) : Debian slim + modèles dans le processus ----------
+FROM python:3.11-slim AS runtime-full
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HOME=/models PRELOAD_RAG=1 \
+    QDRANT_HOST=qdrant QDRANT_PORT=6333 POSTGRES_HOST=db POSTGRES_PORT=5432 \
+    TRACE_FILE=/srv/logs/traces.jsonl WEB_CONCURRENCY=1
+RUN groupadd --system --gid 10001 appuser \
+ && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
+ && mkdir -p /srv/logs /models && chown 10001:10001 /srv/logs /models
+WORKDIR /srv
+COPY --from=builder-full /opt/venv /opt/venv
+COPY --chown=10001:10001 app ./app
+COPY --chown=10001:10001 src ./src
+COPY --chown=10001:10001 data/*.json ./data/
+COPY --chown=10001:10001 data/raw/corpus ./data/raw/corpus
+USER 10001:10001
+EXPOSE 8000
+# Premier démarrage : téléchargement de bge-m3 et bge-reranker-base dans /models (monter un volume).
+HEALTHCHECK --interval=15s --timeout=5s --start-period=600s --retries=5 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4).status == 200 else 1)"
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY} --proxy-headers --forwarded-allow-ips='*' --timeout-graceful-shutdown 20"]
+
+# ---------- Image slim (cible par défaut : la DERNIÈRE du fichier) ----------
+FROM python:3.11-alpine AS runtime
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    HF_HOME=/models \
+    PRELOAD_RAG=1 \
     QDRANT_HOST=qdrant \
+    QDRANT_PORT=6333 \
     POSTGRES_HOST=db \
-    POSTGRES_PORT=5432
-RUN useradd --create-home --uid 1000 appuser && mkdir -p /models && chown appuser /models
+    POSTGRES_PORT=5432 \
+    TRACE_FILE=/srv/logs/traces.jsonl \
+    WEB_CONCURRENCY=1
+# Utilisateur sans privilèges, UID/GID fixes 10001 (exigé par la grille ; runAsUser du manifeste K8s)
+RUN addgroup -S -g 10001 appuser \
+ && adduser -S -D -H -u 10001 -G appuser -s /sbin/nologin appuser \
+ && mkdir -p /srv/logs && chown 10001:10001 /srv/logs
 WORKDIR /srv
 COPY --from=builder /opt/venv /opt/venv
-COPY --chown=appuser app ./app
-COPY --chown=appuser src ./src
-COPY --chown=appuser data/*.json ./data/
-USER appuser
+COPY --chown=10001:10001 app ./app
+COPY --chown=10001:10001 src ./src
+COPY --chown=10001:10001 data/*.json ./data/
+COPY --chown=10001:10001 data/raw/corpus ./data/raw/corpus
+USER 10001:10001
 EXPOSE 8000
-# Le premier démarrage télécharge bge-m3 et bge-reranker-base dans /models (prévoir un volume) : start-period long.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# /ready = 200 seulement quand PostgreSQL, Qdrant et le moteur RAG sont prêts (voir app/main.py)
+HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=5 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4).status == 200 else 1)"
+# 1 worker par conteneur : on réplique des conteneurs (compose --scale, HPA Kubernetes), pas des workers.
+# --timeout-graceful-shutdown : laisse les flux SSE en cours se terminer quand Docker/K8s arrête le conteneur.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY} --proxy-headers --forwarded-allow-ips='*' --timeout-graceful-shutdown 20"]
