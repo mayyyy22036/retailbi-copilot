@@ -60,10 +60,12 @@ def test_extract_metrics() -> None:
 def test_check_thresholds_regression_and_forecast() -> None:
     good = ev.extract_metrics(TEXT2SQL, RAGAS, BACKTEST, TRENDS)
     assert ev.check(good, None) == []
-    bad = dict(good, execution_accuracy=0.70, forecast_beats_naive=False, trends_checks_ok="5/6")
+    bad = dict(good, execution_accuracy_tolerant=0.70, forecast_beats_naive=False, trends_checks_ok="5/6")
     problems = ev.check(bad, good)
-    assert any("execution_accuracy = 0.700 < seuil 0.80" in p for p in problems)
-    assert any("baisse de 0.839" in p for p in problems)
+    assert any("execution_accuracy_tolerant = 0.700 < seuil 0.80" in p for p in problems)
+    assert any("baisse de 0.903" in p for p in problems)
+    strict_only = dict(good, execution_accuracy=0.615)  # colonnes en plus : la stricte seule ne bloque pas
+    assert ev.check(strict_only, good) == []
     assert any("base naïve" in p for p in problems) and any("5/6" in p for p in problems)
 
 
