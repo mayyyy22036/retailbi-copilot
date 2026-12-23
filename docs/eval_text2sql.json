@@ -1,19 +1,19 @@
 {
   "summary": {
     "questions": 52,
-    "correct": 27,
-    "execution_accuracy": 0.519,
-    "correct_tolerant": 44,
-    "execution_accuracy_tolerant": 0.846,
+    "correct": 32,
+    "execution_accuracy": 0.615,
+    "correct_tolerant": 52,
+    "execution_accuracy_tolerant": 1.0,
     "questions_with_rejection": 0,
     "sql_rejections_total": 0,
-    "errors": 47,
+    "errors": 0,
     "answers_with_db_jargon": 0,
-    "answers_checked": 5,
+    "answers_checked": 52,
     "planner_share": 0.0,
-    "ttft_ms_median": 2055.6,
-    "total_ms_median": 1641.5,
-    "total_ms_p95": 3582.0,
+    "ttft_ms_median": 3150.8,
+    "total_ms_median": 4052.9,
+    "total_ms_p95": 21860.3,
     "golden_validated_by_human": false
   },
   "results": [
@@ -25,7 +25,7 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": "**1 568 256 articles ont été vendus sur l’ensemble de la période étudiée.**  \n\nSur les 734 jours compris entre le 20 / 09 / 2018 et le 22 / 09 / 2020, cela représente une moyenne de 2 137 articles vendus chaque jour. Aucun autre chiffre n’est disponible pour affiner la répartition temporelle ou segmentaire.  \n\nLecture : le volume total montre une activité soutenue sur la période, avec une cadence quotidienne relativement stable autour de deux mille articles. Cette densité de ventes indique une bonne couverture du marché, mais il conviendra d’observer la répartition par catégorie ou par saison pour identifier d’éventuelles concentrations ou variations.  \n\nPour aller plus loin : « Comment évoluent les ventes d’articles d’une année à l’autre ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
+      "answer": "**1 568 256 articles ont été vendus sur l’ensemble de la période étudiée.**  \n\nSur les 734 jours compris entre le 20 / 09 / 2018 et le 22 / 09 / 2020, cela représente une moyenne de 2 137 articles vendus chaque jour. Aucun autre chiffre n’est disponible pour affiner la répartition temporelle.  \n\n**Lecture :** Le volume total montre une activité importante et régulière sur la période, avec une cadence quotidienne stable autour de deux mille articles. Cette constance suggère une demande continue sans fluctuations majeures visibles dans les données agrégées.  \n\nPour aller plus loin : **Quel est le nombre d’articles vendus par mois ou par trimestre ?**  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (montants en indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f LIMIT 1",
@@ -33,14 +33,14 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 1026.8,
-        "sql_exec_ms": 180.3,
-        "sql_total_ms": 186.3,
-        "ttft_ms": 2276.7,
-        "answer_ms": 1424.7,
-        "total_ms": 2744.6
+        "retrieval_ms": 8646.5,
+        "sql_exec_ms": 116.8,
+        "sql_total_ms": 300.2,
+        "ttft_ms": 9991.2,
+        "answer_ms": 1277.3,
+        "total_ms": 10623.0
       },
-      "client_total_ms": 2752.6,
+      "client_total_ms": 10691.7,
       "generated_rows": [
         [
           1568256
@@ -60,7 +60,7 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": "**48 787**  \n\nL’année 2019 a enregistré **48 787** clients différents, c’est‑à‑dire le nombre total de personnes qui ont réalisé au moins un achat au cours de l’année.  \n\n**Lecture :** ce chiffre montre que la catégorie a touché près de 49 k clients distincts, ce qui indique une bonne diffusion du portefeuille produit et une dépendance limitée à un petit nombre de clients récurrents.  \n\nPour aller plus loin : quel est le nombre de clients distincts par trimestre en 2019 ?  \n\nPérimètre : année 2019 ; les montants sont en indice de prix.",
+      "answer": "**48 787 clients distincts ont acheté au moins une fois en 2019.**\n\nLe calcul indique que, sur l’ensemble de l’année 2019, 48 787 clients différents ont réalisé au moins un achat. Aucun autre segment n’est présenté, ce qui signifie que ce chiffre représente la totalité de la clientèle active pour la période considérée.\n\nLecture : ce volume de clients distincts montre l’ampleur de la base acheteuse de la catégorie mode en 2019. Une clientèle de près de 50 000 personnes suggère une bonne diffusion du produit, mais il reste à vérifier la répartition des achats (fréquence, panier moyen) pour identifier d’éventuelles dépendances à des groupes de clients plus actifs.\n\nPour aller plus loin : « Quel est le nombre de clients distincts par trimestre en 2019 ? »\n\nPérimètre : année 2019.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
@@ -68,14 +68,14 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 891.2,
-        "sql_exec_ms": 428.4,
-        "sql_total_ms": 430.8,
-        "ttft_ms": 2548.2,
-        "answer_ms": 1557.6,
-        "total_ms": 2965.2
+        "retrieval_ms": 1781.7,
+        "sql_exec_ms": 574.3,
+        "sql_total_ms": 578.3,
+        "ttft_ms": 3514.9,
+        "answer_ms": 1627.3,
+        "total_ms": 4051.9
       },
-      "client_total_ms": 2968.8,
+      "client_total_ms": 4059.7,
       "generated_rows": [
         [
           48787
@@ -95,7 +95,7 @@
       "limit": 5,
       "limit_reason": null,
       "period": null,
-      "answer": "**La couleur la plus vendue est le Black avec 544 000 articles, soit 34,7 % du total.**  \n\nLe top 5 cumule 59,6 % des ventes : Black (544 000 – 34,7 %), White (166 854 – 10,6 %), Dark Blue (107 812 – 6,9 %), Light Beige (62 433 – 4,0 %) et Blue (53 432 – 3,4 %). Les trois premières couleurs représentent 52,2 % du total, et Black vend 3,3 fois plus que White, qui arrive en deuxième position.  \n\nLecture : la distribution des ventes est fortement concentrée sur quelques teintes, Black dominant largement. Cette concentration indique une dépendance importante à une couleur phare, tandis que les autres teintes restent marginales mais contribuent collectivement à près de 60 % du chiffre d’affaires en unités.  \n\nPour aller plus loin : « Comment évolue le classement des couleurs d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus en indice de prix).",
+      "answer": "**Black est la couleur la plus vendue avec 544 000 articles, soit 34,7 % du total.**  \n\nLes cinq couleurs affichées cumulent 59,6 % des ventes : Black (34,7 %), White (10,6 %), Dark Blue (6,9 %), Light Beige (4,0 %) et Blue (3,4 %). Black vend 3,3 fois plus d’articles que White, et les trois premières couleurs représentent 52,2 % du total.  \n\n**Lecture :** la part très élevée de Black montre une forte concentration des ventes sur une couleur, ce qui crée une dépendance importante. Les quatre couleurs suivantes restent modestes, indiquant que la plupart du chiffre d’affaires provient d’un petit nombre de teintes, sans signe de saisonnalité particulière dans ce classement.  \n\nPour aller plus loin : « Comment évolue le classement des couleurs d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY units DESC LIMIT 5",
@@ -103,14 +103,14 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 958.3,
-        "sql_exec_ms": 278.3,
-        "sql_total_ms": 281.5,
-        "ttft_ms": 2055.6,
-        "answer_ms": 1405.6,
-        "total_ms": 2713.9
+        "retrieval_ms": 1942.1,
+        "sql_exec_ms": 286.2,
+        "sql_total_ms": 329.1,
+        "ttft_ms": 3118.0,
+        "answer_ms": 1467.6,
+        "total_ms": 3830.1
       },
-      "client_total_ms": 2716.2,
+      "client_total_ms": 3835.2,
       "generated_rows": [
         [
           "Black",
@@ -169,15 +169,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le pic d’articles vendus se situe en 2019 avec 808 241 unités.**  \n\nEn 2018, 216 946 articles ont été vendus, puis le volume grimpe à 808 241 en 2019 avant de retomber à 543 069 en 2020. L’écart entre le maximum (2019) et le minimum (2020) est de 265 172 articles. Sur la base de la moyenne quotidienne, le nombre d’articles vendus passe de 2 106 en 2018 à 2 042 en 2020 (‑3,1 %). La hausse la plus forte d’une année à l’autre est de +5,1 % en 2019, tandis que la baisse la plus marquée est de ‑7,8 % en 2020.  \n\n**Lecture :** la série montre une concentration du volume de ventes en 2019, suivie d’une décroissance notable en 2020, ce qui indique une dépendance à un pic annuel et une sensibilité aux variations d’une année à l’autre.  \n\nPour aller plus loin : « Comment évolue la moyenne quotidienne d’articles vendus d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus en indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.year AS annee, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year ORDER BY d.year LIMIT 5000",
       "reference_sql": "SELECT d.year, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1512.1,
+      "timings": {
+        "retrieval_ms": 1764.9,
+        "sql_exec_ms": 156.1,
+        "sql_total_ms": 158.9,
+        "ttft_ms": 3010.0,
+        "answer_ms": 2022.8,
+        "total_ms": 4039.8
+      },
+      "client_total_ms": 4046.2,
       "generated_rows": [
         [
           2018,
@@ -215,15 +222,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le canal 2 détient le plus haut chiffre d'affaires avec 32 806**.  \n\nSur l’ensemble de la période (20/09/2018 – 22/09/2020), le canal 2 représente 75,2 % du chiffre d’affaires (32 806) contre 24,8 % pour le canal 1 (10 805), soit un écart de 22 001 points d’indice entre les deux canaux.  \n\n**Lecture :** La quasi‑majorité du chiffre d’affaires provient du canal 2, ce qui indique une forte concentration des ventes sur ce canal et une dépendance importante vis‑à‑vis de celui‑ci. Le canal 1, plus modeste, contribue à un quart du total, ce qui laisse une marge de progression si l’on souhaite diversifier les sources de revenu.  \n\nPour aller plus loin : **Quel est l’évolution mensuelle du chiffre d’affaires par canal ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
       "reference_sql": "SELECT c.channel_label, round(sum(f.price), 2) AS indice_ca FROM fact_sales f JOIN dim_channel c USING (channel_id) GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1622.9,
+      "timings": {
+        "retrieval_ms": 1677.3,
+        "sql_exec_ms": 261.2,
+        "sql_total_ms": 264.1,
+        "ttft_ms": 2568.3,
+        "answer_ms": 1240.2,
+        "total_ms": 3266.6
+      },
+      "client_total_ms": 3277.1,
       "generated_rows": [
         [
           "Canal 1",
@@ -255,15 +269,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le panier moyen en 2019 est de 0,0979**.  \n\nCe chiffre représente l’chiffre d'affaires moyen réalisé par chaque couple client‑jour sur l’ensemble de l’année 2019. Aucun autre indicateur n’est disponible dans le jeu de données, donc il n’y a pas d’écart à signaler avec un deuxième rang ni de variation intra‑annuelle à comparer.\n\n**Lecture :** Un panier moyen de 0,0979 indique que, en moyenne, chaque client dépense très peu d’indice de prix par jour. Cela suggère une forte dispersion des achats ou une fréquence élevée de petites transactions, ce qui peut impliquer une dépendance à un grand nombre de clients plutôt qu’à quelques gros acheteurs.\n\nPour aller plus loin : **Quel est le panier moyen par mois en 2019 ?**  \n\nPérimètre : année 2019, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
       "reference_sql": "SELECT round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 4720.9,
+      "timings": {
+        "retrieval_ms": 2311.9,
+        "sql_exec_ms": 4121.9,
+        "sql_total_ms": 4127.0,
+        "ttft_ms": 7083.0,
+        "answer_ms": 1220.7,
+        "total_ms": 7767.7
+      },
+      "client_total_ms": 7773.4,
       "generated_rows": [
         [
           0.0979
@@ -283,15 +304,22 @@
       "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le produit le plus vendu est : Jade HW Skinny Denim TRS avec 729 articles vendus.**  \n\nLes trois premiers produits cumulent 1,7 % du total des articles vendus : Jade HW Skinny Denim TRS (0,6 %), Pluto RW slacks (1) (0,6 %) et Tilly (1) (0,5 %). Jade HW Skinny Denim TRS devance Pluto RW slacks (1) de 8,6 % en part d’articles. L’ensemble du top 10 représente 4,3 % du total, le reste étant réparti sur les autres références.  \n\n**Lecture :** la répartition montre une forte concentration : moins de 5 % des ventes unitaires proviennent des dix meilleures références, ce qui indique une grande diversité de l’assortiment et une dépendance limitée à quelques produits phares. La différence de 8,6 % entre le premier et le deuxième souligne que le leader se démarque légèrement, mais que la concurrence reste serrée parmi les meilleures ventes.  \n\nPour aller plus loin : « Comment évoluent ces parts de ventes d’une année à l’autre ? »  \n\nPérimètre : depuis le 27/07/2020 (montants en indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.prod_name AS prod_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200727 AND 20200922 GROUP BY a.prod_name ORDER BY units DESC LIMIT 10",
       "reference_sql": "SELECT a.prod_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.full_date >= DATE '2020-07-27' GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1792.1,
+      "timings": {
+        "retrieval_ms": 1694.9,
+        "sql_exec_ms": 132.2,
+        "sql_total_ms": 137.4,
+        "ttft_ms": 2582.0,
+        "answer_ms": 1766.4,
+        "total_ms": 3685.6
+      },
+      "client_total_ms": 3691.3,
       "generated_rows": [
         [
           "Jade HW Skinny Denim TRS",
@@ -350,15 +378,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le segment 20‑29 ans est le premier avec 642 285 articles vendus.**  \n\nLes trois premiers segments (20‑29 ans : 642 285, 30‑39 ans : 319 624, 40‑49 ans : 243 038) représentent 76,9 % du total. L’écart entre le premier et le deuxième est de 322 661 unités. Les parts de ces trois tranches sont respectivement 41,0 %, 20,4 % et 15,5 %. Les autres tranches (50‑59 ans : 251 080 – 16,0 %, 60+ : 70 089 – 4,5 %, <20 : 34 840 – 2,2 %, inconnu : 7 300 – 0,5 %) complètent le tableau.  \n\n**Lecture :** la clientèle jeune (20‑29 ans) concentre une part majeure des ventes, ce qui indique une forte dépendance à ce segment. Les tranches 30‑49 ans restent importantes, tandis que les plus âgées et les moins de 20 ans contribuent peu, suggérant une opportunité de diversification ou de ciblage différencié.  \n\nPour aller plus loin : **Comment évoluent ces parts d’une année à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (articles vendus).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT cu.age_band AS age_band, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
       "reference_sql": "SELECT c.age_band, count(*) AS units FROM fact_sales f JOIN dim_customer c USING (customer_key) GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1546.0,
+      "timings": {
+        "retrieval_ms": 1783.2,
+        "sql_exec_ms": 294.1,
+        "sql_total_ms": 297.0,
+        "ttft_ms": 2974.8,
+        "answer_ms": 1994.0,
+        "total_ms": 4150.4
+      },
+      "client_total_ms": 4155.4,
       "generated_rows": [
         [
           "20-29",
@@ -417,15 +452,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le samedi enregistre le plus d'articles vendus, avec 250 918 articles, soit 16,0 % du total.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, le samedi représente la seule ligne affichée, correspondant à 16,0 % du nombre total d’articles vendus ; les 84 % restants sont répartis entre les autres jours de la semaine.\n\n**Lecture :** Cette part importante indique une concentration notable des ventes le week‑end, en particulier le samedi, ce qui suggère que les comportements d’achat de la clientèle sont fortement influencés par le jour de la semaine, sans toutefois préciser les raisons de cette dynamique.\n\nPour aller plus loin : **Quel est le classement complet des jours de la semaine par volume d’articles vendus ?**\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (articles vendus en indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY units DESC LIMIT 1",
       "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2053.9,
+      "timings": {
+        "retrieval_ms": 2050.6,
+        "sql_exec_ms": 217.8,
+        "sql_total_ms": 220.4,
+        "ttft_ms": 2992.8,
+        "answer_ms": 1347.8,
+        "total_ms": 3719.4
+      },
+      "client_total_ms": 3728.4,
       "generated_rows": [
         [
           "samedi",
@@ -448,15 +490,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**28,6 % des articles vendus sont réalisés le week‑end sur la période étudiée.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, 28,6 % des articles vendus ont été écoulés pendant le week‑end. Aucun autre chiffre n’est disponible pour comparer avec d’autres périodes ou segments.\n\nLecture : cette part représente plus d’un quart du volume total des ventes, ce qui montre que le week‑end constitue un moment clé pour le chiffre d’affaires. La catégorie dépend donc sensiblement du trafic du samedi et du dimanche, et toute action marketing ou d’assortiment ciblée sur ces deux jours peut avoir un impact notable.\n\nPour aller plus loin : « Comment évolue cette part du week‑end d’une année à l’autre ? »\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ROUND(CAST(100.0 * COUNT(*) FILTER(WHERE d.is_weekend) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) LIMIT 1",
       "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE d.is_weekend) / count(*), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key)",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1406.5,
+      "timings": {
+        "retrieval_ms": 1765.1,
+        "sql_exec_ms": 119.1,
+        "sql_total_ms": 128.4,
+        "ttft_ms": 2876.5,
+        "answer_ms": 1574.3,
+        "total_ms": 3551.4
+      },
+      "client_total_ms": 3565.3,
       "generated_rows": [
         [
           28.6
@@ -476,15 +525,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**L’été est la saison la plus vendue avec 461 488 articles.**  \n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, les ventes se répartissent ainsi : été 461 488 articles (29,4 %), printemps 397 398 articles (25,3 %), automne 376 809 articles (24,0 %) et hiver 332 561 articles (21,2 %). Les trois premières saisons cumulent 78,7 % du total des articles vendus.  \n\n**Lecture :** la distribution saisonnière montre une légère dominance de l’été, mais les parts restent relativement équilibrées ; aucune saison ne dépasse largement les 30 % du volume, ce qui indique une bonne diversification de la demande tout au long de l’année.  \n\nPour aller plus loin : « Comment évoluent ces parts saisonnières d’une année à l’autre ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.season AS season, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.season ORDER BY units DESC LIMIT 50",
       "reference_sql": "SELECT d.season, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY 1 ORDER BY 2 DESC",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2015.1,
+      "timings": {
+        "retrieval_ms": 1711.2,
+        "sql_exec_ms": 205.6,
+        "sql_total_ms": 208.4,
+        "ttft_ms": 2720.2,
+        "answer_ms": 1520.7,
+        "total_ms": 3522.9
+      },
+      "client_total_ms": 3534.2,
       "generated_rows": [
         [
           "été",
@@ -534,15 +590,22 @@
       "limit": 5,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le groupe Garment Upper body est le premier avec 194 501 articles vendus en 2020 (part de 35,8 %).**  \n\nLe deuxième groupe, Garment Lower body, enregistre 120 521 ventes (22,2 %), soit 1,6 fois moins que le premier. Les trois premiers cumulent 70,7 % du total, tandis que les cinq groupes présentés représentent 89,6 % des articles vendus : Garment Full body (68 917 articles, 12,7 %), Swimwear (54 343 articles, 10,0 %) et Underwear (48 444 articles, 8,9 %).  \n\n**Lecture :** la quasi‑90 % des ventes unitaires se concentre sur seulement cinq groupes, ce qui indique une forte dépendance du portefeuille à ces segments. La part dominante du haut du corps montre que les collections « Upper body » sont le levier principal du chiffre d’affaires, tandis que les autres catégories restent complémentaires mais moins critiques.  \n\nPour aller plus loin : **Comment ces parts évoluent‑elles d’une année à l’autre ?**  \n\nPérimètre : du 01/01/2020 au 22/09/2020, articles vendus en unités.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.product_group_name AS product_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY a.product_group_name ORDER BY units DESC LIMIT 5",
       "reference_sql": "SELECT a.product_group_name, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE d.year = 2020 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1456.6,
+      "timings": {
+        "retrieval_ms": 1776.0,
+        "sql_exec_ms": 158.8,
+        "sql_total_ms": 161.5,
+        "ttft_ms": 2894.5,
+        "answer_ms": 1867.0,
+        "total_ms": 3887.4
+      },
+      "client_total_ms": 3890.8,
       "generated_rows": [
         [
           "Garment Upper body",
@@ -601,15 +664,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le rayon Sport affiche l’indice de prix moyen le plus élevé : 0,029.**  \n\nLes trois premiers rayons sont Sport (0,029), Ladieswear (0,0288) et Menswear (0,0276). L’écart entre le premier et le deuxième est de 0,0002. Le rayon le moins cher est Baby/Children avec 0,0193, soit un différentiel de 0,0097 par rapport à Sport.  \n\n**Lecture :** la répartition montre une concentration du prix moyen autour des rayons sport et féminins, avec une différence notable mais modeste entre les premiers et les suivants. Le segment Baby/Children reste nettement en dessous, ce qui indique une gamme de prix plus basse pour ce public.  \n\nPour aller plus loin : « Comment évolue cet indice de prix moyen d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, indices de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(CAST(AVG(f.price) AS DECIMAL), 4) AS prix_moyen FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.index_group_name ORDER BY prix_moyen DESC LIMIT 50",
       "reference_sql": "SELECT a.index_group_name, round(avg(f.price), 4) AS prix_moyen FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2493.3,
+      "timings": {
+        "retrieval_ms": 1876.9,
+        "sql_exec_ms": 411.1,
+        "sql_total_ms": 414.6,
+        "ttft_ms": 3342.0,
+        "answer_ms": 1489.3,
+        "total_ms": 4007.3
+      },
+      "client_total_ms": 4012.3,
       "generated_rows": [
         [
           "Sport",
@@ -663,15 +733,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**76 863 références différentes ont été vendues au moins une fois.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, le nombre total d’articles distincts commercialisés s’élève à 76 863. Aucun autre chiffre n’est disponible pour comparer des sous‑ensembles ou des variations dans le temps, ce qui signifie que ce total représente l’ensemble complet des références proposées.\n\n**Lecture :** Ce volume montre que le portefeuille de la catégorie est très large, ce qui implique une forte capacité de choix pour les clientes et une dépendance répartie sur de nombreux articles plutôt que concentrée sur quelques best‑sellers. Une telle diversité peut toutefois rendre le suivi des performances plus complexe.\n\nPour aller plus loin : **Quel est le nombre de références vendues chaque année ?**\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(DISTINCT f.article_id) AS references FROM fact_sales AS f LIMIT 1",
       "reference_sql": "SELECT count(DISTINCT article_id) AS articles FROM fact_sales",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1550.4,
+      "timings": {
+        "retrieval_ms": 1887.0,
+        "sql_exec_ms": 220.8,
+        "sql_total_ms": 221.9,
+        "ttft_ms": 2869.3,
+        "answer_ms": 1421.8,
+        "total_ms": 3611.6
+      },
+      "client_total_ms": 3615.7,
       "generated_rows": [
         [
           76863
@@ -691,15 +768,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le nombre d’articles vendus a reculé de 12,4 % sur l’année 2019, passant de 62 656 en janvier à 54 890 en décembre.**  \n\nLe pic mensuel est de 93 633 articles (juin), suivi de 88 528 (juillet) et de 77 183 (mai) ; l’écart entre le premier et le deuxième est de 5 105 articles. Le creux se situe en décembre avec 54 890 articles. La hausse la plus forte d’un mois à l’autre est de +21,3 % en juin (par rapport à mai), tandis que la plus forte baisse est de −29,8 % en août (par rapport à juillet). La moyenne mensuelle est de 67 353 articles.  \n\n**Lecture :** la concentration des ventes autour du milieu d’année indique une forte dynamique estivale, alors que la seconde moitié de la série montre une baisse de 10,6 % par rapport à la première, soulignant une dépendance aux pics saisonniers.  \n\nPour aller plus loin : « Comment évoluent les ventes par catégorie de produit entre le premier et le second semestre ? »  \n\nPérimètre : année 2019, toutes les périodes sont analysées.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
       "reference_sql": "SELECT d.month, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE d.year = 2019 GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2159.3,
+      "timings": {
+        "retrieval_ms": 1834.0,
+        "sql_exec_ms": 104.4,
+        "sql_total_ms": 109.2,
+        "ttft_ms": 2852.0,
+        "answer_ms": 1829.1,
+        "total_ms": 3870.9
+      },
+      "client_total_ms": 3876.7,
       "generated_rows": [
         [
           "2019-01",
@@ -749,20 +833,32 @@
       "id": "t16",
       "question": "Combien d'articles ont un stock à zéro la dernière semaine disponible du stock ?",
       "correct": false,
-      "correct_tolerant": false,
-      "limit": null,
+      "correct_tolerant": true,
+      "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**22 articles sont en rupture de stock la dernière semaine disponible.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, le tableau ne comporte qu’une seule donnée : 22 articles dont le stock est à zéro pour la semaine finale. Aucun autre chiffre n’est fourni, il n’y a donc pas d’écart à comparer ni de tendance à dégager entre plusieurs catégories ou périodes.\n\nLecture : ce résultat montre qu’une vingtaine d’articles sont totalement épuisés à la clôture de la période, ce qui peut indiquer un risque de rupture pour ces références et justifier un suivi plus rapproché des réapprovisionnements afin d’éviter des pertes de ventes.\n\nPour aller plus loin : « Quel est le taux de rotation de ces 22 articles ? »\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indice de prix).",
       "engine": null,
       "jargon": [],
-      "generated_sql": null,
+      "generated_sql": "SELECT COUNT(DISTINCT article_id) AS zero_stock_articles, TRUE AS is_synthetic FROM fact_stock WHERE date_key = (SELECT MAX(date_key) FROM fact_stock) AND stock_units = 0 ORDER BY zero_stock_articles DESC LIMIT 1",
       "reference_sql": "SELECT count(*) AS ruptures FROM fact_stock WHERE stock_units = 0 AND date_key = (SELECT max(date_key) FROM fact_stock)",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1328.3,
-      "generated_rows": [],
+      "timings": {
+        "retrieval_ms": 2183.9,
+        "sql_exec_ms": 17.3,
+        "sql_total_ms": 1276.4,
+        "ttft_ms": 8109.0,
+        "answer_ms": 5341.1,
+        "total_ms": 8817.6
+      },
+      "client_total_ms": 8822.4,
+      "generated_rows": [
+        [
+          22,
+          true
+        ]
+      ],
       "reference_rows": [
         [
           22
@@ -773,20 +869,53 @@
       "id": "t17",
       "question": "Quels sont les 10 articles (article_id) avec le plus faible stock la dernière semaine disponible, avec leur stock (en cas d'égalité, par article_id croissant) ?",
       "correct": false,
-      "correct_tolerant": false,
-      "limit": null,
+      "correct_tolerant": true,
+      "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Les 10 références avec le stock le plus faible (0 unité) sont : 189 616 006, 536 139 010, 559 616 001, 559 616 013, 573 716 050, 589 599 047, 591 334 019, 603 582 001, 629 758 005 et 640 542 002.**  \n\nTous affichent un stock de 0 unité, il n’y a donc aucun écart entre le premier et le deuxième, ni entre les suivants ; ils sont classés par référence croissante.  \n\n**Lecture :** la présence de dix articles à stock nul indique un risque de rupture pour ces références et montre que le portefeuille comporte plusieurs produits sans disponibilité immédiate. Cela peut entraîner des pertes de ventes et nécessite une réévaluation des niveaux de réapprovisionnement ou des prévisions de demande.  \n\nPour aller plus loin : « Quel est le stock moyen des articles qui ne sont pas à zéro ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020 (indices de prix).",
       "engine": null,
       "jargon": [],
-      "generated_sql": null,
+      "generated_sql": "WITH last_week AS (SELECT MAX(date_key) AS max_date_key FROM fact_stock) SELECT fs.article_id, fs.stock_units, fs.is_synthetic FROM fact_stock AS fs JOIN last_week AS lw ON fs.date_key = lw.max_date_key ORDER BY fs.stock_units ASC, fs.article_id ASC LIMIT 10",
       "reference_sql": "SELECT article_id, stock_units FROM fact_stock WHERE date_key = (SELECT max(date_key) FROM fact_stock) ORDER BY stock_units, article_id LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1961.5,
-      "generated_rows": [],
+      "timings": {
+        "retrieval_ms": 1873.3,
+        "sql_exec_ms": 5.4,
+        "sql_total_ms": 16735.6,
+        "ttft_ms": 31767.6,
+        "answer_ms": 13915.4,
+        "total_ms": 32528.0
+      },
+      "client_total_ms": 32530.7,
+      "generated_rows": [
+        [
+          189616006,
+          0,
+          true
+        ],
+        [
+          536139010,
+          0,
+          true
+        ],
+        [
+          559616001,
+          0,
+          true
+        ],
+        [
+          559616013,
+          0,
+          true
+        ],
+        [
+          573716050,
+          0,
+          true
+        ]
+      ],
       "reference_rows": [
         [
           189616006,
@@ -818,15 +947,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le statut le plus fréquent est ACTIVE avec 63 603 clients, tandis que le statut le moins fréquent est LEFT CLUB avec seulement 26 clients.**  \n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, les quatre statuts de club comptent respectivement : ACTIVE 63 603, PRE‑CREATE 4 669, inconnu 301 et LEFT CLUB 26. Les trois premiers représentent la quasi‑totalité du portefeuille client, le statut LEFT CLUB étant marginal.  \n\nLecture : la répartition montre une forte concentration des clients actifs, ce qui indique que la majorité de la base est engagée. Les statuts PRE‑CREATE et inconnu restent modestes, et le nombre de membres ayant quitté le club est négligeable, suggérant une faible attrition sur la période étudiée.  \n\nPour aller plus loin : « Comment évoluent ces effectifs d’un mois à l’autre ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indices de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT cu.club_member_status AS club_member_status, COUNT(*) AS clients FROM dim_customer AS cu GROUP BY cu.club_member_status ORDER BY clients DESC LIMIT 50",
       "reference_sql": "SELECT club_member_status, count(*) AS clients FROM dim_customer GROUP BY 1 ORDER BY 2 DESC",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1282.6,
+      "timings": {
+        "retrieval_ms": 1781.4,
+        "sql_exec_ms": 16.0,
+        "sql_total_ms": 17.5,
+        "ttft_ms": 5764.8,
+        "answer_ms": 4802.9,
+        "total_ms": 6689.3
+      },
+      "client_total_ms": 6699.3,
       "generated_rows": [
         [
           "ACTIVE",
@@ -872,15 +1008,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**70,0 % des articles vendus passent par le canal 2.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, la part des articles vendus via le canal 2 s’élève à 70,0 %. Aucun autre chiffre n’est disponible pour comparer avec d’autres canaux ou d’autres périodes.\n\n**Lecture :** Cette proportion indique une forte concentration des ventes sur le canal 2, ce qui crée une dépendance importante vis‑à‑vis de ce canal. Une telle concentration peut rendre la catégorie sensible aux variations de performance ou aux changements de stratégie liés à ce canal.\n\nPour aller plus loin : comment évolue cette part d’une année à l’autre ?\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ROUND(CAST(100.0 * COUNT(*) FILTER(WHERE f.channel_id = 2) / NULLIF(COUNT(*), 0) AS DECIMAL), 1) AS part_pct FROM fact_sales AS f LIMIT 1",
       "reference_sql": "SELECT round(100.0 * count(*) FILTER (WHERE channel_id = 2) / count(*), 1) AS part_canal_2_pct FROM fact_sales",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2014.3,
+      "timings": {
+        "retrieval_ms": 3187.7,
+        "sql_exec_ms": 83.6,
+        "sql_total_ms": 86.0,
+        "ttft_ms": 7067.1,
+        "answer_ms": 4238.0,
+        "total_ms": 7584.8
+      },
+      "client_total_ms": 7591.0,
       "generated_rows": [
         [
           70.0
@@ -900,15 +1043,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le pic de ventes est de 5 181 articles vendus la semaine du 24 août 2020.**\n\nLes ventes hebdomadaires de la couleur Black oscillent entre 4 091 (creux le 17 août) et 5 181 (pic le 24 août), avec une moyenne de 4 626 articles par semaine. Le premier point de la série montre 4 582 articles, tandis que le dernier point complet (14 septembre) enregistre 4 349, soit une baisse de 5,1 % sur l’ensemble de la période. La plus forte hausse d’une semaine à l’autre est de +26,6 % (du 17 au 24 août) et la plus forte baisse de –13,4 % (du 7 au 14 septembre). La seconde moitié de la série progresse de 12,8 % par rapport à la première.\n\n**Lecture :** La série révèle une forte volatilité d’une semaine à l’autre, avec un pic notable suivi d’une légère remontée avant une nouvelle baisse. Cette variabilité indique que les ventes de la couleur Black sont sensibles aux fluctuations hebdomadaires, sans dépendance à un seul point de la période, mais avec une tendance globale légèrement positive dans la seconde moitié.\n\nPour aller plus loin : **Et d’une semaine à l’autre, quel est le taux de variation moyen ?**\n\nPérimètre : depuis le 03/08/2020 jusqu’au 21/09/2020 (toutes les semaines analysées).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.week_start_date AS semaine, COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200803 AND 20200922 AND a.colour_group_name = 'Black' GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 5000",
       "reference_sql": "SELECT d.week_start_date, count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.colour_group_name = 'Black' AND d.full_date >= DATE '2020-08-03' GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1780.6,
+      "timings": {
+        "retrieval_ms": 1777.9,
+        "sql_exec_ms": 62.2,
+        "sql_total_ms": 64.5,
+        "ttft_ms": 4971.7,
+        "answer_ms": 4467.8,
+        "total_ms": 6394.8
+      },
+      "client_total_ms": 6402.6,
       "generated_rows": [
         [
           "2020-08-03",
@@ -957,40 +1107,52 @@
     {
       "id": "t21",
       "question": "Quelle est la marge brute par couleur ?",
-      "correct": false,
-      "correct_tolerant": false,
+      "correct": true,
+      "correct_tolerant": true,
       "limit": null,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "Le corpus ne permet pas de conclure.",
       "engine": null,
       "jargon": [],
       "generated_sql": null,
       "reference_sql": null,
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1464.9,
+      "timings": {
+        "retrieval_ms": 1464.2,
+        "sql_total_ms": 14945.9,
+        "ttft_ms": 23061.2,
+        "answer_ms": 6643.7,
+        "total_ms": 23061.9
+      },
+      "client_total_ms": 23067.7,
       "generated_rows": [],
       "reference_rows": []
     },
     {
       "id": "t22",
       "question": "Comment définit-on le panier moyen dans ce projet ?",
-      "correct": false,
-      "correct_tolerant": false,
+      "correct": true,
+      "correct_tolerant": true,
       "limit": null,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "Le panier moyen est calculé en divisant le chiffre d’affaires (chiffre d'affaires) par le nombre de paniers, où un panier correspond à l’ensemble des ventes d’un même client le même jour, compté distinctement : paniers = COUNT(DISTINCT (client, jour)) et panier moyen = chiffre d’affaires / paniers [1]. Cette convention doit être rappelée dans chaque réponse qui cite le panier moyen [1].",
       "engine": null,
       "jargon": [],
       "generated_sql": null,
       "reference_sql": null,
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1475.0,
+      "timings": {
+        "retrieval_ms": 1898.2,
+        "sql_total_ms": 17619.7,
+        "ttft_ms": 20400.6,
+        "answer_ms": 1058.5,
+        "total_ms": 20577.9
+      },
+      "client_total_ms": 20583.4,
       "generated_rows": [],
       "reference_rows": []
     },
@@ -1002,15 +1164,22 @@
       "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Trousers est la catégorie la plus performante avec 265 d’chiffre d'affaires, soit 19,6 % du total.**  \n\nLes trois premiers types – Trousers (265, 19,6 %), Sweater (171, 12,7 %) et Dress (117, 8,7 %) – cumulent 41,0 % du chiffre d’affaires. Trousers réalise 1,5 fois plus que Sweater, et les dix catégories affichées représentent 72,8 % du total, le reste étant réparti sur les autres types.  \n\nLecture : la majeure partie du chiffre d’affaires se concentre sur quelques catégories, notamment les bas (Trousers) et les hauts (Sweater, Dress). Cette concentration indique une dépendance forte à ces segments, ce qui peut rendre le portefeuille sensible aux variations de la demande ou aux changements de tendance dans ces produits.  \n\nPour aller plus loin : « Comment évoluent ces parts de catégorie d’un mois à l’autre ? »  \n\nPérimètre : septembre 2020 (du 01/09/2020 au 22/09/2020), montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 10",
       "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1465.5,
+      "timings": {
+        "retrieval_ms": 1891.5,
+        "sql_exec_ms": 53.9,
+        "sql_total_ms": 61.6,
+        "ttft_ms": 2586.9,
+        "answer_ms": 1410.1,
+        "total_ms": 3450.3
+      },
+      "client_total_ms": 3459.1,
       "generated_rows": [
         [
           "Trousers",
@@ -1069,15 +1238,22 @@
       "limit": 5,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Trousers est en tête avec un chiffre d'affaires de 265, soit 19,6 % du total**.  \n\nLes trois premiers types de produit (Trousers, Sweater et Dress) cumulent 41,0 % du chiffre d'affaires, tandis que les cinq lignes affichées représentent 54,1 % du total. Trousers réalise 1,5 fois plus que Sweater (265 contre 171). Les parts respectives sont : Sweater 12,7 %, Dress 8,7 %, Jacket 8,1 % et Top 5,0 %.  \n\nLecture : la moitié du chiffre d'affaires provient de seulement cinq catégories, ce qui indique une forte concentration du volume de ventes sur un petit nombre de types de produit. Cette dépendance suggère qu’une variation de la demande sur l’une de ces catégories pourrait impacter significativement le résultat global.  \n\nPour aller plus loin : « Comment évolue le top 5 d’un mois à l’autre ? »  \n\nPérimètre : septembre 2020 (données du 01/09/2020 au 22/09/2020), montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 5",
       "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1634.0,
+      "timings": {
+        "retrieval_ms": 1719.5,
+        "sql_exec_ms": 60.1,
+        "sql_total_ms": 63.0,
+        "ttft_ms": 2542.6,
+        "answer_ms": 1573.9,
+        "total_ms": 3443.5
+      },
+      "client_total_ms": 3449.5,
       "generated_rows": [
         [
           "Trousers",
@@ -1136,15 +1312,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**61 025 articles ont été vendus le mois dernier.**\n\nLe total des articles vendus s’élève à 61 025, soit une moyenne de 1 969 articles par jour sur les 31 jours du mois d’août 2020.\n\n**Lecture :** Ce volume montre une activité soutenue tout au long du mois, sans pic ou creux apparent dans les données agrégées. La moyenne quotidienne indique une demande régulière, ce qui suggère une bonne stabilité des ventes pour la catégorie.\n\nPour aller plus loin : **Quel a été le chiffre d’affaires (indice de prix) associé à ces ventes ?**\n\nPérimètre : août 2020 (indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f WHERE f.date_key BETWEEN 20200801 AND 20200831 LIMIT 1",
       "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200801 AND 20200831",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1211.1,
+      "timings": {
+        "retrieval_ms": 1487.2,
+        "sql_exec_ms": 14.4,
+        "sql_total_ms": 16.2,
+        "ttft_ms": 2121.8,
+        "answer_ms": 893.2,
+        "total_ms": 2477.7
+      },
+      "client_total_ms": 2485.1,
       "generated_rows": [
         [
           61025
@@ -1164,15 +1347,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**3 309 articles ont été vendus cette semaine**.  \n\nSur la période partielle du 21/09/2020 au 22/09/2020, le total d’articles vendus s’élève à 3 309, ce qui correspond à une moyenne de 1 654 articles vendus par jour sur les deux jours disponibles.  \n\n**Lecture :** le volume de ventes est concentré sur une très courte période ; la moyenne quotidienne montre une activité soutenue malgré le fait que les données ne couvrent que deux jours. Cela indique que, pour cette semaine, la performance est évaluée sur un échantillon limité et doit être interprétée en tenant compte de cette durée réduite.  \n\nPour aller plus loin : **et d’une semaine à l’autre ?**  \n\nPérimètre : du 21/09/2020 au 22/09/2020 (données partielles).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f WHERE f.date_key BETWEEN 20200921 AND 20200922 LIMIT 1",
       "reference_sql": "SELECT count(*) AS units FROM fact_sales WHERE date_key BETWEEN 20200921 AND 20200922",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1499.8,
+      "timings": {
+        "retrieval_ms": 2705.7,
+        "sql_exec_ms": 5.2,
+        "sql_total_ms": 6.5,
+        "ttft_ms": 3455.2,
+        "answer_ms": 1337.5,
+        "total_ms": 4145.4
+      },
+      "client_total_ms": 4149.6,
       "generated_rows": [
         [
           3309
@@ -1200,11 +1390,11 @@
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 873.0,
-        "ttft_ms": 875.3,
-        "total_ms": 875.3
+        "retrieval_ms": 1811.3,
+        "ttft_ms": 1814.4,
+        "total_ms": 1814.4
       },
-      "client_total_ms": 880.0,
+      "client_total_ms": 1825.1,
       "generated_rows": [],
       "reference_rows": []
     },
@@ -1216,15 +1406,22 @@
       "limit": 3,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Ladieswear est le premier groupe avec 919, soit 64,7 % du total**.  \n\nLes trois premiers rayons cumulent 92,8 % du chiffre d’affaires : Ladieswear 919 (64,7 %), Divided 323 (22,7 %) et Sport 77,1 (5,4 %). Ladieswear réalise 2,8 fois plus que le deuxième rang, Divided.  \n\nLecture : la majeure partie du chiffre d’affaires provient de deux rayons, ce qui indique une forte concentration du volume de ventes sur Ladieswear et Divided. Le troisième rayon, Sport, reste marginal mais contribue à la diversification du portefeuille. Cette répartition suggère une dépendance importante aux deux premiers segments, à surveiller pour limiter les risques liés à une éventuelle variation de la demande.  \n\nPour aller plus loin : « Comment évoluent ces parts d’un mois à l’autre ? »  \n\nPérimètre : sur les 4 dernières semaines disponibles (indices de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY a.index_group_name ORDER BY ca DESC LIMIT 3",
       "reference_sql": "SELECT a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200831 AND 20200922 GROUP BY 1 ORDER BY 2 DESC LIMIT 3",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2097.1,
+      "timings": {
+        "retrieval_ms": 1667.2,
+        "sql_exec_ms": 74.6,
+        "sql_total_ms": 82.5,
+        "ttft_ms": 2533.1,
+        "answer_ms": 1210.1,
+        "total_ms": 3164.7
+      },
+      "client_total_ms": 3172.4,
       "generated_rows": [
         [
           "Ladieswear",
@@ -1265,15 +1462,22 @@
       "limit": 2,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Les ventes en unités ont reculé de 34,2 % entre août 2020 et septembre 2020.**  \n\nEn août 2020, 61 025 articles ont été vendus sur 31 jours (soit 1 969 unités par jour). En septembre 2020, la période partielle du 01/09 au 22/09 a enregistré 40 147 articles vendus sur 22 jours, soit 1 825 unités par jour, soit une baisse de 7,3 % en moyenne quotidienne.  \n\n**Lecture :** La diminution globale de 34,2 % reflète une chute nette du volume vendu d’un mois à l’autre, et la baisse de 7,3 % par jour confirme que la tendance n’est pas uniquement due à la différence de durée de la période. Cela indique une dynamique de demande en baisse pour le segment étudié.  \n\nPour aller plus loin : **Et d’une semaine à l’autre ?**  \n\nPérimètre : août 2020 complet vs septembre 2020 (du 01/09/2020 au 22/09/2020).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, COUNT(*) AS units, COUNT(DISTINCT f.date_key) AS nb_jours FROM fact_sales AS f WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY 1 ORDER BY 1 LIMIT 2",
       "reference_sql": "SELECT CASE WHEN f.date_key BETWEEN 20200801 AND 20200831 THEN 'P1 août 2020' ELSE 'P2 septembre 2020' END AS periode, count(*) AS units, count(DISTINCT f.date_key) AS nb_jours FROM fact_sales f WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 ORDER BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1679.3,
+      "timings": {
+        "retrieval_ms": 1738.4,
+        "sql_exec_ms": 76.5,
+        "sql_total_ms": 81.8,
+        "ttft_ms": 2740.0,
+        "answer_ms": 1572.9,
+        "total_ms": 3469.9
+      },
+      "client_total_ms": 3476.7,
       "generated_rows": [
         [
           "P1 août 2020",
@@ -1302,45 +1506,112 @@
     {
       "id": "t30",
       "question": "Analyse ces résultats",
-      "correct": false,
-      "correct_tolerant": false,
-      "limit": null,
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": "Je n'ai pas de résultat précédent à analyser dans cette conversation (l'API a peut-être redémarré). Pose d'abord une question chiffrée, par exemple « Compare les ventes d'août 2020 et de septembre 2020 », puis demande « Analyse ces résultats ».",
+      "answer": "**Constat**  \nLes ventes totales d’articles sont passées de 60 520 en août 2020 à 39 645 en septembre 2020, soit une baisse de **34,5 %**. En moyenne par jour, le chiffre passe de 1 952 à 1 802, soit **‑7,7 %**.\n\n**Ce qui explique l'écart**  \n- **Garment Full body** : chute de **‑61,4 %**, représente **25,0 %** de l’écart total.  \n- **Swimwear** : chute de **‑87,4 %**, représente **24,2 %** de l’écart total.  \n- **Garment Lower body** : chute de **‑27,9 %**, représente **17,2 %** de l’écart total.  \n\n**Points d'attention**  \n- Période partielle : les données de septembre ne couvrent que du 01/09 au 22/09, ce qui peut accentuer la différence de volume quotidien.\n\n**À creuser**  \n1. Quels sont les niveaux de stock disponibles pour les groupes *Full body* et *Swimwear* sur la période étudiée ?  \n2. Existe‑t‑il une variation de la demande selon les tranches d’âge ou les canaux de distribution qui pourrait expliquer la forte baisse de ces deux segments ?",
       "engine": null,
       "jargon": [],
-      "generated_sql": null,
+      "generated_sql": "SELECT a.product_group_name AS product_group_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY a.product_group_name ORDER BY ABS(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) DESC LIMIT 10",
       "reference_sql": null,
       "error": null,
       "rejections": 0,
       "timings": {
-        "retrieval_ms": 720.7,
-        "ttft_ms": 721.3,
-        "total_ms": 721.3
+        "retrieval_ms": 2220.4,
+        "sql_exec_ms": 94.7,
+        "sql_total_ms": 113.8,
+        "ttft_ms": 3292.5,
+        "answer_ms": 2040.5,
+        "total_ms": 4391.9
       },
-      "client_total_ms": 725.7,
-      "generated_rows": [],
+      "client_total_ms": 4396.9,
+      "generated_rows": [
+        [
+          "Garment Full body",
+          8490,
+          3279,
+          -61.4
+        ],
+        [
+          "Swimwear",
+          5785,
+          731,
+          -87.4
+        ],
+        [
+          "Garment Lower body",
+          12895,
+          9298,
+          -27.9
+        ],
+        [
+          "Garment Upper body",
+          21877,
+          19041,
+          -13.0
+        ],
+        [
+          "Underwear",
+          5349,
+          3074,
+          -42.5
+        ]
+      ],
       "reference_rows": []
     },
     {
       "id": "t31",
       "question": "Et le mois dernier ?",
       "correct": false,
-      "correct_tolerant": false,
-      "limit": null,
+      "correct_tolerant": true,
+      "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Trousers en tête avec 258 de chiffre d'affaires**  \n\nLes trois premiers types – Trousers (258, 15,8 %), Dress (250, 15,3 %) et Sweater (88,6, 5,4 %) – représentent 36,5 % du total. Trousers devance Dress de 3,2 % de part. Les dix lignes affichées cumulent 64,1 % du chiffre d'affaires, le reste étant réparti sur les autres types de produits.  \n\nLecture : la répartition montre une forte concentration sur deux catégories (Trousers et Dress) qui génèrent à elles seules près de 31 % du chiffre d'affaires. Cette dépendance suggère de surveiller de près l’évolution de ces segments et d’envisager des actions pour diversifier la performance parmi les autres types.  \n\nPour aller plus loin : « Comment évoluent ces parts de chiffre d'affaires par rapport à juillet ? »  \n\nPérimètre : août 2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
-      "generated_sql": null,
+      "generated_sql": "SELECT a.product_type_name AS product_type_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY a.product_type_name ORDER BY ca DESC LIMIT 10",
       "reference_sql": "SELECT a.product_type_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY 1 ORDER BY 2 DESC LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1389.6,
-      "generated_rows": [],
+      "timings": {
+        "retrieval_ms": 1833.3,
+        "sql_exec_ms": 67.0,
+        "sql_total_ms": 69.7,
+        "ttft_ms": 8705.3,
+        "answer_ms": 7401.1,
+        "total_ms": 9385.6
+      },
+      "client_total_ms": 9394.3,
+      "generated_rows": [
+        [
+          "Trousers",
+          258.36,
+          15.8
+        ],
+        [
+          "Dress",
+          250.26,
+          15.3
+        ],
+        [
+          "Sweater",
+          88.58,
+          5.4
+        ],
+        [
+          "T-shirt",
+          70.78,
+          4.3
+        ],
+        [
+          "Bra",
+          69.35,
+          4.3
+        ]
+      ],
       "reference_rows": [
         [
           "Trousers",
@@ -1372,15 +1643,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Les ventes d’articles ont reculé de 12,4 % sur l’ensemble de 2019, passant de 62 656 en janvier à 54 890 en décembre.**  \n\nLe pic mensuel se situe en juin avec 93 633 articles vendus, suivi de mai (77 183) et d’avril (73 024). Le creux est atteint en décembre (54 890). La hausse la plus forte d’un mois à l’autre est observée en juin (+21,3 % vs mai) et la plus forte baisse en août (‑29,8 % vs juillet). La dernière variation, en décembre, est de ‑7,1 % par rapport à novembre.  \n\n**Lecture :** la série montre une forte saisonnalité : un pic d’été très prononcé puis une baisse progressive, la seconde moitié de l’année étant 10,6 % inférieure à la première. Cette concentration des ventes autour du milieu d’année indique une dépendance aux périodes estivales et suggère de surveiller la dynamique post‑été pour anticiper la fin d’année.  \n\nPour aller plus loin : « Quel est l’évolution mensuelle comparée à 2020 ? »  \n\nPérimètre : année 2019 (tous les mois).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.year, d.month)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.year, d.month), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
       "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1725.4,
+      "timings": {
+        "retrieval_ms": 2103.5,
+        "sql_exec_ms": 101.7,
+        "sql_total_ms": 107.0,
+        "ttft_ms": 6439.3,
+        "answer_ms": 5179.9,
+        "total_ms": 7471.6
+      },
+      "client_total_ms": 7478.8,
       "generated_rows": [
         [
           "2019-01",
@@ -1439,15 +1717,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le pic d’articles vendus est de 2 006 le 17 septembre**.  \n\nSur les 7 jours, les trois premiers volumes sont 1 470 (16 sept.), 2 006 (17 sept.) et 1 967 (18 sept.). Le creux est de 1 470 le 16 sept., le pic de 2 006 le 17 sept., soit un écart de 536 articles. La moyenne quotidienne est de 1 760 articles. La plus forte hausse d’un jour à l’autre est de +36,5 % le 17 sept. et la plus forte baisse de ‑18,6 % le 20 sept. La dernière variation montre une hausse de +9,2 % le 22 sept.  \n\nLecture : la série montre une forte volatilité avec un pic suivi d’une légère stabilisation puis d’une baisse avant de rebondir. La seconde moitié de la semaine est en baisse de 9,8 % par rapport à la première, ce qui indique une concentration des ventes autour du pic du 17 septembre et une sensibilité aux variations quotidiennes.  \n\nPour aller plus loin : « Comment évoluent les ventes par catégorie de produit sur la même période ? »  \n\nPérimètre : les 7 derniers jours disponibles (16 sept. 2020 – 22 sept. 2020).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.full_date AS jour, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.full_date)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.full_date), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date LIMIT 5000",
       "reference_sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200916 AND 20200922 GROUP BY d.full_date ORDER BY d.full_date",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1416.8,
+      "timings": {
+        "retrieval_ms": 1378.4,
+        "sql_exec_ms": 9.6,
+        "sql_total_ms": 13.4,
+        "ttft_ms": 7483.1,
+        "answer_ms": 7188.1,
+        "total_ms": 8677.3
+      },
+      "client_total_ms": 8683.9,
       "generated_rows": [
         [
           "2020-09-16",
@@ -1506,15 +1791,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le chiffre d'affaires le plus élevé est 6 658 au deuxième trimestre 2019.**  \n\nLe pic de 6 658 (2019‑T2) est suivi de 5 828 (2020‑T2) et de 5 551 (2018‑T4). L’écart entre le premier et le deuxième meilleur trimestre est de 734. Le creux de la série est 4 317 (2020‑T1). La hausse la plus forte d’un trimestre à l’autre est de +35,0 % (2020‑T2 vs 2020‑T1), tandis que la plus forte baisse est de –18,2 % (2020‑T1 vs 2019‑T4). La moyenne trimestrielle est de 5 448, et la seconde moitié de la série est en baisse de 10,6 % par rapport à la première.  \n\n**Lecture :** la performance est concentrée autour de quelques pics, avec une forte volatilité d’un trimestre à l’autre et une tendance globale à la baisse sur la seconde moitié de la période.  \n\nPour aller plus loin : « Comment évolue le chiffre d’affaires d’un trimestre à l’autre en moyenne ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.year || '-T' || d.quarter AS trimestre, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter LIMIT 5000",
       "reference_sql": "SELECT d.year || '-T' || d.quarter AS trimestre, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.quarter ORDER BY d.year, d.quarter",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1899.2,
+      "timings": {
+        "retrieval_ms": 1648.2,
+        "sql_exec_ms": 240.5,
+        "sql_total_ms": 242.6,
+        "ttft_ms": 5705.5,
+        "answer_ms": 4774.7,
+        "total_ms": 6749.5
+      },
+      "client_total_ms": 6754.3,
       "generated_rows": [
         [
           "2018-T3",
@@ -1568,15 +1860,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le pic d’activité se situe le 24 août 2020 avec 4 032 clients différents.**  \n\nLes semaines les plus fréquentées sont le 24 août (4 032 clients), le 3 août (4 014 clients) et le 10 août (3 585 clients). Le nombre minimum est de 3 434 le 17 août. La moyenne hebdomadaire s’établit à 3 766 clients. La plus forte hausse d’une semaine à l’autre est de +17,4 % le 24 août par rapport au 17 août, tandis que la plus forte baisse est de −10,7 % le 10 août par rapport au 3 août. La seconde moitié de la série montre une baisse globale de 1,8 % par rapport à la première moitié.  \n\n**Lecture :** la fréquentation oscille fortement d’une semaine à l’autre, avec un pic concentré sur la dernière semaine complète et un creux la semaine précédente, ce qui indique une forte variabilité hebdomadaire sans tendance claire de croissance continue.  \n\nPour aller plus loin : « Comment évolue le nombre de clients différents d’une semaine à l’autre en comparant avec juillet 2020 ? »  \n\nPérimètre : août 2020 (indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.week_start_date AS semaine, COUNT(DISTINCT f.customer_key) AS clients FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date LIMIT 5000",
       "reference_sql": "SELECT d.week_start_date AS semaine, count(DISTINCT f.customer_key) AS clients FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200801 AND 20200831 GROUP BY d.week_start_date ORDER BY d.week_start_date",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1529.8,
+      "timings": {
+        "retrieval_ms": 1989.0,
+        "sql_exec_ms": 45.2,
+        "sql_total_ms": 47.2,
+        "ttft_ms": 4091.9,
+        "answer_ms": 3009.1,
+        "total_ms": 5154.1
+      },
+      "client_total_ms": 5159.9,
       "generated_rows": [
         [
           "2020-07-27",
@@ -1630,15 +1929,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Black reste la couleur dominante sur les trois années, mais sa part passe de 39,6 % en 2018 à 32,9 % en 2020, soit une baisse de 6,7 points.**  \n\nEn 2018, les trois premières parts sont : Black 39,6 %, Autres 38,9 % et Dark Blue 9,2 %. En 2019, elles sont : Black 34,6 %, Autres 39,7 % et White 10,8 %. En 2020, elles sont : Black 32,9 %, Autres 42,0 % et White 11,8 %. La progression la plus forte est celle du White (+4,6 pts de part) tandis que le Black enregistre le recul le plus important (‑6,7 pts).  \n\n**Lecture :** la part du Black diminue régulièrement, ce qui indique une diversification progressive des couleurs vendues. Le White gagne en attractivité, tandis que les « Autres » renforcent leur présence, suggérant que les couleurs moins classiques gagnent du terrain sans que les volumes globaux ne soient comparables entre 2018 et 2020.  \n\nPour aller plus loin : « Comment évoluent les parts de couleur d’une année à l’autre en volume d’articles vendus ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, parts en pourcentage d’articles vendus.",
       "engine": null,
       "jargon": [],
       "generated_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY COUNT(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY d.year) AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC LIMIT 5000",
       "reference_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT d.year AS annee, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, 2 ORDER BY d.year, units DESC",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2336.0,
+      "timings": {
+        "retrieval_ms": 2175.6,
+        "sql_exec_ms": 1237.8,
+        "sql_total_ms": 1244.2,
+        "ttft_ms": 14515.8,
+        "answer_ms": 12351.9,
+        "total_ms": 15849.7
+      },
+      "client_total_ms": 15854.6,
       "generated_rows": [
         [
           2018,
@@ -1707,45 +2013,57 @@
     {
       "id": "t37",
       "question": "alors d'un mois a lautre",
-      "correct": false,
-      "correct_tolerant": false,
+      "correct": true,
+      "correct_tolerant": true,
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Black reste la couleur la plus vendue chaque mois, avec une part qui varie entre 35,4 % et 42,0 % sur l’ensemble de la période.**  \n\nSur les 25 mois étudiés, Black représente 34,7 % du total (544 000 articles), suivi de White à 10,6 % (166 854) et Dark Blue à 6,9 % (107 812). L’écart entre Black et White est donc de plus de trois fois la part. La part de Light Beige a progressé de 2,0 % en septembre 2018 à 4,9 % en septembre 2020, tandis que Dark Blue est passée de 9,8 % à 4,1 % sur la même période. Au niveau mensuel, Black passe de 35,4 % (septembre 2018) à 37,7 % (octobre 2018) puis 42,0 % (novembre 2018), chute à 32,9 % (août 2020) avant de remonter à 37,1 % (septembre 2020).  \n\n**Lecture :** la catégorie reste fortement concentrée sur le noir, ce qui indique une dépendance majeure à ce segment. La hausse de Light Beige et la chute de Dark Blue montrent une évolution des préférences couleur, mais sans bouleverser la domination du noir.  \n\nPour aller plus loin : « Quel est le delta de part entre deux mois consécutifs pour chaque couleur ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (articles vendus en indice de prix).",
       "engine": null,
       "jargon": [],
-      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units, ROUND(CAST(100.0 * (COUNT(*) - LAG(COUNT(*)) OVER (ORDER BY d.year, d.month)) / NULLIF(LAG(COUNT(*)) OVER (ORDER BY d.year, d.month), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
+      "generated_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.colour_group_name ORDER BY COUNT(*) DESC LIMIT 5) SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS colour_group_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY d.year, d.month) AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month, 2 ORDER BY d.year, d.month, units DESC LIMIT 5000",
       "reference_sql": "WITH top_seg AS (SELECT a.colour_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5) SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, CASE WHEN a.colour_group_name IN (SELECT seg FROM top_seg) THEN a.colour_group_name ELSE 'Autres' END AS couleur, count(*) AS units, round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY d.year, d.month), 1) AS part_units_pct FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) GROUP BY d.year, d.month, 2 ORDER BY d.year, d.month, units DESC",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1185.4,
+      "timings": {
+        "retrieval_ms": 1054.2,
+        "sql_exec_ms": 1303.2,
+        "sql_total_ms": 1313.1,
+        "ttft_ms": 19552.9,
+        "answer_ms": 18736.3,
+        "total_ms": 21206.6
+      },
+      "client_total_ms": 21210.2,
       "generated_rows": [
         [
           "2018-09",
-          30077,
-          null
+          "Autres",
+          12407,
+          41.3
         ],
         [
-          "2018-10",
-          68538,
-          127.9
+          "2018-09",
+          "Black",
+          10641,
+          35.4
         ],
         [
-          "2018-11",
-          62094,
-          -9.4
+          "2018-09",
+          "Dark Blue",
+          2945,
+          9.8
         ],
         [
-          "2018-12",
-          56237,
-          -9.4
+          "2018-09",
+          "White",
+          2378,
+          7.9
         ],
         [
-          "2019-01",
-          62656,
-          11.4
+          "2018-09",
+          "Blue",
+          1095,
+          3.6
         ]
       ],
       "reference_rows": [
@@ -1784,23 +2102,47 @@
     {
       "id": "t38",
       "question": "Et en chiffre d'affaires ?",
-      "correct": false,
-      "correct_tolerant": false,
-      "limit": 1,
+      "correct": true,
+      "correct_tolerant": true,
+      "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le chiffre d'affaires a atteint son pic à 2 383 en juin 2019.**  \n\nSur les douze mois, les trois valeurs les plus élevées sont : juin 2019 (2 383), mai 2019 (2 156) et avril 2019 (2 119). Le plus bas niveau est de 1 505 en août 2019. La moyenne mensuelle s’établit à 1 870. La plus forte hausse d’un mois à l’autre est de +31,2 % en septembre 2019 par rapport à août 2019, tandis que la plus forte baisse est de –24,0 % en août 2019 par rapport à juillet 2019. Le chiffre d'affaires global a reculé de 6,8 % entre janvier et décembre 2019, avec une tendance à la baisse de 8,2 % sur la seconde moitié de l’année.\n\nLecture : ces chiffres montrent une forte concentration du chiffre d’affaires autour du premier semestre, avec un pic en été suivi d’une chute marquée en août et une dynamique globalement descendante en fin d’année. La dépendance à quelques mois clés suggère de surveiller les leviers saisonniers et d’atténuer la volatilité du second semestre.\n\nPour aller plus loin : « Comment évolue le chiffre d’affaires semaine à semaine sur 2019 ? »\n\nPérimètre : année 2019, montants en indice de prix.",
       "engine": null,
       "jargon": [],
-      "generated_sql": "SELECT ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f LIMIT 1",
+      "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month LIMIT 5000",
       "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 GROUP BY d.year, d.month ORDER BY d.year, d.month",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1505.2,
+      "timings": {
+        "retrieval_ms": 2024.7,
+        "sql_exec_ms": 174.1,
+        "sql_total_ms": 176.8,
+        "ttft_ms": 3305.6,
+        "answer_ms": 2217.6,
+        "total_ms": 4540.6
+      },
+      "client_total_ms": 4546.2,
       "generated_rows": [
         [
-          43611.01
+          "2019-01",
+          1649.42
+        ],
+        [
+          "2019-02",
+          1548.72
+        ],
+        [
+          "2019-03",
+          1846.45
+        ],
+        [
+          "2019-04",
+          2118.67
+        ],
+        [
+          "2019-05",
+          2156.11
         ]
       ],
       "reference_rows": [
@@ -1834,15 +2176,22 @@
       "limit": 5,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le Sweater est le type de produit le plus en hausse, avec +125,4 % d’articles vendus (de 2 293 à 5 169).**  \n\nLes cinq meilleures progressions sont : Sweater (+125,4 %), Boots (+113,6 %), Underwear Tights (+108,8 %), Coat (+86,5 %) et Pyjama set (+85,0 %). L’écart entre le premier et le deuxième rang est de 11,8 points de pourcentage. Tous ces segments dépassaient 30 articles vendus au départ, ce qui garantit une base suffisante pour la comparaison.  \n\nLecture : ces hausses montrent une concentration de la dynamique de vente sur quelques catégories clés, notamment les hauts et les chaussures. La forte progression du Sweater et des Boots suggère une demande saisonnière ou un succès de campagne, tandis que les autres catégories affichent également une dynamique positive, mais moins marquée.  \n\nPour aller plus loin : « Comment évoluent ces types de produits d’une semaine à l’autre ? »  \n\nPérimètre : 23 jours précédents comparé aux 4 dernières semaines disponibles.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.product_type_name AS product_type_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200831 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200808 AND 20200830 OR f.date_key BETWEEN 20200831 AND 20200922) GROUP BY a.product_type_name HAVING COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
       "reference_sql": "SELECT a.product_type_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200831 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200808 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200808 AND 20200830) >= 30 ORDER BY evolution_pct DESC NULLS LAST LIMIT 5",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1649.0,
+      "timings": {
+        "retrieval_ms": 2104.3,
+        "sql_exec_ms": 78.1,
+        "sql_total_ms": 87.7,
+        "ttft_ms": 7479.3,
+        "answer_ms": 6045.0,
+        "total_ms": 8344.1
+      },
+      "client_total_ms": 8350.6,
       "generated_rows": [
         [
           "Sweater",
@@ -1916,15 +2265,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**28,3 % du chiffre d'affaires sont réalisés le week‑end en 2019.**\n\nCe pourcentage représente la part du chiffre d'affaires total de l'année 2019 qui provient des ventes effectuées le samedi et le dimanche. Aucun autre chiffre n’est disponible pour comparer avec d’autres périodes ou segments.\n\n**Lecture :** Plus d’un quart du chiffre d'affaires de la catégorie provient du week‑end, ce qui montre une forte dépendance aux deux jours de fin de semaine. Il peut être pertinent de suivre de près la performance de ces jours pour anticiper les variations saisonnières et optimiser les actions promotionnelles ou de stock.\n\nPour aller plus loin : **Quel est le même indicateur pour les années précédentes ?**\n\nPérimètre : année 2019, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ROUND(100.0 * SUM(f.price) FILTER(WHERE d.is_weekend) / NULLIF(SUM(f.price), 0), 1) AS part_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231 LIMIT 1",
       "reference_sql": "SELECT round(100.0 * sum(f.price) FILTER (WHERE d.is_weekend) / sum(f.price), 1) AS part_weekend_pct FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20190101 AND 20191231",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1617.0,
+      "timings": {
+        "retrieval_ms": 2037.4,
+        "sql_exec_ms": 212.3,
+        "sql_total_ms": 216.3,
+        "ttft_ms": 2906.4,
+        "answer_ms": 1135.8,
+        "total_ms": 3459.7
+      },
+      "client_total_ms": 3466.7,
       "generated_rows": [
         [
           28.3
@@ -1944,15 +2300,22 @@
       "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le chiffre d'affaires total des 5 rayons est passé de 22 441 à 14 729, soit une baisse de 34,4 %**.  \n\nSur l’ensemble des rayons, le chiffre d'affaires moyen par jour est passé de 61,5 à 55,4, soit une diminution de 9,9 % (365 jours contre 266 jours, comparaison juste). Les trois premiers rayons en volume sont : Ladieswear 15 073 → 9 994 (‑33,7 %), Divided 4 756 → 3 094 (‑34,9 %) et Menswear 1 222 → 747 (‑38,9 %). L’écart d’évolution entre le premier et le deuxième rayon est de 1,2 point de pourcentage.  \n\n**Lecture :** la majeure partie du recul (65,9 % de l’écart total) provient du rayon Ladieswear, ce qui montre une forte concentration du chiffre d'affaires sur ce segment. La baisse généralisée, notamment dans Baby/Children (‑65,3 %) et Sport (‑15,8 %), indique une sensibilité globale du portefeuille aux conditions de 2020.  \n\nPour aller plus loin : « Quel est l’impact de la saisonnalité sur chaque rayon ? »  \n\nPérimètre : comparaison 2019 vs 2020 (données partielles du 01/01/2020 au 22/09/2020) ; montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.index_group_name AS index_group_name, ROUND(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, ROUND(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2, ROUND(100.0 * (SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922) - SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231)) / NULLIF(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231), 0), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922) GROUP BY a.index_group_name ORDER BY ABS(SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20200101 AND 20200922) - SUM(f.price) FILTER(WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
       "reference_sql": "SELECT a.index_group_name, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231), 2) AS ca_p1, round(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922), 2) AS ca_p2 FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 OR f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1 ORDER BY abs(sum(f.price) FILTER (WHERE f.date_key BETWEEN 20200101 AND 20200922) - sum(f.price) FILTER (WHERE f.date_key BETWEEN 20190101 AND 20191231)) DESC LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1828.2,
+      "timings": {
+        "retrieval_ms": 1489.1,
+        "sql_exec_ms": 321.4,
+        "sql_total_ms": 330.3,
+        "ttft_ms": 2747.0,
+        "answer_ms": 2119.5,
+        "total_ms": 4023.3
+      },
+      "client_total_ms": 4031.0,
       "generated_rows": [
         [
           "Ladieswear",
@@ -2021,15 +2384,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le mois qui a enregistré le plus grand nombre d’articles vendus est juin 2019 avec 93 633 articles vendus.**\n\nSur l’ensemble de la période du 20 / 09 / 2018 au 22 / 09 / 2020, ce mois constitue le pic de ventes ; aucune autre période n’atteint ce niveau, ce qui en fait le point culminant du classement mensuel.\n\nLecture : ce pic indique une concentration importante de la demande en juin 2019, suggérant une saisonnalité ou un événement particulier qui a fortement stimulé les ventes. Cette dépendance à un seul mois peut influencer la planification des stocks et les actions promotionnelles.\n\nPour aller plus loin : « Comment les ventes de juin 2019 se comparent‑elles aux mois voisins ? »\n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020 (articles vendus en indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT TO_CHAR(MAKE_DATE(d.year, d.month, 1), 'YYYY-MM') AS mois, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
       "reference_sql": "SELECT to_char(make_date(d.year, d.month, 1), 'YYYY-MM') AS mois, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.year, d.month ORDER BY units DESC LIMIT 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1623.6,
+      "timings": {
+        "retrieval_ms": 1356.2,
+        "sql_exec_ms": 179.4,
+        "sql_total_ms": 181.4,
+        "ttft_ms": 2177.6,
+        "answer_ms": 1164.0,
+        "total_ms": 2791.5
+      },
+      "client_total_ms": 2795.9,
       "generated_rows": [
         [
           "2019-06",
@@ -2051,15 +2421,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le panier moyen le plus élevé est observé chez la tranche d’âge 30‑39, avec 0,115.**  \n\nLe classement complet montre : 30‑39 à 0,115, 40‑49 à 0,0984, 20‑29 à 0,0945, 50‑59 à 0,0935, 60+ à 0,0803, les clients inconnus à 0,0779, et les moins de 20 ans à 0,0644. La différence entre la première et la deuxième tranche est notable, tandis que la tranche <20 présente le panier moyen le plus bas.  \n\nLecture : la clientèle 30‑39 génère le panier moyen le plus important, ce qui indique une concentration de valeur d’achat autour de cette tranche d’âge. Les plus jeunes (<20) dépensent nettement moins, ce qui suggère une moindre capacité d’achat ou un comportement d’achat différent.  \n\nPour aller plus loin : « Comment évolue le panier moyen par tranche d’âge d’une année à l’autre ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT cu.age_band AS age_band, ROUND(SUM(f.price) / NULLIF(COUNT(DISTINCT (f.customer_key, f.date_key)), 0), 4) AS panier_moyen FROM fact_sales AS f JOIN dim_customer AS cu USING (customer_key) GROUP BY cu.age_band ORDER BY cu.age_band LIMIT 50",
       "reference_sql": "SELECT cu.age_band, round(sum(f.price) / count(DISTINCT (f.customer_key, f.date_key)), 4) AS panier_moyen FROM fact_sales f JOIN dim_customer cu USING (customer_key) GROUP BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 7993.3,
+      "timings": {
+        "retrieval_ms": 1559.9,
+        "sql_exec_ms": 9129.7,
+        "sql_total_ms": 9132.2,
+        "ttft_ms": 11460.9,
+        "answer_ms": 1659.7,
+        "total_ms": 12436.6
+      },
+      "client_total_ms": 12444.1,
       "generated_rows": [
         [
           "20-29",
@@ -2113,15 +2490,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**30 687 robes noires ont été vendues en 2019.**  \n\nSur l’ensemble de l’année, le total d’articles vendus s’élève à 30 687, ce qui correspond à une moyenne de 84,1 articles vendus chaque jour sur les 365 jours de la période.  \n\nLecture : ces chiffres montrent un volume de ventes important et constant tout au long de l’année, indiquant que le segment « robe noire » représente une part significative du chiffre d’affaires du rayon. La régularité quotidienne suggère une demande stable, sans pic ou creux marqués.  \n\nPour aller plus loin : « Comment évoluent les ventes de robes noires d’une année sur l’autre ? »  \n\nPérimètre : année 2019, articles vendus (indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT COUNT(*) AS units FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.colour_group_name = 'Black' AND a.product_type_name = 'Dress' LIMIT 1",
       "reference_sql": "SELECT count(*) AS units FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20190101 AND 20191231 AND a.product_type_name = 'Dress' AND a.colour_group_name = 'Black'",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2233.1,
+      "timings": {
+        "retrieval_ms": 1466.9,
+        "sql_exec_ms": 86.5,
+        "sql_total_ms": 88.3,
+        "ttft_ms": 2274.5,
+        "answer_ms": 1159.7,
+        "total_ms": 2793.3
+      },
+      "client_total_ms": 2800.9,
       "generated_rows": [
         [
           30687
@@ -2141,15 +2525,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le jour où l’on vend le plus d’articles est le samedi, avec 250 918 articles.**  \n\nLes trois jours les plus performants sont le samedi (250 918 articles, 16,0 %), le jeudi (241 116 articles, 15,4 %) et le mercredi (237 929 articles, 15,2 %). Ensemble, ils représentent 41,2 % du total des ventes. Le dimanche reste le jour le plus faible avec 197 463 articles (12,6 %).  \n\n**Lecture :** La répartition montre une concentration importante du chiffre d’affaires sur le week‑end, en particulier le samedi, ce qui indique une forte dépendance aux achats de fin de semaine. Les jours de semaine affichent des parts plus équilibrées, suggérant une activité plus stable mais moins intense que le week‑end.  \n\nPour aller plus loin : **Comment évoluent ces parts d’un mois à l’autre ?**  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.day_name AS day_name, COUNT(*) AS units, ROUND(CAST(100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS DECIMAL), 1) AS part_units_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week LIMIT 50",
       "reference_sql": "SELECT d.day_name, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.day_of_week, d.day_name ORDER BY d.day_of_week",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1402.4,
+      "timings": {
+        "retrieval_ms": 1773.5,
+        "sql_exec_ms": 294.9,
+        "sql_total_ms": 297.7,
+        "ttft_ms": 3026.0,
+        "answer_ms": 1600.1,
+        "total_ms": 3799.0
+      },
+      "client_total_ms": 3806.7,
       "generated_rows": [
         [
           "lundi",
@@ -2208,15 +2599,22 @@
       "limit": 1,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le chiffre d'affaires du 15 mars 2020 était de 33,4 (indice de prix).**  \n\nCe jour‑unique montre un chiffre d'affaires de 33,4, sans autre valeur de comparaison disponible dans l’extrait. Aucun écart avec un deuxième rang ou une variation quotidienne ne peut être calculé ici, la donnée étant isolée.  \n\n**Lecture :** Le résultat reflète le niveau d’activité pour cette date précise, mais il ne permet pas d’identifier de tendance, de concentration sectorielle ou de saisonnalité. Il constitue simplement un point de référence ponctuel dans le suivi des performances.  \n\nPour aller plus loin : **Quel était le chiffre d'affaires la semaine précédente ?**  \n\nPérimètre : le 15 / 03 / 2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f WHERE f.date_key BETWEEN 20200315 AND 20200315 LIMIT 1",
       "reference_sql": "SELECT round(sum(f.price), 2) AS ca FROM fact_sales f WHERE f.date_key = 20200315",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2043.8,
+      "timings": {
+        "retrieval_ms": 1557.2,
+        "sql_exec_ms": 6.0,
+        "sql_total_ms": 7.6,
+        "ttft_ms": 2070.2,
+        "answer_ms": 930.9,
+        "total_ms": 2557.9
+      },
+      "client_total_ms": 2564.1,
       "generated_rows": [
         [
           33.41
@@ -2236,15 +2634,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le pic de la semaine est 659 paniers le 17 septembre**.  \n\nSur les 7 jours, les trois valeurs les plus élevées sont 659 (17 09), 651 (18 09) et 644 (19 09), le premier dépassant le second de seulement 8 paniers. Le nombre de paniers varie de 443 le 14 09 à 462 le 20 09 (+4,3 %). Le creux est de 395 le 15 09. La moyenne quotidienne s’établit à 533 paniers. La hausse la plus forte d’un jour à l’autre est de 39,0 % le 17 09 par rapport au 16 09, tandis que la plus forte baisse est de 28,3 % le 20 09 par rapport au 19 09. La seconde moitié de la série est en hausse de 33,9 % par rapport à la première.  \n\n**Lecture :** la distribution des paniers est très concentrée autour de la fin de semaine, avec un pic soudain puis un net repli le dernier jour. Cette volatilité indique une forte sensibilité aux facteurs quotidiens (promotions, événements) et une dépendance à quelques jours clés pour le volume global.  \n\nPour aller plus loin : « Comment évolue le nombre moyen de paniers sur les deux dernières semaines ? »  \n\nPérimètre : semaine précédente (14 09 2020 – 20 09 2020).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.full_date AS jour, COUNT(DISTINCT (f.customer_key, f.date_key)) AS paniers, ROUND(CAST(100.0 * (COUNT(DISTINCT (f.customer_key, f.date_key)) - LAG(COUNT(DISTINCT (f.customer_key, f.date_key))) OVER (ORDER BY d.full_date)) / NULLIF(LAG(COUNT(DISTINCT (f.customer_key, f.date_key))) OVER (ORDER BY d.full_date), 0) AS DECIMAL), 1) AS variation_pct FROM fact_sales AS f JOIN dim_date AS d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date LIMIT 5000",
       "reference_sql": "SELECT d.full_date AS jour, count(DISTINCT (f.customer_key, f.date_key)) AS paniers FROM fact_sales f JOIN dim_date d USING (date_key) WHERE f.date_key BETWEEN 20200914 AND 20200920 GROUP BY d.full_date ORDER BY d.full_date",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1563.6,
+      "timings": {
+        "retrieval_ms": 1964.8,
+        "sql_exec_ms": 39.4,
+        "sql_total_ms": 44.9,
+        "ttft_ms": 3183.5,
+        "answer_ms": 2453.2,
+        "total_ms": 4561.2
+      },
+      "client_total_ms": 4569.5,
       "generated_rows": [
         [
           "2020-09-14",
@@ -2303,15 +2708,22 @@
       "limit": 3,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Jersey Fancy est en tête avec 850, soit 14,6 % du chiffre d’affaires du T2 2020.**  \n\nLes trois familles les plus performantes sont Jersey Fancy (850 – 14,6 %), Swimwear (676 – 11,6 %) et Trousers (660 – 11,3 %). Jersey Fancy devance Swimwear de 25,9 % et les trois premières cumulent 37,5 % du total, le reste étant réparti sur les autres familles.  \n\nLecture : plus d’un tiers du chiffre d’affaires provient de seulement trois familles, ce qui indique une forte concentration du portefeuille sur ces segments. La différence notable entre la première et la deuxième place montre une dépendance particulière à Jersey Fancy, tandis que Swimwear et Trousers restent des contributeurs importants mais moins dominants.  \n\nPour aller plus loin : « Comment évolue le top 3 des familles de vêtements d’un trimestre à l’autre ? »  \n\nPérimètre : T2 2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.garment_group_name AS garment_group_name, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY a.garment_group_name ORDER BY ca DESC LIMIT 3",
       "reference_sql": "SELECT a.garment_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200401 AND 20200630 GROUP BY 1 ORDER BY ca DESC LIMIT 3",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2004.1,
+      "timings": {
+        "retrieval_ms": 1860.7,
+        "sql_exec_ms": 107.5,
+        "sql_total_ms": 110.7,
+        "ttft_ms": 2731.3,
+        "answer_ms": 1366.4,
+        "total_ms": 3435.8
+      },
+      "client_total_ms": 3441.7,
       "generated_rows": [
         [
           "Jersey Fancy",
@@ -2352,15 +2764,22 @@
       "limit": 5000,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Ladieswear reste en tête sur les 9 trimestres avec 71,3 % du chiffre d’affaires total, et affiche la plus forte progression (+21,2 %) entre 2018‑T4 et 2020‑T2.**  \n\nSur l’ensemble de la période, le chiffre d’affaires cumulé se répartit ainsi : Ladieswear 28 993 (71,3 %), Divided 9 247 (22,7 %) et Menswear 2 414 (5,9 %). L’écart entre le premier et le deuxième rayon est de 48,6 points de part de marché. Entre 2018‑T4 et 2020‑T2, Ladieswear passe de 3 393 à 4 112, Divided baisse légèrement de 1 203 à 1 174 (‑2,4 %) et Menswear recule fortement de 387 à 282 (‑27,0 %).  \n\n**Lecture :** le chiffre d’affaires est fortement concentré sur le segment Ladieswear, ce qui crée une dépendance importante. Divided reste stable, tandis que Menswear montre une dynamique négative marquée, suggérant un besoin d’ajustement d’assortiment ou de promotion.  \n\nPour aller plus loin : « Quelle est la variation du chiffre d’affaires par jour entre deux trimestres consécutifs ? »  \n\nPérimètre : du 20/09/2018 au 22/09/2020, montants en indice de prix.",
       "engine": null,
       "jargon": [],
       "generated_sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales AS f JOIN dim_article AS a USING (article_id) GROUP BY a.index_group_name ORDER BY SUM(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name AS index_group_name, ROUND(SUM(f.price), 2) AS ca FROM fact_sales AS f JOIN dim_article AS a USING (article_id) JOIN dim_date AS d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC LIMIT 5000",
       "reference_sql": "WITH top_seg AS (SELECT a.index_group_name AS seg FROM fact_sales f JOIN dim_article a USING (article_id) GROUP BY 1 ORDER BY sum(f.price) DESC LIMIT 3) SELECT d.year || '-T' || d.quarter AS trimestre, a.index_group_name, round(sum(f.price), 2) AS ca FROM fact_sales f JOIN dim_article a USING (article_id) JOIN dim_date d USING (date_key) WHERE a.index_group_name IN (SELECT seg FROM top_seg) GROUP BY d.year, d.quarter, 2 ORDER BY d.year, d.quarter, ca DESC",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2524.1,
+      "timings": {
+        "retrieval_ms": 1611.2,
+        "sql_exec_ms": 1386.3,
+        "sql_total_ms": 1391.0,
+        "ttft_ms": 3932.3,
+        "answer_ms": 2254.1,
+        "total_ms": 5346.4
+      },
+      "client_total_ms": 5355.4,
       "generated_rows": [
         [
           "2018-T3",
@@ -2424,15 +2843,22 @@
       "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Le jour où l’on a le plus vendu est le 28 septembre 2019 avec 9 885 articles.**  \n\nLes trois premiers jours concentrent la majeure partie des ventes : 28 / 09 / 2019 (9 885), 11 / 04 / 2020 (8 301) et 29 / 11 / 2019 (7 423). Le premier dépasse le deuxième de 19,1 %. Le dixième jour du classement, le 28 / 11 / 2019, enregistre 5 105 articles, montrant un écart de plus de 4 800 articles entre le top et la limite du top 10.  \n\n**Lecture :** ces dix journées représentent des pics de demande très concentrés, avec plus de la moitié des ventes du top 10 réalisées sur les trois premiers jours. Cela indique une forte dépendance à quelques dates clés, probablement liées à des événements promotionnels ou saisonniers, et souligne l’importance de préparer les stocks autour de ces moments.  \n\nPour aller plus loin : « Comment évoluent ces pics d’une année à l’autre ? »  \n\nPérimètre : du 20 / 09 / 2018 au 22 / 09 / 2020.",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT d.full_date AS jour, COUNT(*) AS units FROM fact_sales AS f JOIN dim_date AS d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
       "reference_sql": "SELECT d.full_date AS jour, count(*) AS units FROM fact_sales f JOIN dim_date d USING (date_key) GROUP BY d.full_date ORDER BY units DESC LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1830.6,
+      "timings": {
+        "retrieval_ms": 1245.7,
+        "sql_exec_ms": 169.2,
+        "sql_total_ms": 170.5,
+        "ttft_ms": 2013.0,
+        "answer_ms": 1423.5,
+        "total_ms": 2920.6
+      },
+      "client_total_ms": 2926.3,
       "generated_rows": [
         [
           "2019-09-28",
@@ -2486,15 +2912,22 @@
       "limit": 10,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Other Yellow recule de -88,1 %**.  \n\nLes trois plus fortes baisses sont : Other Yellow passe de 126 à 15 articles vendus (‑88,1 %), Other Orange de 116 à 25 (‑78,4 %) et Other Pink de 166 à 36 (‑78,3 %). L’écart entre la première et la deuxième chute est de 9,7 points de pourcentage. Toutes les périodes ne sont pas de même durée (31 jours contre 22 jours) ; la comparaison « par jour » reste la plus juste.  \n\nLecture : la chute se concentre sur les teintes « Other », ce qui montre une dépendance forte à ces segments marginalisés. Leur perte importante pourrait impacter la variété perçue du rayon et nécessite un suivi pour éviter une érosion de l’assortiment.  \n\nPour aller plus loin : « Quel est l’impact de ces baisses sur le chiffre d’affaires par couleur ? »  \n\nPérimètre : août 2020 comparé à septembre 2020 (partiel : données du 01/09/2020 au 22/09/2020).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT a.colour_group_name AS colour_group_name, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, ROUND(CAST(100.0 * (COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200901 AND 20200922) - COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831), 0) AS DECIMAL), 1) AS evolution_pct FROM fact_sales AS f JOIN dim_article AS a USING (article_id) WHERE (f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922) GROUP BY a.colour_group_name HAVING COUNT(*) FILTER(WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC LIMIT 10",
       "reference_sql": "SELECT a.colour_group_name, count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) AS units_p1, count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) AS units_p2, round(100.0 * (count(*) FILTER (WHERE f.date_key BETWEEN 20200901 AND 20200922) - count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831)) / NULLIF(count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831), 0), 1) AS evolution_pct FROM fact_sales f JOIN dim_article a USING (article_id) WHERE f.date_key BETWEEN 20200801 AND 20200831 OR f.date_key BETWEEN 20200901 AND 20200922 GROUP BY 1 HAVING count(*) FILTER (WHERE f.date_key BETWEEN 20200801 AND 20200831) >= 30 ORDER BY evolution_pct ASC NULLS LAST LIMIT 10",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 1478.3,
+      "timings": {
+        "retrieval_ms": 1735.0,
+        "sql_exec_ms": 69.9,
+        "sql_total_ms": 75.0,
+        "ttft_ms": 6091.1,
+        "answer_ms": 5029.3,
+        "total_ms": 6930.8
+      },
+      "client_total_ms": 6937.8,
       "generated_rows": [
         [
           "Other Yellow",
@@ -2568,15 +3001,22 @@
       "limit": 50,
       "limit_reason": null,
       "period": null,
-      "answer": null,
+      "answer": "**Canal 2 détient le chiffre d'affaires le plus élevé avec 11 497**.  \n\nLe chiffre d'affaires se répartit ainsi : Canal 2 réalise 11 497, soit 78,1 % du total, tandis que Canal 1 atteint 3 232, soit 21,9 %. Aucun autre canal n’est présent dans les données.  \n\n**Lecture :** la quasi‑totalité du chiffre d'affaires provient du Canal 2, ce qui indique une forte concentration des ventes sur ce canal et une dépendance importante vis‑à‑vis de celui‑ci. Cette répartition suggère que les actions de développement ou de diversification devront d’abord s’appuyer sur le Canal 2.  \n\nPour aller plus loin : « Comment évolue cette répartition sur le même intervalle en 2021 ? »  \n\nPérimètre : année 2020, données du 01/01/2020 au 22/09/2020 (indice de prix).",
       "engine": null,
       "jargon": [],
       "generated_sql": "SELECT ch.channel_label AS channel_label, ROUND(SUM(f.price), 2) AS ca, ROUND(100.0 * SUM(f.price) / SUM(SUM(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales AS f JOIN dim_channel AS ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY ch.channel_label ORDER BY ch.channel_label LIMIT 50",
       "reference_sql": "SELECT ch.channel_label, round(sum(f.price), 2) AS ca, round(100.0 * sum(f.price) / sum(sum(f.price)) OVER (), 1) AS part_ca_pct FROM fact_sales f JOIN dim_channel ch USING (channel_id) WHERE f.date_key BETWEEN 20200101 AND 20200922 GROUP BY 1",
-      "error": "llm : LLM indisponible : Quota du fournisseur LLM atteint (réessai possible dans 14 min). Attends, ou change de modèle (LLM_MODEL) : chaque modèle Groq a son propre quota.",
+      "error": null,
       "rejections": 0,
-      "timings": {},
-      "client_total_ms": 2316.3,
+      "timings": {
+        "retrieval_ms": 1311.5,
+        "sql_exec_ms": 137.7,
+        "sql_total_ms": 141.6,
+        "ttft_ms": 2451.7,
+        "answer_ms": 1608.5,
+        "total_ms": 3126.0
+      },
+      "client_total_ms": 3133.3,
       "generated_rows": [
         [
           "Canal 1",
