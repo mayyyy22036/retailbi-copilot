@@ -1,0 +1,23 @@
+
+# Variante COMPLETE : tout dans le cluster, modeles TEI compris (16 Go)
+#   kubectl apply -k k8s/complet
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+patches:
+  - target: { kind: HorizontalPodAutoscaler, name: backend }
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 8
+  - target: { kind: Deployment, name: frontend }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: HorizontalPodAutoscaler, name: frontend }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
