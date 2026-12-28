@@ -30,6 +30,22 @@ dépendances : 392 Mo, au-dessus du seuil.
 
 ## Kubernetes
 
-25 ressources (`kubectl kustomize k8s`), toutes valides avec `kubeconform -strict`. Déploiement réel à faire sur
-Docker Desktop (GUIDE_S7.md, étape 6) : noter ici la sortie de `kubectl get pods,svc,ingress,hpa -n retailbi`
-et la montée du HPA pendant `k8s/load_test.py`.
+25 ressources (`kubectl kustomize k8s/complet`), toutes valides avec `kubeconform -strict`.
+
+Déploiement réel le 28/12/2026 : variante `k8s/complet`, cluster kind à un nœud (Kubernetes 1.37, 4 cœurs, 16 Go)
+dans GitHub Codespaces, car nos PC n'ont que 8 Go de RAM.
+
+| Mesure | Résultat |
+| --- | --- |
+| Pods `Ready` | 9 / 9 (API 2, frontend 2, PostgreSQL, Qdrant, Redis, embedder, reranker) |
+| Données | 1 568 256 ventes, 104 passages dans Qdrant |
+| `/ready` à travers l'Ingress | 200 en 15 à 41 ms |
+| Charge sans LLM, 60 clients, 180 s (`k8s/load_test.py`) | 23 913 requêtes (133/s), 0 erreur, p50 311 ms, p95 1 322 ms |
+| HPA (cible 70 % de CPU) | de 2 à 7 pods demandés : 5 Running, 2 Pending (CPU du nœud entièrement réservé), puis retour à 2 |
+| Résilience : suppression simultanée des 2 pods API | de nouveau prêts en 15,5 s |
+| Arrêt puis redémarrage de la machine | 9 / 9 pods prêts, 1 568 256 ventes toujours présentes |
+| Premier mot du chatbot (1 essai, modèles sur CPU) | 5,0 s |
+
+Limites : un seul nœud, donc pas de tolérance à une panne de la machine ; le test de charge n'appelle pas le LLM.
+Après une ingestion, relancer l'API (`kubectl rollout restart deploy/backend -n retailbi`) : l'index BM25 est
+construit au démarrage des pods.
