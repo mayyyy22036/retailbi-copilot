@@ -9,7 +9,7 @@ Branche : `feat/s7-conteneurisation` (1 commit sur `main` 67dc430). Commandes é
 | Dockerfile multi-stage, image API < 350 Mo | `Dockerfile.backend` | oui : 68 Mo compressée, 284 Mo sur disque |
 | Exécution rootless, UID 10001 | `Dockerfile.backend`, `Dockerfile.frontend` | oui : `id -u` = 10001 dans les 2 images |
 | Compose de production avec sondes de santé | `docker-compose.prod.yml` | oui : 7 services `healthy`, flux SSE de bout en bout |
-| Option d'excellence : Kubernetes (Ingress, Services, HPA) | `k8s/` | 25 ressources valides (kubeconform strict) ; **pas lancé sur un vrai cluster** |
+| Option d'excellence : Kubernetes (Ingress, Services, HPA) | `k8s/` | 25 ressources valides (kubeconform strict) ; **déployé et testé le 28/12/2026** sur un cluster kind (variante `k8s/complet`, mesures dans `docs/DEPLOIEMENT_S7.md`) |
 
 ### Le choix principal : les modèles sortent de l'API
 
@@ -30,7 +30,9 @@ Avec torch et sentence-transformers, l'image de l'API pèse environ 1,5 Go : imp
 | `docker-compose.prod.full.yml` | repli : API avec modèles intégrés, sans TEI |
 | `app/main.py` | nouvelle sonde `GET /ready` (503 tant que PostgreSQL, Qdrant et le moteur RAG ne sont pas prêts) |
 | `src/rag_core/embeddings.py`, `app/services/rag_engine.py` | clients `TeiEmbedder`, `TeiReranker` |
-| `k8s/*.yaml` + `kustomization.yaml` | Namespace, ConfigMap, StatefulSets db et qdrant, Deployments, Services, Ingress, HPA, PDB, NetworkPolicy |
+| `k8s/base/` | Namespace, ConfigMap, StatefulSets db et qdrant, Deployments, Services, Ingress, HPA, PDB, NetworkPolicy |
+| `k8s/complet/` | base + HPA 2 à 8 pods + 2 frontends, tout dans le cluster, modèles TEI compris (variante testée) |
+| `k8s/standard/` | comme `complet`, mais modèles TEI laissés dans `docker-compose.prod.yml` (manifestes valides, non déployée) |
 | `k8s/make_secret.py` | crée le Secret Kubernetes depuis `.env` (rien n'est écrit sur le disque) |
 | `k8s/seed_cluster.py` | copie la base et la collection Qdrant du compose vers le cluster |
 | `k8s/load_test.py` | test de charge sans LLM (répétition, démo du HPA) |
@@ -156,9 +158,9 @@ docker build -f Dockerfile.frontend --build-arg NEXT_PUBLIC_API_URL=http://api.r
 ### 6.3 Déployer
 
 ```powershell
-kubectl apply -f k8s\00-namespace.yaml
+kubectl apply -f k8s\base\00-namespace.yaml
 python k8s\make_secret.py | kubectl apply -f -      # Secret depuis .env, jamais écrit sur le disque
-kubectl apply -k k8s\
+kubectl apply -k k8s\complet
 kubectl get pods -n retailbi -w                     # Ctrl+C quand tout est Running (TEI : 5 à 15 min la 1re fois)
 ```
 
@@ -190,7 +192,7 @@ Pour libérer de la mémoire pendant les essais Kubernetes, la pile compose peut
 - **Secret** séparé de la **ConfigMap** ; dans l'API, la ConfigMap est lue en dernier et remplace les adresses `127.0.0.1` du `.env` par les noms de Services.
 - API : 2 répliques minimum, mise à jour sans coupure (`maxUnavailable: 0`), `startupProbe` + `livenessProbe` (`/health`) + `readinessProbe` (`/ready`), `preStop` + arrêt gracieux de 20 s pour laisser finir les flux SSE, `PodDisruptionBudget`.
 - Sécurité : `runAsNonRoot`, UID 10001, `readOnlyRootFilesystem`, capacités retirées, `seccompProfile: RuntimeDefault`, pas de jeton d'API Kubernetes monté, Pod Security « baseline » imposée au namespace, **NetworkPolicy** (la base, Qdrant, Redis et TEI n'acceptent que l'API ; Docker Desktop ne les applique pas, un CNI comme Calico ou Cilium oui).
-- **HPA** : 2 à 6 pods API sur 70 % de CPU, montée rapide, descente lissée sur 2 min.
+- **HPA** : 2 à 8 pods API (variantes `complet` et `standard` ; 2 à 6 dans `base`) sur 70 % de CPU, montée rapide, descente lissée sur 2 min.
 - **Ingress** : `proxy-buffering: off` et délais de 3 600 s, indispensables au SSE (sinon les jetons arrivent par paquets) ; affinité par conversation (`upstream-hash-by` sur l'en-tête `X-Session-Id` envoyé par le frontend), parce que la mémoire des relances vit dans le processus de l'API.
 
 ### 6.7 Démo Kubernetes (2 minutes)
@@ -264,7 +266,7 @@ Ouvrir la PR vers `main`. La CI a maintenant 6 jobs : le 6e construit les deux i
 | `/ready` dit `postgres: erreur` | mot de passe lecture seule différent de la base | vérifier `POSTGRES_READONLY_PASSWORD` dans `.env` |
 | UI : « Failed to fetch » | ouverte sur 127.0.0.1 au lieu de localhost | ouvrir http://localhost:3000 |
 | `env_file ... required` refusé | Docker Compose trop ancien | mettre à jour Docker Desktop (Compose 2.24 ou plus) |
-| K8s : pod `ErrImageNeverPull` ou `ImagePullBackOff` sur `retailbi-*` | cluster en mode kind, ou image non construite | Kubernetes en mode Kubeadm ; refaire l'étape 6.2 |
+| K8s : pod `ErrImageNeverPull` ou `ImagePullBackOff` sur `retailbi-*` | cluster en mode kind, ou image non construite | Kubernetes en mode Kubeadm ; refaire l'étape 6.2. Avec kind : `kind load docker-image retailbi-backend:slim retailbi-frontend:k8s --name <cluster>` |
 | K8s : `backend` `0/1` | données pas copiées | étape 6.4 |
 | K8s : HPA `<unknown>/70%` | metrics-server pas prêt ou pas patché | refaire le patch de l'étape 6.1, attendre 1 min |
 | K8s : http://retailbi.localhost ne répond pas | port 80 du PC déjà pris (IIS, autre serveur) | `kubectl get svc -n ingress-nginx` : EXTERNAL-IP doit être `localhost` ; libérer le port 80 |
@@ -278,5 +280,5 @@ Vérifié dans le bac à sable (Linux, Docker 29) : construction des deux images
 
 - les vrais conteneurs TEI ont été remplacés par un faux serveur aux mêmes routes : le démarrage de TEI avec bge-m3, sa consommation mémoire et la parité des scores sont à vérifier chez vous (étape 3) ;
 - l'image `full` n'a pas été construite (download.pytorch.org bloqué) ;
-- aucun déploiement Kubernetes réel : ingress-nginx, metrics-server, HPA et NetworkPolicy n'ont pas tourné ;
+- déploiement Kubernetes : fait depuis, le 28/12/2026, sur un cluster kind (ingress-nginx, metrics-server et HPA vérifiés ; blocage par les NetworkPolicy non testé) ;
 - rien n'a été lancé sous Windows ni sur GitHub Actions (le 6e job de la CI est nouveau).
