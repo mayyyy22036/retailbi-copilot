@@ -1,0 +1,70 @@
+# Variante STANDARD, conforme à l'architecture du cours (slides S7 et gabarit k8s-manifests.yaml) :
+#   kubectl apply -k k8s/standard
+# Dans le cluster : PostgreSQL et Qdrant en StatefulSet avec volumes persistants (PVC), Redis, API
+# (Deployment 2 pods + HPA 2 à 8 sur 70 % de CPU), frontend (2 pods), Services, Ingress nginx, Secret,
+# ConfigMap, PodDisruptionBudget, NetworkPolicy.
+# Seuls les deux modèles TEI (embedder, reranker) restent dans docker-compose.prod.yml, joints par
+# host.docker.internal : les faire tourner aussi dans le cluster demanderait ~5 Go de plus (k8s/base).
+# Données : copiées du compose vers le cluster une fois par  python k8s/seed_cluster.py
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+patches:
+  # modèles TEI du compose, vus depuis un pod Docker Desktop
+  - target: { kind: ConfigMap, name: retailbi-config }
+    patch: |-
+      - op: replace
+        path: /data/EMBEDDING_SERVICE_URL
+        value: http://host.docker.internal:8081
+      - op: replace
+        path: /data/RERANKER_SERVICE_URL
+        value: http://host.docker.internal:8082
+  # HPA de l'API : 2 à 8 pods, comme le gabarit du cours
+  - target: { kind: HorizontalPodAutoscaler, name: backend }
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 8
+  # frontend : 2 répliques minimum, comme l'architecture du cours
+  - target: { kind: Deployment, name: frontend }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: HorizontalPodAutoscaler, name: frontend }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
+  # modèles retirés du cluster (ils tournent dans le compose)
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: embedder, namespace: retailbi }
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: { name: embedder, namespace: retailbi }
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata: { name: embedder-models, namespace: retailbi }
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: reranker, namespace: retailbi }
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: { name: reranker, namespace: retailbi }
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata: { name: reranker-models, namespace: retailbi }
